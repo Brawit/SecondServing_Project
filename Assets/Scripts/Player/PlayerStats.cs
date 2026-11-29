@@ -23,7 +23,9 @@ public enum CombatHitType
 
 // ค่าสถานะของผู้เล่น: Health / Stamina / Mana / FEVER
 // - Health: ไม่ฟื้นเอง ฟื้นจากอาหารหรือการนอน
-// - Stamina: ใช้กับเครื่องมือและการต่อสู้ ฟื้นเองหลังไม่ได้ใช้สักพัก (ยืนเฉยหรือเดินก็ฟื้น)
+// - Stamina: [v2 แบบ Stardew] ใช้กับเครื่องมือเท่านั้น (วิ่งและอาวุธไม่ใช้) ไม่ฟื้นเอง ฟื้นจากการกินและการนอน
+//            เหลือ 0 ยังทำกิจกรรมได้ / เหลือไม่พอแต่ยังมากกว่า 0 = แรงฮึดสุดท้าย (ใช้ได้ เหลือ 0 ไม่สลบ)
+//            เหลือ 0 แล้วยังฝืนใช้ = ยิง OnStaminaOverdrawn → ExhaustionCollapse ทำให้สลบ
 // - Mana: ไม่ฟื้นเอง ได้จากอาหาร/โพชั่น และการตีโดน/ป้องกันได้
 //         ฟื้นช้าๆ ได้เฉพาะเมื่อมี "แหล่งฟื้น Mana" (อาหารบอส ของสวมใส่ ความชำนาญอาวุธ)
 // - FEVER: หลอดท่าไม้ตาย เต็ม 200 ได้จากการต่อสู้และอาหารบางอย่าง เก็บข้ามวันได้
@@ -35,17 +37,17 @@ public class PlayerStats : MonoBehaviour
     [Min(1)] [SerializeField] private int baseMaxHealth = 100;
 
     [Tooltip("Stamina สูงสุดตอนเริ่มเกม")]
-    [Min(1)] [SerializeField] private int baseMaxStamina = 100;
+    [Min(1)] [SerializeField] private int baseMaxStamina = 250;
 
     [Tooltip("Mana สูงสุดตอนเริ่มเกม")]
-    [Min(1)] [SerializeField] private int baseMaxMana = 50;
+    [Min(1)] [SerializeField] private int baseMaxMana = 200;
 
     [Tooltip("FEVER สูงสุด (หลอดท่าไม้ตาย)")]
     [Min(1)] [SerializeField] private int maxFever = 200;
 
-    [Header("Stamina Regen")]
-    [Tooltip("Stamina ที่ฟื้นต่อวินาที")]
-    [Min(0f)] [SerializeField] private float staminaRegenPerSecond = 10f;
+    [Header("Stamina Regen (Stardew style = 0)")]
+    [Tooltip("Stamina ที่ฟื้นเองต่อวินาที แบบ Stardew = 0 (ฟื้นจากการกินและการนอนเท่านั้น) เก็บช่องไว้เผื่อจุดพักในเฟส 3")]
+    [Min(0f)] [SerializeField] private float staminaRegenPerSecond = 0f;
 
     [Tooltip("ต้องไม่ใช้ Stamina กี่วินาที ถึงจะเริ่มฟื้น")]
     [Min(0f)] [SerializeField] private float staminaRegenDelay = 1.5f;
@@ -80,9 +82,6 @@ public class PlayerStats : MonoBehaviour
     [Tooltip("ข้อความตอนของนั้นกินไม่ได้ ({0} = ชื่อ)")]
     [SerializeField] private string cannotEatMessageFormat = "{0} can't be eaten as is.";
 
-    [Tooltip("ข้อความตอน Stamina ไม่พอ")]
-    [SerializeField] private string tooTiredMessage = "Too tired... rest a moment.";
-
     [Tooltip("ข้อความตอน Mana ไม่พอ")]
     [SerializeField] private string notEnoughManaMessage = "Not enough Mana.";
 
@@ -105,6 +104,9 @@ public class PlayerStats : MonoBehaviour
 
     private bool subscribedToDayEnd;
 
+    // [v2] พิมพ์ Log ตอน Stamina ถึง 0 ไปแล้ว (ล้างเมื่อ Stamina กลับมามากกว่า 0) ไม่มีข้อความบนจอ (ผู้ใช้ขอเอาออก)
+    private bool warnedExhausted;
+
     // ---------- Events ----------
 
     // ส่งสัญญาณเมื่อค่าใดค่าหนึ่งเปลี่ยน (ให้ UI อัปเดต)
@@ -115,6 +117,9 @@ public class PlayerStats : MonoBehaviour
 
     // ส่งสัญญาณเมื่อ FEVER เต็มหลอด
     public event Action OnFeverFull;
+
+    // [v2] ส่งสัญญาณเมื่อใช้ Stamina จนติดลบ (ExhaustionCollapse ฟังแล้วทำให้สลบ) Stamina ถูกตั้งเป็น 0 ก่อนยิง
+    public event Action OnStaminaOverdrawn;
 
     // ---------- ข้อมูลให้ระบบอื่นอ่าน ----------
 
@@ -241,6 +246,11 @@ public class PlayerStats : MonoBehaviour
         float gained = after - before;
         if (gained > 0f)
         {
+            if (type == StatType.Stamina && after > 0f)
+            {
+                warnedExhausted = false;
+            }
+
             if (type == StatType.Fever && IsFeverFull && before < maxFever)
             {
                 Debug.Log("PlayerStats: FEVER is full!");
@@ -255,6 +265,7 @@ public class PlayerStats : MonoBehaviour
 
     // ใช้ค่าสถานะ ถ้าไม่พอจะไม่หักเลยและคืนค่า false
     // showMessage = แสดงแจ้งเตือนเมื่อไม่พอ
+    // [v2] Stamina: ไม่ปฏิเสธอีกแล้ว (คืน true เสมอ) / เหลือไม่พอแต่มากกว่า 0 = เหลือ 0 (แรงฮึดสุดท้าย) / เหลือ 0 แล้วยังใช้ = ยิง OnStaminaOverdrawn (สลบ)
     public bool TrySpend(StatType type, float amount, bool showMessage = true)
     {
         if (amount <= 0f)
@@ -263,12 +274,19 @@ public class PlayerStats : MonoBehaviour
         }
 
         float current = GetCurrent(type);
+
+        if (type == StatType.Stamina)
+        {
+            SpendStamina(current, amount, showMessage);
+            return true;
+        }
+
         if (current < amount)
         {
             if (showMessage)
             {
-                if (type == StatType.Stamina) NotificationUI.Post(tooTiredMessage);
-                else if (type == StatType.Mana) NotificationUI.Post(notEnoughManaMessage);
+                // [v2] Stamina ไม่มาถึงตรงนี้แล้ว (SpendStamina) เหลือแค่ Mana
+                if (type == StatType.Mana) NotificationUI.Post(notEnoughManaMessage);
             }
 
             Debug.Log($"PlayerStats: Not enough {type} ({current:0}/{amount:0}).");
@@ -285,6 +303,60 @@ public class PlayerStats : MonoBehaviour
 
         OnStatsChanged?.Invoke();
         return true;
+    }
+
+    // [v2] หัก Stamina (เรียกจาก TrySpend)
+    // - เหลือพอ = หักตามปกติ (เหลือ 2 ใช้ 2 = เหลือ 0 ไม่สลบ)
+    // - เหลือไม่พอแต่มากกว่า 0 = แรงฮึดสุดท้าย ใช้ได้ เหลือ 0 ไม่สลบ (ผู้ใช้: ใจดีกับผู้เล่น)
+    // - เหลือ 0 อยู่แล้วยังฝืนใช้ = สลบ
+    // showMessage ไม่ใช้แล้ว (ผู้ใช้ขอเอาข้อความเหนื่อยออก) คงพารามิเตอร์ไว้ให้ตรงกับ TrySpend
+    private void SpendStamina(float current, float amount, bool showMessage)
+    {
+        float after = Mathf.Max(0f, current - amount);
+
+        // เพิ่งใช้ Stamina ต้องรอก่อนจะฟื้น (มีผลเฉพาะเมื่อเปิดฟื้นเอง)
+        staminaRegenTimer = staminaRegenDelay;
+
+        if (current <= 0f)
+        {
+            stamina = 0f;
+            OnStatsChanged?.Invoke();
+            Debug.Log($"PlayerStats: Stamina overdrawn (used {amount:0} with 0 left).");
+
+            if (OnStaminaOverdrawn != null)
+            {
+                OnStaminaOverdrawn.Invoke();
+            }
+            else
+            {
+                Debug.LogWarning("PlayerStats: Stamina went below 0 but nothing is listening. Add the Exhaustion Collapse component to the Player.");
+            }
+            return;
+        }
+
+        stamina = after;
+
+        if (after <= 0f && !warnedExhausted)
+        {
+            warnedExhausted = true;
+            bool lastPush = current < amount;
+            Debug.Log($"PlayerStats: Stamina reached 0 (exhausted{(lastPush ? ", last push" : "")}). Using Stamina again will cause a collapse.");
+        }
+
+        OnStatsChanged?.Invoke();
+    }
+
+    // [v2] ตั้ง Stamina เป็นสัดส่วนของเพดานรวม ปัดลง (ใช้ตอนตื่นจากการสลบ เช่น 0.1 = 10%)
+    public void RestoreStaminaPercent(float percent)
+    {
+        stamina = Mathf.Clamp(Mathf.Floor(MaxStamina * Mathf.Clamp01(percent)), 0f, MaxStamina);
+        if (stamina > 0f)
+        {
+            warnedExhausted = false;
+        }
+
+        Debug.Log($"PlayerStats: Stamina set to {stamina:0}/{MaxStamina} ({percent:P0}).");
+        OnStatsChanged?.Invoke();
     }
 
     // ใช้ FEVER ทั้งหลอดสำหรับท่าไม้ตาย คืนค่า false ถ้ายังไม่เต็ม
@@ -493,6 +565,7 @@ public class PlayerStats : MonoBehaviour
         stamina = MaxStamina;
         mana = MaxMana;
         staminaRegenTimer = 0f;
+        warnedExhausted = false;
 
         Debug.Log($"PlayerStats: Refilled for new day (FEVER kept at {fever:0}/{maxFever}).");
         OnStatsChanged?.Invoke();
@@ -554,6 +627,78 @@ public class PlayerStats : MonoBehaviour
     private void DebugSpendStamina()
     {
         TrySpend(StatType.Stamina, 30f);
+    }
+
+    // ตั้ง Stamina ตรงๆ (ใช้ทดสอบ)
+    [ContextMenu("Debug: Set Stamina To 0")]
+    private void DebugSetStaminaZero()
+    {
+        stamina = 0f;
+        OnStatsChanged?.Invoke();
+        Debug.Log($"PlayerStats: Stamina set to 0/{MaxStamina}.");
+    }
+
+    [ContextMenu("Debug: Set Stamina To 1")]
+    private void DebugSetStaminaOne()
+    {
+        stamina = Mathf.Min(1f, MaxStamina);
+        OnStatsChanged?.Invoke();
+        Debug.Log($"PlayerStats: Stamina set to {stamina:0}/{MaxStamina}.");
+    }
+
+    [ContextMenu("Debug: Set Stamina To 4")]
+    private void DebugSetStaminaFour()
+    {
+        stamina = Mathf.Min(4f, MaxStamina);
+        OnStatsChanged?.Invoke();
+        Debug.Log($"PlayerStats: Stamina set to {stamina:0}/{MaxStamina}.");
+    }
+
+    // พิมพ์ค่าที่ใช้จริงทั้งหมดของระบบ Stamina (ค่าในฉากทับค่าในโค้ด ใช้เช็กว่าแก้ใน Inspector ครบแล้ว)
+    // ค่าที่ไม่ใช่แบบ Stardew จะขึ้นเป็นคำเตือนสีเหลืองแยกบรรทัด
+    [ContextMenu("Debug: Print Stamina Setup")]
+    private void DebugPrintStaminaSetup()
+    {
+        PlayerController controller = GetComponent<PlayerController>();
+        PlayerActionController actions = GetComponent<PlayerActionController>();
+
+        string runText = controller != null ? controller.RunStaminaCost.ToString("0.##") : "not found";
+        string weaponText = actions != null
+            ? $"{actions.AttackStaminaCost:0.##} / {actions.HeavyAttackStaminaCost:0.##} / {actions.BlockStaminaCost:0.##}"
+            : "not found";
+        string toolText = actions != null ? actions.ToolStaminaCost.ToString("0.##") : "not found";
+
+        Debug.Log($"PlayerStats: Stamina setup. Max H/S/M {MaxHealth}/{MaxStamina}/{MaxMana} (bonus {bonusMaxHealth}/{bonusMaxStamina}/{bonusMaxMana}), " +
+                  $"Stamina regen {staminaRegenPerSecond:0.##}/s, Run cost {runText}, Weapon cost (attack/heavy/block) {weaponText}, Tool cost {toolText}.");
+
+        if (staminaRegenPerSecond > 0f)
+        {
+            Debug.LogWarning($"PlayerStats: Stamina Regen Per Second is {staminaRegenPerSecond} (Stardew style = 0).");
+        }
+
+        if (controller == null)
+        {
+            Debug.LogWarning("PlayerStats: PlayerController not found on this GameObject.");
+        }
+        else if (controller.RunStaminaCost > 0f)
+        {
+            Debug.LogWarning($"PlayerStats: Run Stamina Cost is {controller.RunStaminaCost} (Stardew style = 0).");
+        }
+
+        if (actions == null)
+        {
+            Debug.LogWarning("PlayerStats: PlayerActionController not found on this GameObject.");
+        }
+
+        // [v2] ไม่มีตัวทำให้สลบ = Stamina ติดลบแล้วไม่มีอะไรเกิดขึ้น
+        if (GetComponent<ExhaustionCollapse>() == null)
+        {
+            Debug.LogWarning("PlayerStats: Exhaustion Collapse component not found on the Player (needed for collapsing when Stamina goes below 0).");
+        }
+        else if (actions.AttackStaminaCost > 0f || actions.HeavyAttackStaminaCost > 0f || actions.BlockStaminaCost > 0f)
+        {
+            Debug.LogWarning($"PlayerStats: Weapon Stamina costs are {weaponText} (Stardew style = 0 / 0 / 0).");
+        }
     }
 
     [ContextMenu("Debug: Spend 20 Mana")]

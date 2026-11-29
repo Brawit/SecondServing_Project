@@ -203,6 +203,16 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("[v2] ข้อความในกล่อง/รายละเอียด เมื่อยังไม่รู้สูตรของจานนี้")]
     [SerializeField] private string recipeNotLearnedText = "Recipe not learned yet.";
 
+    [Header("Ingredient Tooltip (v2)")]
+    [Tooltip("เอาเมาส์วางบนช่องวัตถุดิบ = กล่องบอกชื่อ หมวด แหล่ง และค่าที่ได้เมื่อกิน (วัตถุดิบไม่มีคุณภาพ)")]
+    [SerializeField] private bool showIngredientTooltip = true;
+
+    [Tooltip("ข้อความเมื่อวัตถุดิบนี้กินดิบไม่ได้ (ทุกค่าเป็น 0)")]
+    [SerializeField] private string notEdibleRawText = "Can't be eaten raw.";
+
+    [Tooltip("หัวข้อส่วนค่าที่ได้เมื่อกิน ในแผงรายละเอียดของวัตถุดิบ")]
+    [SerializeField] private string whenEatenHeader = "When eaten:";
+
     [Tooltip("[v2] หัวข้อส่วนจำนวนในกระเป๋า ในกล่องตอนวางเมาส์บนช่องจาน")]
     [SerializeField] private string inBagHeader = "In bag:";
 
@@ -343,8 +353,8 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        // I = เปิด/ปิดกระเป๋า
-        if (keyboard.iKey.wasPressedThisFrame)
+        // I = เปิด/ปิดกระเป๋า ([v2] ระหว่างสลบเปิดไม่ได้)
+        if (keyboard.iKey.wasPressedThisFrame && !ExhaustionCollapse.IsCollapsed)
         {
             Toggle();
             return;
@@ -1058,6 +1068,18 @@ public class InventoryUI : MonoBehaviour
             sb.AppendLine($"Sell price: {item.sellPrice}");
         }
 
+        // [v2] วัตถุดิบ: ค่าที่ได้เมื่อกิน 1 ชิ้น (ไม่มีคุณภาพ)
+        if (item.itemType == ItemType.Ingredient)
+        {
+            sb.AppendLine();
+            sb.Append(whenEatenHeader);
+            if (!RestoreText.AppendLines(sb, item, null))
+            {
+                RestoreText.AppendDim(sb, notEdibleRawText);
+            }
+            sb.AppendLine();
+        }
+
         if (!string.IsNullOrWhiteSpace(item.description))
         {
             sb.AppendLine();
@@ -1526,13 +1548,31 @@ public class InventoryUI : MonoBehaviour
             sb.Append($"\n<size=85%>{item.description}</size>");
         }
 
-        DishPricing.EatValues(item, row.Quality, out int health, out int stamina, out int mana, out int fever);
-        int before = sb.Length;
-        if (health > 0) sb.Append($"\n<color=#FF7A7A>Health +{health}</color>");
-        if (stamina > 0) sb.Append($"\n<color=#FFD166>Stamina +{stamina}</color>");
-        if (mana > 0) sb.Append($"\n<color=#7AB8FF>Mana +{mana}</color>");
-        if (fever > 0) sb.Append($"\n<color=#FF9BE0>FEVER +{fever}</color>");
-        if (sb.Length == before) sb.Append($"\n<color=#FFFFFF99>{noRestoreText}</color>");
+        // [v2] บรรทัดค่าที่ได้ใช้ตัวช่วยกลาง (RestoreText) แบบเดียวกับ Hotbar และวัตถุดิบ
+        if (!RestoreText.AppendLines(sb, item, row.Quality))
+        {
+            RestoreText.AppendDim(sb, noRestoreText);
+        }
+
+        return sb.ToString();
+    }
+
+    // [v2] กล่องของช่องวัตถุดิบ: ชื่อ / หมวด · แหล่ง / คำอธิบาย (ถ้ามี) / ค่าที่ได้เมื่อกิน หรือ "กินดิบไม่ได้"
+    private string BuildIngredientTooltipText(ItemData item)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append($"<b>{item.itemName}</b>");
+        sb.Append($"\n<size=85%>{item.category} · {item.source}</size>");
+
+        if (!string.IsNullOrWhiteSpace(item.description))
+        {
+            sb.Append($"\n<size=85%>{item.description}</size>");
+        }
+
+        if (!RestoreText.AppendLines(sb, item, null))
+        {
+            RestoreText.AppendDim(sb, notEdibleRawText);
+        }
 
         return sb.ToString();
     }
@@ -1551,12 +1591,20 @@ public class InventoryUI : MonoBehaviour
         {
             text = BuildRowTooltipText(hoveredRow);
         }
-        else if (showQualityTooltip && hoveredSlot != null && hoveredSlot.isActiveAndEnabled)
+        else if (hoveredSlot != null && hoveredSlot.isActiveAndEnabled)
         {
             ItemData item = hoveredSlot.CurrentItem;
-            if (item != null && Inventory.TracksQuality(item) && hoveredSlot.CurrentState != SlotState.Undiscovered)
+            if (item != null && hoveredSlot.CurrentState != SlotState.Undiscovered)
             {
-                text = BuildDishSlotTooltipText(item);
+                if (showQualityTooltip && Inventory.TracksQuality(item))
+                {
+                    text = BuildDishSlotTooltipText(item);
+                }
+                else if (showIngredientTooltip && item.itemType == ItemType.Ingredient)
+                {
+                    // [v2] วัตถุดิบ (ไม่มีคุณภาพ) = กล่องค่าที่ได้เมื่อกิน
+                    text = BuildIngredientTooltipText(item);
+                }
             }
         }
 

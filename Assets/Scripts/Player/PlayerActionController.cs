@@ -14,27 +14,28 @@ using UnityEngine.InputSystem;
 //
 // เลือกช่อง: ลูกกลิ้งเมาส์ หรือปุ่ม 1–9, 0
 // ยังไม่มีการโจมตีจริง (เฟส 3) ตอนนี้หัก Stamina/Mana/FEVER แล้วแจ้ง event + Debug.Log
+// [v2 แบบ Stardew] อาวุธไม่ใช้ Stamina (ค่า = 0) / Skill ใช้ Mana / เครื่องมือใช้ Stamina
 // ใช้ของไม่ได้ระหว่าง: เปิดกระเป๋า, เปิดร้าน (Hotbar ล็อก), หน้าสรุปวัน, เมาส์ชี้อยู่บน UI (เฉพาะคลิก)
 [RequireComponent(typeof(Hotbar))]
 [RequireComponent(typeof(PlayerStats))]
 public class PlayerActionController : MonoBehaviour
 {
-    [Header("Weapon Costs (placeholder until Phase 3)")]
-    [Tooltip("Stamina ที่ใช้ต่อการตีธรรมดา")]
-    [Min(0f)] [SerializeField] private float attackStaminaCost = 5f;
+    [Header("Weapon Costs (Stardew style: no Stamina)")]
+    [Tooltip("Stamina ที่ใช้ต่อการตีธรรมดา แบบ Stardew = 0")]
+    [Min(0f)] [SerializeField] private float attackStaminaCost = 0f;
 
-    [Tooltip("Stamina ที่ใช้ต่อการตีหนัก")]
-    [Min(0f)] [SerializeField] private float heavyAttackStaminaCost = 15f;
+    [Tooltip("Stamina ที่ใช้ต่อการตีหนัก แบบ Stardew = 0")]
+    [Min(0f)] [SerializeField] private float heavyAttackStaminaCost = 0f;
 
-    [Tooltip("Stamina ที่ใช้ตอนเริ่มป้องกัน")]
-    [Min(0f)] [SerializeField] private float blockStaminaCost = 3f;
+    [Tooltip("Stamina ที่ใช้ตอนเริ่มป้องกัน แบบ Stardew = 0")]
+    [Min(0f)] [SerializeField] private float blockStaminaCost = 0f;
 
     [Tooltip("Mana ที่ใช้ต่อการใช้สกิล")]
     [Min(0f)] [SerializeField] private float skillManaCost = 20f;
 
     [Header("Tool Costs (placeholder until Phase 3)")]
-    [Tooltip("Stamina ที่ใช้ต่อการใช้เครื่องมือ 1 ครั้ง")]
-    [Min(0f)] [SerializeField] private float toolStaminaCost = 4f;
+    [Tooltip("Stamina ที่ใช้ต่อการใช้เครื่องมือ 1 ครั้ง ([v2] 2 จากเพดาน 250 แบบ Stardew ปรับจริงตอนทำเครื่องมือเฟส 3)")]
+    [Min(0f)] [SerializeField] private float toolStaminaCost = 2f;
 
     [Header("Cooldowns (seconds)")]
     [Min(0f)] [SerializeField] private float attackCooldown = 0.4f;
@@ -70,6 +71,12 @@ public class PlayerActionController : MonoBehaviour
 
     // ---------- ข้อมูลให้ระบบอื่นอ่าน ----------
 
+    // ค่า Stamina ของแต่ละท่า (ให้เมนู Debug ของ PlayerStats อ่าน)
+    public float AttackStaminaCost => attackStaminaCost;
+    public float HeavyAttackStaminaCost => heavyAttackStaminaCost;
+    public float BlockStaminaCost => blockStaminaCost;
+    public float ToolStaminaCost => toolStaminaCost;
+
     // กำลังป้องกันอยู่หรือไม่ (ระบบต่อสู้เฟส 3 จะใช้เช็กตอนโดนโจมตี)
     public bool IsBlocking { get; private set; }
 
@@ -100,8 +107,8 @@ public class PlayerActionController : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         Mouse mouse = Mouse.current;
 
-        // ระหว่างเปิดกระเป๋า / หน้าสรุปวัน / หน้าต่างเลือกเมนู / [2.5] หน้าต่างทำอาหารและมินิเกม: ไม่รับปุ่มใดๆ ของ Hotbar
-        if (IsInventoryOpen() || IsDayEnding() || MenuSelectionUI.IsAnyOpen || CookingMenuUI.IsAnyOpen || CookingSession.IsBusy || MailUI.IsAnyOpen || ConstructionUI.IsAnyOpen || ShopUI.IsAnyOpen || ShippingBoxUI.IsAnyOpen)
+        // ระหว่างเปิดกระเป๋า / หน้าสรุปวัน / หน้าต่างเลือกเมนู / [2.5] หน้าต่างทำอาหารและมินิเกม / [v2] กำลังสลบ: ไม่รับปุ่มใดๆ ของ Hotbar
+        if (IsInventoryOpen() || IsDayEnding() || MenuSelectionUI.IsAnyOpen || CookingMenuUI.IsAnyOpen || CookingSession.IsBusy || MailUI.IsAnyOpen || ConstructionUI.IsAnyOpen || ShopUI.IsAnyOpen || ShippingBoxUI.IsAnyOpen || ExhaustionCollapse.IsCollapsed)
         {
             StopBlocking();
             return;

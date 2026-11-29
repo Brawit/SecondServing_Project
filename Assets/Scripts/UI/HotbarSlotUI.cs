@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,7 +12,8 @@ using UnityEngine.UI;
 // - ลากช่องนี้ออกไปนอก Hotbar แล้วปล่อย = เอาทางลัดออก (ของในกระเป๋าไม่หาย)
 // ลากไม่ได้ระหว่างเปิดร้าน
 // [v2] วางแถวจาน (แบบ × คุณภาพ) จากแผงรายละเอียดของกระเป๋า = ช่องจำคุณภาพนั้น / ของหมด = ไอคอนสีเทา (ช่องยังอยู่)
-public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+// [v2] วางเมาส์บนช่อง = กล่องบอกชื่อ + ค่าที่ได้เมื่อกิน (วัตถุดิบ/จาน) ไม่แสดงตอนเปิดร้านและตอนลาก
+public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("References")]
     [Tooltip("รูปไอคอนของไอเทม")]
@@ -45,6 +47,25 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
     [Range(0f, 1f)]
     [SerializeField] private float draggingAlpha = 0.3f;
 
+    [Header("Tooltip (v2)")]
+    [Tooltip("วางเมาส์บนช่อง = กล่องบอกชื่อ + ค่าที่ได้เมื่อกิน")]
+    [SerializeField] private bool showTooltip = true;
+
+    [Tooltip("ระยะห่างของกล่องจากเมาส์ (หน่วยตาม Canvas) ค่าบวก = ขึ้นไปด้านบนขวาของเมาส์")]
+    [SerializeField] private Vector2 tooltipOffset = new Vector2(16f, 24f);
+
+    [Tooltip("ขนาดตัวอักษรในกล่อง")]
+    [Min(8f)] [SerializeField] private float tooltipFontSize = 22f;
+
+    [Tooltip("ข้อความในกล่อง เมื่อวัตถุดิบนี้กินดิบไม่ได้")]
+    [SerializeField] private string notEdibleRawText = "Can't be eaten raw.";
+
+    [Tooltip("ข้อความในกล่อง เมื่อจานนี้ไม่ฟื้นอะไรเลย")]
+    [SerializeField] private string noRestoreText = "Restores nothing.";
+
+    [Tooltip("ข้อความในกล่อง เมื่อของในช่องนี้หมดแล้ว")]
+    [SerializeField] private string noneLeftText = "None left.";
+
     [Header("Messages")]
     [Tooltip("ข้อความตอนลากของที่ใส่ Hotbar ไม่ได้มาวาง ({0} = ชื่อ)")]
     [SerializeField] private string cannotAssignFormat = "{0} can't go in the hotbar.";
@@ -74,6 +95,11 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
     private Color baseCountColor = Color.white;
     private bool countColorCached;
 
+    // [v2] กล่องตอนวางเมาส์
+    private bool isHovered;
+    private int currentCount;
+    private string lastTooltipText;
+
     // การลากล่าสุดถูกวางลงช่อง Hotbar สำเร็จหรือไม่ (OnDrop ของปลายทางถูกเรียกก่อน OnEndDrag ของต้นทาง)
     private static bool lastDropHandled;
 
@@ -100,6 +126,7 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
     {
         CurrentItem = item;
         CurrentQuality = item != null ? quality : null;
+        currentCount = item != null ? count : 0;
 
         if (iconImage != null)
         {
@@ -153,6 +180,93 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
         {
             selectionFrame.SetActive(selected);
         }
+    }
+
+    // ---------- [v2] กล่องตอนวางเมาส์ ----------
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isHovered = true;
+        UpdateTooltip();
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isHovered = false;
+        HideTooltip();
+    }
+
+    private void Update()
+    {
+        // อัปเดตทุกเฟรมเฉพาะช่องที่เมาส์วางอยู่ (จำนวน/คุณภาพเปลี่ยน, เปิดร้าน, เริ่มลาก)
+        if (isHovered)
+        {
+            UpdateTooltip();
+        }
+    }
+
+    private void UpdateTooltip()
+    {
+        if (!showTooltip || CurrentItem == null || isDragging || IsLocked() || DragIconUI.IsDragging)
+        {
+            HideTooltip();
+            return;
+        }
+
+        string content = BuildTooltipText();
+        if (content == lastTooltipText && FloatingTooltip.IsShowing)
+        {
+            return;
+        }
+
+        lastTooltipText = content;
+        FloatingTooltip.Show(this, content, this, new Vector2(0f, 0f), tooltipOffset, tooltipFontSize);
+    }
+
+    private void HideTooltip()
+    {
+        lastTooltipText = null;
+        FloatingTooltip.Hide(this);
+    }
+
+    // ชื่อ (+ คุณภาพที่จะกิน) / ค่าที่ได้เมื่อกิน 1 ชิ้น (ตัวเลขเดียวกับตอนกินจริง) / ของอื่นๆ = ชื่อ + ชนิด
+    private string BuildTooltipText()
+    {
+        ItemData item = CurrentItem;
+        StringBuilder sb = new StringBuilder();
+        bool isFood = item.itemType == ItemType.Ingredient || item.itemType == ItemType.Dish;
+
+        Inventory inventory = hotbar != null ? hotbar.Inventory : null;
+        DishQuality? eatQuality = RestoreText.QualityToEat(item, inventory, CurrentQuality);
+
+        sb.Append($"<b>{item.itemName}</b>");
+        if (eatQuality.HasValue)
+        {
+            sb.Append($" · {DishQualityUtil.ColoredLabel(eatQuality.Value)}");
+        }
+
+        if (!isFood)
+        {
+            sb.Append($"\n<size=85%>{item.itemType}</size>");
+            return sb.ToString();
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.description))
+        {
+            sb.Append($"\n<size=85%>{item.description}</size>");
+        }
+
+        if (!RestoreText.AppendLines(sb, item, eatQuality))
+        {
+            RestoreText.AppendDim(sb, item.itemType == ItemType.Ingredient ? notEdibleRawText : noRestoreText);
+        }
+
+        if (currentCount <= 0)
+        {
+            RestoreText.AppendDim(sb, noneLeftText);
+        }
+
+        return sb.ToString();
     }
 
     // ---------- คลิก ----------
@@ -299,7 +413,7 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
         return ShopManager.Instance != null && ShopManager.Instance.IsServing;
     }
 
-    // ถ้าช่องถูกปิดระหว่างลาก ให้ซ่อนไอคอน
+    // ถ้าช่องถูกปิดระหว่างลาก ให้ซ่อนไอคอน / [v2] ปิดกล่องตอนวางเมาส์ด้วย
     private void OnDisable()
     {
         if (isDragging)
@@ -307,5 +421,8 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
             isDragging = false;
             DragIconUI.End();
         }
+
+        isHovered = false;
+        HideTooltip();
     }
 }

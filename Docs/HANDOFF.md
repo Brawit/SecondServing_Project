@@ -1,7 +1,7 @@
 ﻿# Second Serving – HANDOFF
 
 > ไฟล์นี้สรุปสถานะโปรเจกต์ให้ Claude ในแชทใหม่อ่านต่อได้ทันที
-> อัปเดตล่าสุด: 28 พฤศจิกายน 2026 (Recipes v2 งาน 1: ขั้น 1A–1D **ผู้ใช้ทดสอบผ่านแล้ว** / **ขั้น 1E ✅ ผู้ใช้ทดสอบผ่าน** (กรอบไฮไลท์ + Sync ร้านค้า + เวลารอหลังแนะนำเมนู) / **งาน 1 จบ** (Task 13 เซฟ v8: ข้าม เพราะเซฟเก่าถูกเซฟทับเป็น v9 ตอนนอนแล้ว) → ถัดไปเขียนแผนงาน 2/3/4 — อ่านหัวข้อ 10 ก่อน)
+> อัปเดตล่าสุด: 29 พฤศจิกายน 2026 (Recipes v2 **งาน 1 จบ** / **งาน 2 Stamina แบบ Stardew ✅ ผู้ใช้ทดสอบผ่าน** (ขั้น 2A + ส่วนเพิ่ม 3 อย่าง + 2B สลบเพราะ Stamina) → ถัดไปเขียนแผนงาน 3 Fine-dining Mastery — อ่านหัวข้อ 10 ก่อน)
 > ตำแหน่งไฟล์: `D:\SecondServing_Project\Docs\HANDOFF.md` (อยู่นอก Assets ตั้งใจไม่ให้ Unity import)
 
 ---
@@ -280,18 +280,23 @@
 | ค้าง F แล้วกด R | – | – | Ultimate (ใช้ FEVER เต็มหลอด) |
 
 - E = ใช้งานของในฉาก (เดิม) / I = กระเป๋า / ปุ่ม Debug เร่งเวลาย้ายจาก F เป็น **F7** แล้ว
-- **Shift = สลับเดิน/วิ่ง (toggle)** วิ่งเร็ว 1.7 เท่า หัก Stamina 1 ทุก 1 วินาทีเฉพาะตอนขยับตัว Stamina ไม่พอ = กลับเป็นเดินเอง (ปรับได้ที่ PlayerController หัวข้อ Run) ระหว่างเปิดกระเป๋า/หน้าต่างเมนู Shift ไม่สลับวิ่ง
+- **Shift = สลับเดิน/วิ่ง (toggle)** วิ่งเร็ว 1.7 เท่า / **[v2 งาน 2] วิ่งไม่ใช้ Stamina** (Run Stamina Cost = 0) / **วิ่งแล้วหยุดยืนนิ่ง 0.15 วิ = กลับเป็นเดินเอง** (ผู้ใช้ขอ: `Reset Run When Stopped`, `Stop Reset Delay` / กด Shift ตอนยืนอยู่ = ยังไม่ล้างจนกว่าจะเริ่มเดิน) ระหว่างเปิดกระเป๋า/หน้าต่างเมนู Shift ไม่สลับวิ่ง
 - Scroll เมาส์: ผู้ใช้อยากได้ **ขึ้น = ไปทางซ้าย / ลง = ไปทางขวา** → ติ๊ก `Invert Scroll` ที่ PlayerActionController บน Player (ไม่ได้แก้โค้ด)
 - คลิกที่ชี้อยู่บน UI จะไม่นับเป็นการใช้ของ
 
 **ค่าสถานะ**
 - **Health 100:** ไม่ฟื้นเอง ฟื้นจากอาหารหรือการนอน (Health หมดยังไม่มีบทลงโทษ)
-- **Stamina 100:** ใช้กับเครื่องมือและการต่อสู้ ฟื้นเองหลังไม่ได้ใช้ 1.5 วินาที (ยืนเฉยหรือเดินก็ฟื้น) หมดแล้ว = ใช้เครื่องมือ/โจมตีไม่ได้จนกว่าจะฟื้น (ไม่สลบ ไม่เดินช้า)
-- **Mana 50:** **ไม่ฟื้นเอง** ได้จาก อาหาร/โพชั่น และตอน Attack / Heavy Attack โดนมอนสเตอร์ และ Block การโจมตีได้ ฟื้นช้าๆ ได้เฉพาะจาก "แหล่งฟื้น Mana" = อาหารบอส, ของสวมใส่, ความชำนาญ (proficiency) ของแต่ละอาวุธแบบ Stardew (`SetManaRegenSource`)
+- **[v2 งาน 2] Stamina 250 แบบ Stardew:** **ไม่ฟื้นเอง** (Stamina Regen Per Second = 0 เก็บช่องไว้เผื่อบ่อน้ำร้อนเฟส 3) ฟื้นจากการกิน + นอนเท่านั้น / ใช้กับ**เครื่องมือเท่านั้น** (วิ่งและอาวุธไม่ใช้) / ตอนนี้มีแค่ TestHoe ที่ใช้ (ผู้ใช้: รอเครื่องมือจริงเฟส 3 เก็บของป่าไม่ใช้ Stamina)
+  - เหลือพอ = หักปกติ (2 ใช้ 2 = เหลือ 0 ไม่สลบ) / **เหลือไม่พอแต่มากกว่า 0 = "แรงฮึดสุดท้าย"** ใช้ได้ เหลือ 0 ไม่สลบ (ผู้ใช้ขอ ใจดีกับผู้เล่น) / **เหลือ 0 แล้วยังฝืนใช้ = สลบ** (`ExhaustionCollapse`)
+  - **ไม่มีข้อความบนจอตอนถึง 0** (ผู้ใช้ขอเอาออก ลบช่อง Too Tired Message แล้ว) มีแค่ Log
+  - **สลบเพราะ Stamina (คนเดียว):** ตัวเอียง 90° → จอค่อยๆ มืด 1 วิ → ค้าง 1 วิ → เวลาผ่านไป **2 ชั่วโมง** → Stamina **10% ของเพดาน** (ปัดลง 25) → สว่าง 1 วิ ลุกที่จุดเดิม + ข้อความ `You collapsed from exhaustion. 2 hours have passed.` / Health Mana FEVER ของในกระเป๋าไม่เปลี่ยน / ไม่เซฟ ไม่ส่งจดหมาย / ระหว่างสลบ นาฬิกาหยุด เดิน ใช้ Hotbar เปิดกระเป๋า กด E ไม่ได้ / 2 ชั่วโมงเลยตี 3 = เข้าการสลบตอนดึกตามปกติ (หน้าสรุปวัน)
+  - **[เฟส 3 ผู้ใช้] มี NPC อยู่แถวนั้น = พาไปส่งคลินิก/สถานพยาบาล:** NPC สุ่มทั่วไป = "ผู้ไม่ประสงค์ออกนาม" / NPC มีชื่อและเนื้อเรื่อง = บอกชื่อคนที่พามา / Stamina **30%** + เวลาผ่านไป **4 ชั่วโมง** / สลบหลัง **18:00** = ตื่นที่คลินิก**เช้าวันถัดไป** (ค่าเก็บไว้ใน ExhaustionCollapse หัวข้อ Rescued by NPC + จุดต่อ `FindRescuer()` / ในฉากมี `HospitalWakePoint` อยู่แล้ว)
+- **Mana 200** ([v2 งาน 2] เดิม 50): **ไม่ฟื้นเอง** ได้จาก อาหาร/โพชั่น และตอน Attack / Heavy Attack โดนมอนสเตอร์ และ Block การโจมตีได้ ฟื้นช้าๆ ได้เฉพาะจาก "แหล่งฟื้น Mana" = อาหารบอส, ของสวมใส่, ความชำนาญ (proficiency) ของแต่ละอาวุธแบบ Stardew (`SetManaRegenSource`)
 - **FEVER 200:** หลอดท่าไม้ตาย ได้จาก Attack +1 / Heavy +2 / Block +1 และอาหารบางอย่าง (สูตรลับทุกจาน) **เก็บข้ามวันได้** ส่วน Skill ให้ FEVER เท่าไรค่อยตัดสินตอนมีแอนิเมชัน (มี hitbox หลายแบบ)
 - ตื่นนอน (ทั้งนอนปกติและสลบ): Health / Stamina / Mana เต็ม FEVER คงเดิม (บทลงโทษสลบทำทีหลัง)
 - ค่าสูงสุดเพิ่มถาวรได้ (อาหารบอส) ผ่าน `SetBonusMax`
-- ต้นทุนท่าตอนนี้เป็นค่าชั่วคราวใน `PlayerActionController`: Attack 5 ST / Heavy 15 ST / Block 3 ST / Skill 20 MP / เครื่องมือ 4 ST
+- ต้นทุนท่าใน `PlayerActionController` ([v2 งาน 2]): Attack / Heavy / Block = **0 ST** (อาวุธไม่ใช้ Stamina แบบ Stardew) / Skill 20 MP / เครื่องมือ **2 ST** (ปรับจริงตอนทำเครื่องมือเฟส 3)
+- ⚠️ ค่าในฉากทับค่าในโค้ด: เปลี่ยนค่าตั้งต้นในโค้ดแล้วต้องแก้ใน Inspector ด้วย / ตรวจด้วย PlayerStats คลิกขวาหัว > `Debug: Print Stamina Setup` (เตือนค่าที่ไม่ใช่แบบ Stardew + ไม่มี Exhaustion Collapse)
 - **Equipment Slots 8 ช่อง** (ขั้น C):
   - ช่องเพิ่มค่าสถานะ 4 ช่อง: Shoes, Ring ×2, Necklace (ยังไม่มีผล เฟส 3 จะใช้ `SetBonusMax` / `SetManaRegenSource`)
   - ช่องแฟชัน 4 ช่อง (แค่หน้าตา): Head, Top, Bottom, Back (กระเป๋า ปีก ผ้าคลุม) → หมวกและเสื้อเป็นแฟชัน ไม่เพิ่มค่าสถานะ
@@ -317,10 +322,14 @@ ItemDatabase.cs       GetById, RefreshFromProject (Editor)
 ForageItem.cs         IInteractable, Collect(Inventory)
 ForageSpawnZone.cs    โซนเกิดของ
 Editor/ForestAreaBuilder.cs  [2.6c] Tools > Second Serving > Build Forest Test Area (prefab ของป่า 13 + ทาสีป่าทดลอง + โซนงอก)
-PlayerController.cs   เดิน 8 ทิศ, CanMove, SetCanMove
+PlayerController.cs   เดิน 8 ทิศ, CanMove, SetCanMove, [v2] RunStaminaCost (0), วิ่งแล้วหยุดนิ่ง = กลับเป็นเดิน (resetRunWhenStopped / stopResetDelay)
 Player/PlayerStats.cs       Health/Stamina/Mana/Fever, Restore, TrySpend, TryUseFever, TakeDamage, RegisterCombatHit(CombatHitType),
                             TryEat(item, inventory), SetManaRegenSource, SetBonusMax, SetFever, RefillForNewDay (ฟัง OnDayEndFinished),
                             events OnStatsChanged/OnHealthDepleted/OnFeverFull, เมนู Debug หลายตัว (คลิกขวาหัวคอมโพเนนต์)
+                            [v2 งาน 2] TrySpend(Stamina) คืน true เสมอ (SpendStamina: แรงฮึดสุดท้าย / เป็น 0 แล้วใช้ = event OnStaminaOverdrawn),
+                            RestoreStaminaPercent, Debug: Print Stamina Setup / Set Stamina To 0 / 1 / 4
+Player/ExhaustionCollapse.cs [v2 งาน 2] สลบเพราะ Stamina (ฟัง OnStaminaOverdrawn): static IsCollapsed, ลำดับจอมืด/ข้ามเวลา (GameClock.AdvanceTo)/เติม 10%,
+                            หยุดนาฬิกาเฉพาะถ้ายังไม่มีใครหยุด, เลยตี 3 = ส่งต่อให้ DayEndManager, ค่า Rescued by NPC + FindRescuer() (เฟส 3), Debug: Collapse Now
 Player/Hotbar.cs            10 ช่อง (ItemData), SelectedIndex, CanAssign, SetSlot (ย้ายถ้าซ้ำ), ClearSlot, SwapSlots, Select/SelectOffset,
                             [v2] คุณภาพต่อช่อง (GetQuality / SelectedQuality / SetSlot(i, item, q) / IndexOf(item, q) / CaptureSlotQualities / SetAllSlots(items, q))
                             [v2] PlayerActionController: กินตามคุณภาพช่อง + clearSlotWhenEatenUp
@@ -420,6 +429,9 @@ UI/StatsUI.cs          แถบ HP/ST/MP/FEVER (ยืด/หดด้วย An
 UI/HotbarUI.cs         แถบ 10 ช่อง + ชื่อไอเทมที่เลือก, [2.5] ซ่อนตอนเปิดร้าน (hideWhileServing, CanvasGroup alpha 0 + ไม่รับคลิก)
 UI/HotbarSlotUI.cs     ไอคอน/จำนวน/เลขปุ่ม/กรอบเลือก, คลิกเลือก, OnDrop (จากกระเป๋า = ใส่, จาก Hotbar = สลับ, [v2] จากแถวจาน = ใส่ + คุณภาพ), ลากออก = เอาออก
                        [v2] หมด = ไอคอนเทา (emptyGray/emptyAlpha), ตัวเลขสีตามคุณภาพ, ช่องรวมจานหลายแบบวางไม่ได้
+UI/RestoreText.cs      [v2 งาน 2] static: AppendLines(sb, item, quality) บรรทัด Health/Stamina/Mana/FEVER สีเดียวกันทุกกล่อง, AppendDim, QualityToEat (ต่ำสุดที่มี เหมือน TryEat)
+UI/FloatingTooltip.cs  [v2 งาน 2] กล่องลอยตามเมาส์ใช้ร่วมกัน (Show(owner, text, uiOnCanvas, pivot, offset, size) / Hide(owner)) สร้างเองบน Canvas หลัก ไม่ล้นขอบจอ — ใช้กับ Hotbar
+UI/ScreenFader.cs      [v2 งาน 2] จอมืด/สว่าง Get() / Fade(alpha, sec) coroutine / SetBlack — สร้าง Canvas ของตัวเอง (Overlay, order 1000) ตอนรัน, เวลาจริง, บังเมาส์ตอนมืด
 UI/HoverHighlight.cs   [v2 1E] กรอบไฮไลท์ตอนเมาส์วาง (สร้างลูก "HoverFrame" เส้น 4 ด้านเองตอนวางครั้งแรก, ignoreLayout, วาดบนสุด, แยกจาก SelectionFrame)
                        HoverHighlight.Ensure(gameObject) + Interactable (ผู้เรียกตั้ง) / Inspector: Frame Color (ขาวนวล a 0.9), Thickness 3, Outset 0
                        ใส่ด้วยโค้ดใน InventorySlotUI (highlightWhenEmpty), DishVariantRowUI, HotbarSlotUI, SellItemSlotUI, BoxEntryRowUI, CookingRecipeItemUI, ShopEntryRowUI / OnEnable ตรวจเมาส์เอง 1 ครั้ง
@@ -512,7 +524,8 @@ Editor/EquipmentLayoutBuilder.cs   Tools > Second Serving > Build Equipment Pane
 
 ## 8. การตั้งค่าในฉาก (SampleScene)
 
-- **Player:** Box Collider 2D, Rigidbody2D, Inventory, RecipeBook, PlayerController, PlayerInteractor, PlayerTeleporter, PlayerStats, Hotbar, PlayerActionController, PlayerEquipment
+- **Player:** Box Collider 2D, Rigidbody2D, Inventory, RecipeBook, PlayerController, PlayerInteractor, PlayerTeleporter, PlayerStats, Hotbar, PlayerActionController, PlayerEquipment, **ExhaustionCollapse** ([v2 งาน 2] ผู้ใช้เพิ่มเอง)
+  - [v2 งาน 2] ค่าในฉาก: PlayerStats Base Max Stamina 250 / Mana 200 / Stamina Regen 0 · PlayerController Run Stamina Cost 0 (Run Stamina Interval 0.05 เดิม) · PlayerActionController อาวุธ 0/0/0 เครื่องมือ 2
 - **กล้อง:** Main Camera (Cinemachine Brain) + PlayerFollowCam (Position Composer, Ortho 7.5, Confiner 2D)
 - **Grid:** Ground, Obstacles, CameraBoundsMap, CameraBounds_Shop
 - **ร้าน:** ประตู 4 บาน (Door), ShopCounter, Bed และจุดวาร์ป ShopEntry_Front/Back, Outside_Front/Back, BedWakePoint, HospitalWakePoint
@@ -573,7 +586,8 @@ UI ทั้งหมดตอนนี้เป็นแบบใช้งา�
 | **2.6b** ✅ | ร้านค้าพื้นฐาน (ซื้อ/ขาย ขายตรงได้เงินทันที) + **กล่องขายข้ามคืนแบบ Stardew** (เงินเข้าหน้าสรุปวัน `DaySummaryData.OvernightIncome`) + อัปเกรดกระเป๋า + **สมุดสูตร (Obtain = Shop Book)** | 4–6 วัน |
 | **2.6c** ✅ ทดสอบแล้ว | ของป่าสำหรับสูตรเริ่มต้น 12 ชนิด (prefab + โซนงอก) + **ไข่ธรรมดาในป่า หายากพอประมาณ** + ป่าทดลองใต้บ้าน | 2–3 วัน |
 | **v2 งาน 1** ✅ (1A–1E ผ่าน 28 พ.ย.) | ข้อมูลสูตร v2 + ช่องหมวด + จานแยกแบบ + ราคา/ตัวคูณ + UI เลือก + กรอบไฮไลท์ (แผน recipes-v2-1-plan.md) | 2–3 สัปดาห์ |
-| **v2 งาน 2–4** | Stamina แบบ Stardew / Fine-dining Mastery / ราคาอัปเกรด 40k/120k/200k + ร้านของชำ + ของป่า | 1–2 สัปดาห์ |
+| **v2 งาน 2** ✅ (ผ่าน 29 พ.ย.) | Stamina แบบ Stardew + สลบเพราะ Stamina + กล่องค่าฟื้นพลัง Hotbar/วัตถุดิบ + วิ่งหยุดแล้วเป็นเดิน (แผน recipes-v2-2-plan.md) | 1 วัน |
+| **v2 งาน 3–4** | Fine-dining Mastery / ราคาอัปเกรด 40k/120k/200k + ร้านของชำ + ของป่า | 1–2 สัปดาห์ |
 | **2.7** | ~~สรุปรายวัน~~ ส่วนใหญ่ทำแล้วใน 2.6 เหลือขัดเกลา | 0.5 วัน |
 | – | เล่นทดสอบทั้งวงจร | 4–5 วัน |
 
@@ -585,7 +599,21 @@ NPC และบทสนทนา, ความสนิทและรสน�
 **⬜ เฟส 4 (ประมาณ 4–7 เดือน)**
 ภาพ (ไอคอนประมาณ 170 ชิ้น), polish UI ทั้งหมด (หน้าต่างเมนู ฯลฯ), ตัวบอกสถานะวิ่งบนจอ, เสียง, เมนูหลัก, ปรับสมดุล, ฟอนต์ไทย, เช็กภาพสั่น (Interpolate), เดโมเว็บ (SaveSync.jslib), หน้า Steam (ควรขึ้นช่วงกลางเฟส 3), ปล่อยเกม
 
-## 10. ขั้นถัดไป: Recipes v2 งาน 1 (แผน `Docs/recipes-v2-1-plan.md`)
+## 10. ขั้นถัดไป: Recipes v2 งาน 3 (งาน 1 `recipes-v2-1-plan.md` และงาน 2 `recipes-v2-2-plan.md` จบแล้ว)
+
+**[29 พ.ย. จบแชท] งาน 2 จบแล้ว → แชทใหม่เริ่ม "เขียนแผนงาน 3: Fine-dining แบบ Mastery"** (สเปกใน `recipes-v2-code-design.md` หัวข้อ 6 + `recipes-v2-design.md` หัวข้อ "การปลดล็อค Fine-dining") เขียนแผนแบบเดียวกับ `recipes-v2-2-plan.md` ให้ผู้ใช้อ่านก่อนลงมือ / งาน 3 ต้องใช้ข้อมูลสูตร (Base Recipe, Difficulty) → อ่านชีต Recipes v2 ก่อนเขียนทุกครั้ง
+- ⚠️ ไฟล์ชั่วคราว `Docs/_tmp_edit_ui.py` (ว่างเปล่า) Claude ลบเองไม่ได้ ขอให้ผู้ใช้ลบ / **ต่อไปอย่าส่งสคริปต์ผ่าน device_commit_files ไปไว้ในโฟลเดอร์โปรเจกต์** ให้เขียนสคริปต์ด้วย heredoc ใน device_bash ไปที่ `$HOME/work/` แทน
+- วิธีทำงานงาน 2 (ใช้ต่อ): ถามก่อนเมื่อเปลี่ยนการออกแบบ (AskUserQuestion — คำตอบเคยถูกตัด/อ่านไม่ออก ให้ถามซ้ำ) / ผู้ใช้ทดสอบทีละขั้น / ผู้ใช้ขอเพิ่มระหว่างทางได้ ทำแล้วบอกไฟล์
+- **งาน 2 ทำอะไรไปแล้ว (ไฟล์):**
+  - 2A: `Player/PlayerStats.cs` (ค่าตั้งต้น 250/200/regen 0 + Debug), `PlayerController.cs` (วิ่ง 0 + property), `Player/PlayerActionController.cs` (อาวุธ 0 เครื่องมือ 2 + property) + ผู้ใช้แก้ Inspector
+  - ส่วนเพิ่มที่ผู้ใช้ขอหลังทดสอบ 2A (ผ่าน): วิ่งหยุดนิ่ง = เดิน (`PlayerController.cs`) / **วางเมาส์บน Hotbar = กล่องชื่อ + คุณภาพที่จะกิน + ค่าฟื้นพลัง** (`UI/HotbarSlotUI.cs` + ใหม่ `UI/FloatingTooltip.cs`; ของหมด = `None left.` / เครื่องมืออาวุธ = ชื่อ + ชนิด / ไม่แสดงตอนเปิดร้านและตอนลาก) / **วัตถุดิบในกระเป๋า: กล่องตอนวางเมาส์ (ชื่อ · หมวด · แหล่ง · ค่าฟื้นพลัง หรือ `Can't be eaten raw.`) + แผงรายละเอียดส่วน `When eaten:`** (`UI/InventoryUI.cs` + ใหม่ `UI/RestoreText.cs` ที่กล่องแถวจานใช้ด้วย)
+  - 2B: ใหม่ `UI/ScreenFader.cs`, `Player/ExhaustionCollapse.cs` / แก้ `Player/PlayerStats.cs` (SpendStamina, OnStaminaOverdrawn, RestoreStaminaPercent, ลบ tooTiredMessage), `Player/PlayerActionController.cs` + `UI/InventoryUI.cs` (ไม่รับปุ่มเมื่อ IsCollapsed) / ผู้ใช้ปรับหลังทดสอบ: ลบข้อความเหนื่อย + แรงฮึดสุดท้าย
+  - ไม่แก้เซฟ (ยัง v9) / ไม่ได้รัน Build UI ใดๆ
+
+---
+
+**(ประวัติงาน 1 ด้านล่าง)**
+
 
 **[28 พ.ย. จบแชท] งาน 1 จบแล้ว → แชทใหม่เริ่ม "เขียนแผนงาน 2: Stamina แบบ Stardew"** (สเปกอยู่ใน `recipes-v2-code-design.md` หัวข้อ 5 + `recipes-v2-design.md` หัวข้อ Stamina) เขียนแผนแบบเดียวกับ `recipes-v2-1-plan.md` ให้ผู้ใช้อ่านก่อนลงมือ
 

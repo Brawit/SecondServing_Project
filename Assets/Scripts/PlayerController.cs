@@ -12,11 +12,17 @@ public class PlayerController : MonoBehaviour
     [Tooltip("วิ่งเร็วกว่าเดินกี่เท่า")]
     [Min(1f)] [SerializeField] private float runSpeedMultiplier = 1.7f;
 
-    [Tooltip("วิ่งแล้วหัก Stamina ครั้งละเท่านี้")]
-    [Min(0f)] [SerializeField] private float runStaminaCost = 1f;
+    [Tooltip("วิ่งแล้วหัก Stamina ครั้งละเท่านี้ แบบ Stardew = 0 (วิ่งฟรี)")]
+    [Min(0f)] [SerializeField] private float runStaminaCost = 0f;
 
     [Tooltip("หัก Stamina ทุกกี่วินาทีระหว่างวิ่ง (นับเฉพาะตอนขยับตัวจริง ยืนเฉยๆ ไม่หัก)")]
     [Min(0.05f)] [SerializeField] private float runStaminaInterval = 1f;
+
+    [Tooltip("[v2] ยืนนิ่ง (ปล่อยปุ่มเดิน) หลังวิ่งไปแล้ว = กลับเป็นโหมดเดินเอง")]
+    [SerializeField] private bool resetRunWhenStopped = true;
+
+    [Tooltip("[v2] ต้องยืนนิ่งกี่วินาทีถึงกลับเป็นเดิน (กันการปล่อยปุ่มแป๊บเดียวตอนเปลี่ยนทิศ)")]
+    [Min(0f)] [SerializeField] private float stopResetDelay = 0.15f;
 
     [Tooltip("ค่าสถานะของผู้เล่น (เว้นว่างไว้ จะหาบน GameObject เดียวกัน) ถ้าไม่มี = วิ่งได้ไม่หัก Stamina")]
     [SerializeField] private PlayerStats stats;
@@ -26,12 +32,17 @@ public class PlayerController : MonoBehaviour
     private InputAction runToggleAction; // ปุ่มสลับเดิน/วิ่ง (Shift)
     private Vector2 moveInput;        // ทิศทางที่ผู้เล่นกดอยู่ในเฟรมนี้
     private float runStaminaTimer;    // นับเวลาถึงการหัก Stamina ครั้งถัดไป
+    private float stillTimer;         // [v2] ยืนนิ่งมานานเท่าไรแล้วระหว่างโหมดวิ่ง
+    private bool movedSinceRunOn;     // [v2] ขยับตัวแล้วหลังเปิดโหมดวิ่ง (กด Shift ตอนยืนอยู่ = ยังไม่ล้างจนกว่าจะเริ่มเดิน)
 
     // ตอนนี้ผู้เล่นเดินได้หรือไม่ (ปิดไว้ตอนเปิดกระเป๋า/เมนู)
     public bool CanMove { get; private set; } = true;
 
     // โหมดวิ่งเปิดอยู่หรือไม่ (กด Shift สลับ)
     public bool IsRunMode { get; private set; }
+
+    // ค่า Stamina ที่วิ่งใช้ต่อครั้ง (ให้เมนู Debug ของ PlayerStats อ่าน)
+    public float RunStaminaCost => runStaminaCost;
 
     // กำลังวิ่งจริงอยู่หรือไม่ (โหมดวิ่ง + กำลังขยับตัว) ใช้กับแอนิเมชันในอนาคต
     public bool IsRunning => IsRunMode && CanMove && moveInput.sqrMagnitude > 0.01f;
@@ -104,10 +115,41 @@ public class PlayerController : MonoBehaviour
         // เพื่อไม่ให้เดินเฉียงเร็วกว่าเดินตรง
         moveInput = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
 
+        UpdateRunReset();
         UpdateRunStamina();
     }
 
+    // [v2] วิ่งแล้วหยุดยืนนิ่ง = กลับเป็นเดิน (นับเฉพาะตอนเดินได้ / เปิดหน้าต่างค้างไว้ไม่นับ)
+    private void UpdateRunReset()
+    {
+        if (!resetRunWhenStopped || !IsRunMode)
+        {
+            stillTimer = 0f;
+            return;
+        }
+
+        if (moveInput.sqrMagnitude > 0.01f)
+        {
+            movedSinceRunOn = true;
+            stillTimer = 0f;
+            return;
+        }
+
+        if (!movedSinceRunOn)
+        {
+            return;
+        }
+
+        stillTimer += Time.deltaTime;
+        if (stillTimer >= stopResetDelay)
+        {
+            SetRunMode(false);
+        }
+    }
+
     // หัก Stamina ระหว่างวิ่ง ถ้าไม่พอจะกลับเป็นเดินเอง
+    // [v2] แบบ Stardew ตั้ง Run Stamina Cost = 0 → เมธอดนี้ไม่ทำงาน (วิ่งฟรี)
+    // [v2] TrySpend ของ Stamina คืน true เสมอแล้ว (ติดลบ = สลบ) จึงไม่กลับเป็นเดินเพราะ Stamina ไม่พออีก
     private void UpdateRunStamina()
     {
         if (!IsRunning || stats == null || runStaminaCost <= 0f)
@@ -142,6 +184,10 @@ public class PlayerController : MonoBehaviour
 
         // เริ่มวิ่งแล้วหักครั้งแรกทันทีที่ขยับ (กดสลับรัวๆ จะได้ไม่วิ่งฟรี)
         runStaminaTimer = 0f;
+
+        // [v2] เริ่มนับการยืนนิ่งใหม่
+        stillTimer = 0f;
+        movedSinceRunOn = false;
 
         Debug.Log($"Player {(IsRunMode ? "running" : "walking")}.");
     }
