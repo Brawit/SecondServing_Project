@@ -203,6 +203,42 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("[v2] ข้อความในกล่อง/รายละเอียด เมื่อยังไม่รู้สูตรของจานนี้")]
     [SerializeField] private string recipeNotLearnedText = "Recipe not learned yet.";
 
+    // ---------- [v2 งาน 3] บรรทัดความคืบหน้า Fine-dining ของเมนูต้นทาง (สร้างด้วยโค้ด ไม่ต้องรัน Build Inventory Window Layout) ----------
+
+    [Header("Fine Dining Progress (v2 task 3)")]
+    [Tooltip("{0} = จำนวนที่เสิร์ฟแล้ว (ไม่เกินเกณฑ์), {1} = เกณฑ์")]
+    [SerializeField] private string masteryProgressFormat = "Fine dining Invention : {0}/{1}";
+
+    [Tooltip("ต่อท้ายเมื่อนับครบแล้วแต่ร้านยังไม่ถึงเลเวล ({0} = เลเวลที่ต้องการ)")]
+    [SerializeField] private string masteryNeedsShopFormat = " · Shop Lv {0}";
+
+    [Tooltip("ต่อท้ายเมื่อนับครบและร้านถึงเลเวลแล้ว (รอคืนที่นอน)")]
+    [SerializeField] private string masteryReadyText = " · Ready!";
+
+    [Tooltip("ปลดแล้ว ({0} = ชื่อจาน Fine-dining)")]
+    [SerializeField] private string masteryInventedFormat = "Fine dining : {0}";
+
+    [SerializeField] private Color masteryColor = new Color(1f, 0.835f, 0.29f, 1f);
+
+    [Tooltip("กะพริบเบาๆ ในแผงรายละเอียด: รอบละกี่วินาที (0 = ไม่กะพริบ)")]
+    [Min(0f)] [SerializeField] private float masteryPulseSeconds = 1.6f;
+
+    [Tooltip("ความสว่างต่ำสุดตอนกะพริบ (1 = ไม่กะพริบ)")]
+    [Range(0f, 1f)] [SerializeField] private float masteryPulseMinAlpha = 0.7f;
+
+    [Tooltip("ขนาดไอคอน (และความสูงแถว) ในแผงรายละเอียด")]
+    [Min(16f)] [SerializeField] private float masteryIconSize = 48f;
+
+    private RectTransform masteryLineRect;
+    private Image masteryIcon;
+    private TMP_Text masteryText;
+    private bool masteryLineVisible;
+    private bool masteryPulseActive;
+    private float dishRowListHeight;
+    private bool detailBodyInfoReady;
+    private float detailBodyLeft = 20f;
+    private float detailBodyRight = 20f;
+
     [Header("Ingredient Tooltip (v2)")]
     [Tooltip("เอาเมาส์วางบนช่องวัตถุดิบ = กล่องบอกชื่อ หมวด แหล่ง และค่าที่ได้เมื่อกิน (วัตถุดิบไม่มีคุณภาพ)")]
     [SerializeField] private bool showIngredientTooltip = true;
@@ -346,6 +382,7 @@ public class InventoryUI : MonoBehaviour
     private void Update()
     {
         UpdateQualityTooltip();
+        UpdateMasteryPulse();
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
@@ -1138,6 +1175,7 @@ public class InventoryUI : MonoBehaviour
 
         SetDetailText(dish.itemName, sb.ToString().TrimEnd());
         ShowDishRows(groupBuffer);
+        ShowMasteryLine(dish);
     }
 
     // จำนวนแยกตามคุณภาพ รวมทุกจานในกลุ่ม
@@ -1214,19 +1252,15 @@ public class InventoryUI : MonoBehaviour
         dishRowListRect.offsetMax = max;
         dishRowListRect.gameObject.SetActive(true);
 
-        // ดันขอบล่างของข้อความรายละเอียดขึ้น ไม่ให้ทับรายการ
-        if (detailBodyRect != null)
-        {
-            Vector2 bodyMin = detailBodyRect.offsetMin;
-            bodyMin.y = detailBodyOriginalBottom + listHeight + dishRowListGap;
-            detailBodyRect.offsetMin = bodyMin;
-        }
+        // ดันขอบล่างของข้อความรายละเอียดขึ้น ไม่ให้ทับรายการ ([v2 งาน 3] รวมแถว Fine-dining ด้วย)
+        dishRowListHeight = listHeight;
 
         if (!dishRowListVisible && dishRowScroll != null)
         {
             dishRowScroll.verticalNormalizedPosition = 1f;
         }
         dishRowListVisible = true;
+        ApplyDetailBodyBottom();
     }
 
     private void HideDishRows()
@@ -1236,14 +1270,12 @@ public class InventoryUI : MonoBehaviour
             dishRowListRect.gameObject.SetActive(false);
         }
 
-        if (detailBodyRect != null && dishRowListVisible)
-        {
-            Vector2 bodyMin = detailBodyRect.offsetMin;
-            bodyMin.y = detailBodyOriginalBottom;
-            detailBodyRect.offsetMin = bodyMin;
-        }
-
         dishRowListVisible = false;
+        dishRowListHeight = 0f;
+
+        // [v2 งาน 3] แถว Fine-dining ซ่อนพร้อมกัน (ShowDishDetails เปิดใหม่เองหลังวาดแถวจาน)
+        HideMasteryLine();
+        ApplyDetailBodyBottom();
     }
 
     private DishVariantRowUI GetDishRow(int index)
@@ -1291,17 +1323,10 @@ public class InventoryUI : MonoBehaviour
             return false;
         }
 
-        float left = 20f;
-        float right = 20f;
-        float bottom = 20f;
-        if (detailBodyText != null)
-        {
-            detailBodyRect = detailBodyText.rectTransform;
-            detailBodyOriginalBottom = detailBodyRect.offsetMin.y;
-            left = detailBodyRect.offsetMin.x;
-            right = -detailBodyRect.offsetMax.x;
-            bottom = detailBodyOriginalBottom;
-        }
+        EnsureDetailBodyInfo();
+        float left = detailBodyLeft;
+        float right = detailBodyRight;
+        float bottom = detailBodyOriginalBottom;
 
         GameObject listGo = new GameObject("DishVariantList", typeof(RectTransform));
         listGo.transform.SetParent(detailPanel.transform, false);
@@ -1351,6 +1376,167 @@ public class InventoryUI : MonoBehaviour
 
         listGo.SetActive(false);
         return true;
+    }
+
+    // ---------- [v2 งาน 3] บรรทัดความคืบหน้า Fine-dining ----------
+
+    // จำตำแหน่งเดิมของข้อความรายละเอียดครั้งแรก (ก่อนถูกดันขึ้น)
+    private void EnsureDetailBodyInfo()
+    {
+        if (detailBodyInfoReady) return;
+        detailBodyInfoReady = true;
+        if (detailBodyText == null)
+        {
+            detailBodyOriginalBottom = 20f;
+            return;
+        }
+        detailBodyRect = detailBodyText.rectTransform;
+        detailBodyOriginalBottom = detailBodyRect.offsetMin.y;
+        detailBodyLeft = detailBodyRect.offsetMin.x;
+        detailBodyRight = -detailBodyRect.offsetMax.x;
+    }
+
+    // ขอบล่างของข้อความรายละเอียด = เดิม + รายการแถวจาน + แถว Fine-dining (ที่แสดงอยู่)
+    private void ApplyDetailBodyBottom()
+    {
+        if (detailBodyRect == null) return;
+        float bottom = detailBodyOriginalBottom;
+        if (dishRowListVisible) bottom += dishRowListHeight + dishRowListGap;
+        if (masteryLineVisible) bottom += masteryIconSize + dishRowListGap;
+        Vector2 bodyMin = detailBodyRect.offsetMin;
+        bodyMin.y = bottom;
+        detailBodyRect.offsetMin = bodyMin;
+    }
+
+    // ความคืบหน้าของจานนี้ (ต้องเป็นช่องของเมนูต้นทาง + รู้สูตรต้นทางแล้ว)
+    private bool TryGetMasteryProgress(ItemData dish, out MasteryTracker.MasteryProgress progress)
+    {
+        progress = default;
+        RecipeData recipe = GroupRecipeOf(dish);
+        if (recipe == null || recipeBook == null || !recipeBook.Knows(recipe)) return false;
+        MasteryTracker tracker = MasteryTracker.Instance;
+        return tracker != null && tracker.TryGetProgress(recipe, out progress);
+    }
+
+    // ข้อความตามสถานะ: ยังไม่ครบ / ครบแต่ร้านยังไม่ถึง / ครบรอคืนนี้ / ปลดแล้ว
+    private string BuildMasteryText(MasteryTracker.MasteryProgress progress)
+    {
+        if (progress.invented)
+        {
+            return string.Format(masteryInventedFormat, progress.fineDining != null ? progress.fineDining.recipeName : "???");
+        }
+
+        string text = string.Format(masteryProgressFormat, Mathf.Min(progress.served, progress.required), progress.required);
+        if (progress.countDone)
+        {
+            text += progress.shopLevelDone ? masteryReadyText : string.Format(masteryNeedsShopFormat, progress.requiredShopLevel);
+        }
+        return text;
+    }
+
+    // กล่องตอนวางเมาส์บนช่องจาน: บรรทัดสีทองต่อท้ายส่วนสูตร
+    private void AppendMasteryTooltipLine(StringBuilder sb, ItemData dish)
+    {
+        if (!TryGetMasteryProgress(dish, out MasteryTracker.MasteryProgress progress)) return;
+        sb.Append($"<color=#{ColorUtility.ToHtmlStringRGBA(masteryColor)}>{BuildMasteryText(progress)}</color>\n");
+    }
+
+    // แผงรายละเอียด: ไอคอน Fine-dining (ยังไม่ปลด = เงาดำ) + ข้อความทองกะพริบเบาๆ อยู่เหนือรายการแถวจาน
+    private void ShowMasteryLine(ItemData dish)
+    {
+        if (!TryGetMasteryProgress(dish, out MasteryTracker.MasteryProgress progress) || !EnsureMasteryLine())
+        {
+            HideMasteryLine();
+            ApplyDetailBodyBottom();
+            return;
+        }
+
+        Sprite icon = progress.fineDining != null && progress.fineDining.dishItem != null ? progress.fineDining.dishItem.icon : null;
+        masteryIcon.sprite = icon;
+        masteryIcon.preserveAspect = icon != null;
+        masteryIcon.color = progress.invented ? (icon != null ? Color.white : masteryColor) : Color.black;
+
+        masteryText.text = BuildMasteryText(progress);
+        masteryText.color = masteryColor;
+        masteryPulseActive = !progress.invented;
+
+        // วางเหนือรายการแถวจาน (ไม่มีแถว = ชิดล่าง)
+        float bottom = detailBodyOriginalBottom + (dishRowListVisible ? dishRowListHeight + dishRowListGap : 0f);
+        masteryLineRect.offsetMin = new Vector2(detailBodyLeft, bottom);
+        masteryLineRect.offsetMax = new Vector2(-detailBodyRight, bottom + masteryIconSize);
+        masteryLineRect.gameObject.SetActive(true);
+        masteryLineVisible = true;
+        ApplyDetailBodyBottom();
+    }
+
+    private void HideMasteryLine()
+    {
+        if (masteryLineRect != null && masteryLineRect.gameObject.activeSelf)
+        {
+            masteryLineRect.gameObject.SetActive(false);
+        }
+        masteryLineVisible = false;
+        masteryPulseActive = false;
+    }
+
+    private bool EnsureMasteryLine()
+    {
+        if (masteryLineRect != null) return true;
+        if (detailPanel == null) return false;
+        EnsureDetailBodyInfo();
+
+        GameObject lineGo = new GameObject("MasteryLine", typeof(RectTransform));
+        lineGo.transform.SetParent(detailPanel.transform, false);
+        lineGo.layer = detailPanel.layer;
+        masteryLineRect = lineGo.GetComponent<RectTransform>();
+        masteryLineRect.anchorMin = new Vector2(0f, 0f);
+        masteryLineRect.anchorMax = new Vector2(1f, 0f);
+        masteryLineRect.pivot = new Vector2(0.5f, 0f);
+
+        GameObject iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        iconGo.transform.SetParent(lineGo.transform, false);
+        iconGo.layer = lineGo.layer;
+        masteryIcon = iconGo.GetComponent<Image>();
+        masteryIcon.raycastTarget = false;
+        RectTransform iconRect = masteryIcon.rectTransform;
+        iconRect.anchorMin = new Vector2(0f, 0.5f);
+        iconRect.anchorMax = new Vector2(0f, 0.5f);
+        iconRect.pivot = new Vector2(0f, 0.5f);
+        iconRect.sizeDelta = new Vector2(masteryIconSize, masteryIconSize);
+        iconRect.anchoredPosition = Vector2.zero;
+
+        GameObject textGo = new GameObject("Text", typeof(RectTransform));
+        textGo.transform.SetParent(lineGo.transform, false);
+        textGo.layer = lineGo.layer;
+        TextMeshProUGUI text = textGo.AddComponent<TextMeshProUGUI>();
+        if (detailBodyText != null) text.font = detailBodyText.font;
+        text.fontSize = dishRowFontSize;
+        text.fontStyle = FontStyles.Bold;
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        text.textWrappingMode = TextWrappingModes.Normal;
+        text.raycastTarget = false;
+        RectTransform textRect = text.rectTransform;
+        textRect.anchorMin = new Vector2(0f, 0f);
+        textRect.anchorMax = new Vector2(1f, 1f);
+        textRect.offsetMin = new Vector2(masteryIconSize + 12f, 0f);
+        textRect.offsetMax = Vector2.zero;
+        masteryText = text;
+
+        lineGo.SetActive(false);
+        return true;
+    }
+
+    // กะพริบเบาๆ (ใช้เวลาจริง เพราะระหว่างเปิดกระเป๋านาฬิกาอาจหยุด)
+    private void UpdateMasteryPulse()
+    {
+        if (!masteryLineVisible || masteryText == null) return;
+        Color c = masteryColor;
+        if (masteryPulseActive && masteryPulseSeconds > 0f)
+        {
+            float wave = 0.5f + 0.5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f / masteryPulseSeconds);
+            c.a = masteryColor.a * Mathf.Lerp(masteryPulseMinAlpha, 1f, wave);
+        }
+        masteryText.color = c;
     }
 
     private void ShowRecipeDetails(RecipeData recipe)
@@ -1461,6 +1647,7 @@ public class InventoryUI : MonoBehaviour
         StringBuilder sb = new StringBuilder();
         sb.Append($"<b>{dish.itemName}</b>\n");
         AppendRecipeSection(sb, dish);
+        AppendMasteryTooltipLine(sb, dish);
 
         if (GetDishGroupCount(dish) > 0)
         {

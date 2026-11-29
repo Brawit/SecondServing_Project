@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c14e69943c50aa441ab4cd930afdd6c8, type: 3}
   m_Name: DuckKraPaoWithTruffleEgg
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: fd_th_kra_pao
+  itemId: fd_th_pad_kra_pao
   itemName: Duck Kra Pao with Truffle Egg
   nameTh: "\u0E1C\u0E31\u0E14\u0E01\u0E30\u0E40\u0E1E\u0E23\u0E32\u0E40\u0E1B\u0E47\u0E14\u0E44\u0E02\u0E48\u0E14\u0E32\u0E27\u0E17\u0E23\u0E31\u0E1F\u0E40\u0E1F\u0E34\u0E25"
   icon: {fileID: 0}

@@ -206,6 +206,14 @@ public class CookingSettings : ScriptableObject
     [Tooltip("ตัวคูณค่า Health / Stamina / Mana ตอนกินจาน ตามคุณภาพ OK, Good, Perfect (ไม่คูณ FEVER)")]
     public float[] qualityStatMultipliers = (float[])DefaultQualityStatMultipliers.Clone();
 
+    [Header("Fine Dining Mastery (v2 task 3)")]
+    [Tooltip("เสิร์ฟเมนูต้นทางให้ลูกค้าในร้านครบกี่จาน ถึงคิดค้นจาน Fine-dining (★4) ได้\n" +
+             "เรียงตามดาวของเมนูต้นทาง: index 0 = ★1, 1 = ★2, 2 = ★3 (ดาวเกินอาร์เรย์ = ใช้ตัวสุดท้าย)")]
+    public int[] masteryServingsByStar = (int[])DefaultMasteryServingsByStar.Clone();
+
+    [Tooltip("ร้านต้องถึงเลเวลนี้ก่อน ถึงจะคิดค้นจาน Fine-dining ได้ (นับจานได้ตั้งแต่ต้นเกม)")]
+    [Min(1)] public int masteryRequiredShopLevel = DefaultMasteryRequiredShopLevel;
+
     [Header("Feedback")]
     [Tooltip("แถบกระพริบสีตามผลกี่วินาที ก่อนไปขั้นถัดไป/ปิด")]
     [Min(0f)] public float resultFlashDuration = 0.5f;
@@ -253,6 +261,10 @@ public class CookingSettings : ScriptableObject
 
     public static readonly float[] DefaultQualityStatMultipliers = { 1f, 1.15f, 1.3f };
 
+    // [v2 งาน 3] เกณฑ์ Fine-dining: ★1 400 / ★2 200 / ★3 100 จาน + ร้านเลเวล 4 (ผู้ใช้)
+    public static readonly int[] DefaultMasteryServingsByStar = { 400, 200, 100 };
+    public const int DefaultMasteryRequiredShopLevel = 4;
+
     // [v2] ไฟล์ตั้งค่าที่โหลดอยู่ (มีไฟล์เดียวในโปรเจกต์) ให้ DishPricing ใช้
     public static CookingSettings Active { get; private set; }
 
@@ -284,6 +296,25 @@ public class CookingSettings : ScriptableObject
 
     // ตัวคูณค่าพลังตามคุณภาพจาน
     public float QualityStatMultiplier(DishQuality quality) => PickQualityStat(qualityStatMultipliers, quality);
+
+    // [v2 งาน 3] ต้องเสิร์ฟเมนูต้นทางดาวนี้ (1–3) กี่จาน
+    public int MasteryServingsFor(int baseStars) => PickMasteryServings(masteryServingsByStar, baseStars);
+
+    // [v2 งาน 3] ใช้ได้แม้ไม่มีไฟล์ตั้งค่าโหลดอยู่ (ใช้ค่าตั้งต้นในโค้ด)
+    public static int MasteryServingsForActive(int baseStars)
+    {
+        return Active != null ? Active.MasteryServingsFor(baseStars) : PickMasteryServings(DefaultMasteryServingsByStar, baseStars);
+    }
+
+    public static int MasteryRequiredShopLevelActive => Active != null ? Mathf.Max(1, Active.masteryRequiredShopLevel) : DefaultMasteryRequiredShopLevel;
+
+    // อาร์เรย์ว่าง = ค่าตั้งต้น / ดาวเกินอาร์เรย์ = ตัวสุดท้าย / อย่างน้อย 1 จาน
+    public static int PickMasteryServings(int[] table, int baseStars)
+    {
+        if (table == null || table.Length == 0) table = DefaultMasteryServingsByStar;
+        int index = Mathf.Clamp(baseStars - 1, 0, table.Length - 1);
+        return Mathf.Max(1, table[index]);
+    }
 
     public static float PickPriceMultiplier(float[] table, int stars, DishQuality quality)
     {

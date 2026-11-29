@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // สาเหตุที่วันจบ
@@ -41,7 +42,7 @@ public class DaySummaryData
     public int Money;
 }
 
-// ตัวจัดการการจบวัน: นอน/สลบ -> หน้าสรุป -> เซฟ (ผ่าน OnDayEnded) -> วันใหม่ 06:00 -> ย้ายผู้เล่นไปจุดตื่น
+// ตัวจัดการการจบวัน: นอน/สลบ -> [v2 งาน 3] หน้าจอก่อนสรุป (DayEndScreens) -> หน้าสรุป -> เซฟ (ผ่าน OnDayEnded) -> วันใหม่ 06:00 -> ย้ายผู้เล่นไปจุดตื่น
 public class DayEndManager : MonoBehaviour
 {
     public static DayEndManager Instance { get; private set; }
@@ -90,6 +91,11 @@ public class DayEndManager : MonoBehaviour
     // จำไว้ว่าระบบนี้เป็นคนหยุดนาฬิกาเอง
     private bool pausedClockByThis = false;
     private bool isSubscribed = false;
+
+    // [v2 งาน 3] หน้าจอก่อนหน้าสรุปวันของคืนนี้ (เล่นทีละอัน)
+    private List<IDayEndScreen> tonightScreens;
+    private int tonightScreenIndex;
+    private DaySummaryData pendingSummary;
 
     private void Awake()
     {
@@ -273,7 +279,46 @@ public class DayEndManager : MonoBehaviour
         }
         data.Money = PlayerWallet.Instance != null ? PlayerWallet.Instance.Money : 0;
 
-        if (summaryUI != null)
+        // [v2 งาน 3] หน้าจอก่อนสรุปวัน (ความชำนาญ เฟส 3 → ค้นพบ Fine-dining) แล้วค่อยหน้าสรุป
+        pendingSummary = data;
+        tonightScreens = DayEndScreens.CollectTonight(reason);
+        tonightScreenIndex = 0;
+        if (tonightScreens.Count > 0) Debug.Log($"DayEndManager: {tonightScreens.Count} screen(s) before the summary tonight.");
+        ShowNextScreenOrSummary();
+    }
+
+    // [v2 งาน 3] เล่นหน้าจอถัดไปในคิว หมดแล้ว = เปิดหน้าสรุปวัน
+    private void ShowNextScreenOrSummary()
+    {
+        while (tonightScreens != null && tonightScreenIndex < tonightScreens.Count)
+        {
+            IDayEndScreen screen = tonightScreens[tonightScreenIndex++];
+            bool finished = false;
+            try
+            {
+                screen.Show(() =>
+                {
+                    // กันเรียก done ซ้ำ
+                    if (finished) return;
+                    finished = true;
+                    ShowNextScreenOrSummary();
+                });
+                return;
+            }
+            catch (Exception e)
+            {
+                // หน้าจอพัง = ข้ามไปอันถัดไป ไม่ให้เกมค้าง
+                Debug.LogError($"DayEndManager: Screen {screen.GetType().Name} failed to show. Skipped. {e}");
+                if (finished) return;
+                finished = true;
+            }
+        }
+
+        tonightScreens = null;
+        DaySummaryData data = pendingSummary;
+        pendingSummary = null;
+
+        if (summaryUI != null && data != null)
         {
             summaryUI.Show(data, FinishDayEnd);
         }

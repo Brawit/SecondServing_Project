@@ -3278,6 +3278,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &121313242
@@ -32878,6 +32884,8 @@ GameObject:
   - component: {fileID: 437229938}
   - component: {fileID: 437229939}
   - component: {fileID: 437229940}
+  - component: {fileID: 437229941}
+  - component: {fileID: 437229942}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -32897,10 +32905,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3a25e0d43de6c94482f3b4466fdfd60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  moveSpeed: 4
-  runSpeedMultiplier: 1.7
-  runStaminaCost: 1
+  moveSpeed: 3
+  runSpeedMultiplier: 1.5
+  runStaminaCost: 0
   runStaminaInterval: 0.05
+  resetRunWhenStopped: 1
+  stopResetDelay: 0.15
   stats: {fileID: 0}
 --- !u!61 &437229926
 BoxCollider2D:
@@ -33120,11 +33130,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   baseMaxHealth: 100
-  baseMaxStamina: 100
-  baseMaxMana: 50
+  baseMaxStamina: 250
+  baseMaxMana: 200
   maxFever: 200
-  staminaRegenPerSecond: 10
-  staminaRegenDelay: 1.5
+  staminaRegenPerSecond: 0
+  staminaRegenDelay: 0.5
   baseManaRegenPerSecond: 0
   manaOnAttackHit: 2
   manaOnHeavyHit: 4
@@ -33134,7 +33144,6 @@ MonoBehaviour:
   feverOnBlockHit: 1
   ateMessageFormat: Ate {0}. {1}
   cannotEatMessageFormat: '{0} can''t be eaten as is.'
-  tooTiredMessage: Too tired... rest a moment.
   notEnoughManaMessage: Not enough Mana.
 --- !u!114 &437229936
 MonoBehaviour:
@@ -33163,11 +33172,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 986237098c38da642bf45793579aff9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerActionController
-  attackStaminaCost: 5
-  heavyAttackStaminaCost: 15
-  blockStaminaCost: 3
+  attackStaminaCost: 0
+  heavyAttackStaminaCost: 0
+  blockStaminaCost: 0
   skillManaCost: 20
-  toolStaminaCost: 4
+  toolStaminaCost: 2
   attackCooldown: 0.4
   heavyAttackCooldown: 0.9
   skillCooldown: 1
@@ -33228,6 +33237,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWallet
   startMoney: 500
+--- !u!114 &437229941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437229924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f370c2730a786694a88f25198f9e6d9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ExhaustionCollapse
+  aloneStaminaPercent: 0.1
+  aloneHoursPassed: 2
+  fadeOutSeconds: 1
+  holdBlackSeconds: 1
+  fadeInSeconds: 1
+  tiltPlayerWhileCollapsed: 1
+  tiltAngle: 90
+  aloneWakeMessageFormat: You collapsed from exhaustion. {0} hours have passed.
+  rescuedStaminaPercent: 0.3
+  rescuedHoursPassed: 4
+  rescuedNextMorningAfterHour: 18
+--- !u!114 &437229942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437229924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5ec470f306a8b947b7ee5224f1b0cca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MasteryTracker
+  verboseLog: 1
+  debugRecipeId: th_kra_pao
+  debugAmount: 10
 --- !u!1 &438166676
 GameObject:
   m_ObjectHideFlags: 0
@@ -35030,6 +35077,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &524567361
@@ -99852,6 +99905,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &1128357823
@@ -100661,6 +100720,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &1151347763
@@ -108850,6 +108915,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &1658473137
@@ -108953,6 +109024,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &1665171891
@@ -109684,6 +109761,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &1700724159
@@ -111524,6 +111607,7 @@ MonoBehaviour:
   startingTab: 0
   unavailableMessage: You can't open your bag right now.
   emptyTabMessage: Nothing here yet.
+  emptyCraftingMessage: No crafting recipes yet.
   showQualityTooltip: 1
   tooltipOffset: {x: 24, y: -24}
   tooltipFontSize: 22
@@ -111539,6 +111623,20 @@ MonoBehaviour:
   eatButtonLabel: Eat
   showRowRestoreTooltip: 1
   noRestoreText: Restores nothing.
+  recipeNotLearnedText: Recipe not learned yet.
+  masteryProgressFormat: 'Fine dining Invention : {0}/{1}'
+  masteryNeedsShopFormat: " \xB7 Shop Lv {0}"
+  masteryReadyText: " \xB7 Ready!"
+  masteryInventedFormat: 'Fine dining : {0}'
+  masteryColor: {r: 1, g: 0.835, b: 0.29, a: 1}
+  masteryPulseSeconds: 1.6
+  masteryPulseMinAlpha: 0.7
+  masteryIconSize: 48
+  showIngredientTooltip: 1
+  notEdibleRawText: Can't be eaten raw.
+  whenEatenHeader: 'When eaten:'
+  inBagHeader: 'In bag:'
+  missingIngredientColor: '#FF8A8A'
 --- !u!1 &1774905144
 GameObject:
   m_ObjectHideFlags: 0
@@ -112485,6 +112583,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &1837498781
@@ -113195,6 +113299,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &1857789598
@@ -116752,6 +116862,12 @@ MonoBehaviour:
   emptyGray: 0.35
   tintCountByQuality: 1
   draggingAlpha: 0.3
+  showTooltip: 1
+  tooltipOffset: {x: 16, y: 24}
+  tooltipFontSize: 22
+  notEdibleRawText: Can't be eaten raw.
+  noRestoreText: Restores nothing.
+  noneLeftText: None left.
   cannotAssignFormat: '{0} can''t go in the hotbar.'
   pickRowMessage: Click the dish, then drag a row from the details panel.
 --- !u!114 &2028052842

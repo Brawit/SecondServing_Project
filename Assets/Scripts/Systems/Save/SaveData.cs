@@ -16,6 +16,8 @@ public class SaveData
     // 8 = เงิน, ชื่อเสียงรวมตลอดเกม, หลอดที่จ่ายไปอัปเกรดแล้ว, งานก่อสร้างที่ค้างอยู่
     // 9 = [Recipes v2] วัตถุดิบที่เลือกล่าสุดของสูตรที่มีช่องหมวด (จานแบบในกระเป๋าใช้รหัส <recipeId>__<itemId> ในรายการ inventory เดิม)
     //     + คุณภาพของช่อง Hotbar (hotbarQualities)
+    //     + [v2 งาน 3] จำนวนจานที่ลูกค้าในร้านได้ต่อสูตร (servedCountRecipeIds / servedCounts) + คิว Fine-dining (pendingMasteryUnlocks)
+    //       เพิ่มต่อท้ายใน v9 ไม่เพิ่มเลขเวอร์ชัน: เซฟที่ไม่มีรายการนี้ = ว่าง = นับ 0
     public const int CurrentVersion = 9;
 
     public int version = CurrentVersion;
@@ -92,6 +94,13 @@ public class SaveData
 
     // [v9] คุณภาพของช่อง Hotbar ทีละช่อง ลำดับเดียวกับ hotbarItems (-1 = ไม่ระบุ / ไม่ใช่จาน) เซฟเก่า = ไม่มี → ไม่ระบุทุกช่อง
     public List<int> hotbarQualities = new List<int>();
+
+    // [v9 งาน 3] จำนวนจานที่ลูกค้าในร้านได้ ต่อสูตร: รหัสสูตร กับจำนวน ลำดับเดียวกัน (เก็บเฉพาะที่ > 0)
+    public List<string> servedCountRecipeIds = new List<string>();
+    public List<int> servedCounts = new List<int>();
+
+    // [v9 งาน 3] รหัสสูตร Fine-dining ที่ครบเกณฑ์แล้ว รอปลดคืนที่นอน ตามลำดับที่ครบ
+    public List<string> pendingMasteryUnlocks = new List<string>();
 }
 
 // ของหนึ่งชนิดในกระเป๋า

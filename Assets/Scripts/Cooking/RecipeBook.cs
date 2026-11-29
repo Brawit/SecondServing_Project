@@ -60,13 +60,19 @@ public class RecipeBook : MonoBehaviour
     // เรียนรู้สูตรใหม่ คืนค่า true ถ้าเพิ่งรู้ครั้งแรก
     public bool Learn(RecipeData recipe)
     {
+        return Learn(recipe, true);
+    }
+
+    // [v2 งาน 3] notify = false: ไม่ขึ้นแจ้งเตือน "New recipe" (ใช้ตอนมีหน้าต่างของตัวเอง เช่น Fine Dining Invention)
+    public bool Learn(RecipeData recipe, bool notify)
+    {
         if (recipe == null || !known.Add(recipe))
         {
             return false;
         }
 
         Debug.Log($"RecipeBook: Learned {recipe.recipeName}!");
-        NotificationUI.Post($"New recipe: {recipe.recipeName}!");
+        if (notify) NotificationUI.Post($"New recipe: {recipe.recipeName}!");
         OnRecipeLearned?.Invoke(recipe);
         OnChanged?.Invoke();
         return true;

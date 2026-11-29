@@ -22,7 +22,7 @@ Tom yum was my father's cure for everything. A cold, a bad day, a broken heart. 
 Lemongrass bruised so it gives everything, lime added at the very end, and shrimp that only just turn pink. Never let them boil too long.
 
 Sour, spicy, salty, a little sweet. Life is never only one taste.",
-8,ผัดกะเพรา,Basil Stir-fry,Thailand,Main,FALSE,pork,holy_basil,chili,,,TRUE,th_kra_pao,420,46,134,64,5,2,Starter,,,,,
+8,ผัดกะเพรา,Pad Kra Pao,Thailand,Main,FALSE,pork,holy_basil,chili,,,TRUE,th_pad_kra_pao,420,46,134,64,5,2,Starter,,,,,
 9,ไข่เจียวปู,Crab Omelette,Thailand,Main,TRUE,crab,egg,rice,,,FALSE,th_crab_omelette,580,52,121,0,20,3,Festival,,,,,
 10,แกงเขียวหวาน,Green Curry,Thailand,Main,FALSE,chicken,curry_paste,coconut,any_vegetable,,FALSE,th_green_curry,1060,68,181,66,0,2,Request Board,,,,,
 11,ผัดไทย,Pad Thai,Thailand,Main,FALSE,noodles,shrimp,tofu,peanut,,FALSE,th_pad_thai,840,44,118,0,0,3,Chef Mail,3,500,chef_th,"Dear owner,
@@ -231,7 +231,7 @@ Chili, chocolate, spices, toasted slowly, ground, and simmered for hours until d
 
 Some things can only be taught by standing beside someone. I hope these letters were a little like that.",
 90,กุ้งซอสเผ็ดเม็กซิกัน,Camarones a la Diabla,Mexico,Main,FALSE,shrimp,chili,,,,FALSE,mx_camarones_diabla,325,22,78,30,5,2,Monster Pages,,,,,
-91,ผัดกะเพราเป็ดไข่ดาวทรัฟเฟิล,Duck Kra Pao with Truffle Egg,Thailand,Main,FALSE,duck,holy_basil,chili,duck_egg,truffle,FALSE,fd_th_kra_pao,3145,67,198,85,15,4,Mastery,,,chef_th,,th_kra_pao
+91,ผัดกะเพราเป็ดไข่ดาวทรัฟเฟิล,Duck Kra Pao with Truffle Egg,Thailand,Main,FALSE,duck,holy_basil,chili,duck_egg,truffle,FALSE,fd_th_pad_kra_pao,3145,67,198,85,15,4,Mastery,,,chef_th,,th_pad_kra_pao
 92,บัวลอยไข่หวานสูตรชาววัง,Royal Bua Loy with Sweet Egg,Thailand,Dessert,TRUE,glutinous_rice,pumpkin,coconut,egg,pandan,FALSE,fd_th_bua_loy,2375,94,239,71,30,4,Mastery,,,,,th_bua_loy_egg
 93,โอมุไรซ์เห็ดมอเรล,Morel Omurice,Japan,Main,TRUE,rice,egg,chicken,morel,butter,FALSE,fd_jp_omurice,2780,75,221,32,30,4,Mastery,,,,,jp_omurice
 94,ซูชิไคเซกิ,Kaiseki Sushi,Japan,Main,FALSE,rice,salmon,tuna,sea_urchin,wasabi,FALSE,fd_jp_kaiseki_sushi,2900,97,232,106,10,4,Mastery,,,chef_jp,,jp_sushi

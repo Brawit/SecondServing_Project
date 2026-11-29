@@ -321,8 +321,9 @@ public class PopularDishes : MonoBehaviour
             {
                 if (!recipe.isSecret || allowKnownSecretRecipes) knownPool.Add(recipe);
             }
-            else if (!recipe.isSecret)
+            else if (!recipe.isSecret && recipe.obtainSource != RecipeSource.Mastery)
             {
+                // [v2 งาน 3] Fine-dining ที่ยังไม่รู้ไม่สุ่มเป็นเมนูนิยม (ยังหาไม่ได้จนกว่าจะเสิร์ฟต้นทางครบ)
                 unknownPool.Add(recipe);
             }
         }

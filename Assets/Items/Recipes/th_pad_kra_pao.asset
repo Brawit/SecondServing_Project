@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56897c6864cfda9489a79f1ac3a363d1, type: 3}
-  m_Name: th_kra_pao
+  m_Name: th_pad_kra_pao
   m_EditorClassIdentifier: Assembly-CSharp::RecipeData
-  recipeId: th_kra_pao
-  recipeName: Basil Stir-fry
+  recipeId: th_pad_kra_pao
+  recipeName: Pad Kra Pao
   nameTh: "\u0E1C\u0E31\u0E14\u0E01\u0E30\u0E40\u0E1E\u0E23\u0E32"
   icon: {fileID: 0}
   cuisine: 0

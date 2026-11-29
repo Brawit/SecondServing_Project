@@ -1,7 +1,7 @@
 ﻿# Second Serving – HANDOFF
 
 > ไฟล์นี้สรุปสถานะโปรเจกต์ให้ Claude ในแชทใหม่อ่านต่อได้ทันที
-> อัปเดตล่าสุด: 29 พฤศจิกายน 2026 (Recipes v2 **งาน 1 จบ** / **งาน 2 Stamina แบบ Stardew ✅ ผู้ใช้ทดสอบผ่าน** (ขั้น 2A + ส่วนเพิ่ม 3 อย่าง + 2B สลบเพราะ Stamina) → ถัดไปเขียนแผนงาน 3 Fine-dining Mastery — อ่านหัวข้อ 10 ก่อน)
+> อัปเดตล่าสุด: 29 พฤศจิกายน 2026 คืน (Recipes v2 **งาน 1–2 จบ** / **งาน 3 Fine-dining Mastery: ขั้น 3A ✅ 3B ✅ 3C ✅ ผู้ใช้ทดสอบผ่าน** + เปลี่ยนรหัสผัดกะเพรา + Give Item By Id ค้นด้วยชื่อ (รอทดสอบ) → ถัดไปขั้น 3D ความยากมินิเกม 4 ระดับ — อ่านหัวข้อ 10 ก่อน)
 > ตำแหน่งไฟล์: `D:\SecondServing_Project\Docs\HANDOFF.md` (อยู่นอก Assets ตั้งใจไม่ให้ Unity import)
 
 ---
@@ -518,13 +518,28 @@ Editor/ServiceTimerLayoutBuilder.cs Tools > Second Serving > Build Service Timer
 Editor/MenuLayoutBuilder.cs        Tools > Second Serving > Build Daily Menu Window (สร้าง DailyMenu + PopularDishes + MenuSelectionUI/MenuWindow + PopularText + ผูก SaveManager)
 Editor/EquipmentLayoutBuilder.cs   Tools > Second Serving > Build Equipment Panel (สร้างแผง + PlayerEquipment + ผูก InventoryUI/SaveManager)
                                    / Create Test Equipment Items (ของทดสอบ 8 ชิ้นใน Assets/Items/TestEquipment + อัปเดต ItemDatabase)
+
+[v2 งาน 3 — 29 พ.ย.]
+Cooking/MasteryTracker.cs  บน Player (ผู้ใช้เพิ่มเอง): นับจานที่ลูกค้าในร้านได้ต่อสูตร (ฟัง CustomerManager.OnCustomerServed = สูตรแม่ จานแบบนับรวม)
+                          ตาราง เมนูต้นทาง → Fine-dining (Obtain = Mastery + baseRecipe) / คิวสูตรที่ครบเกณฑ์ (ตามลำดับที่ครบ) / TryGetProgress (UI)
+                          IDayEndScreen: คืนที่นอน ร้าน ≥ Lv เกณฑ์ → ปลดตัวแรกในคิว (Learn เงียบ ก่อนเซฟ) → FineDiningInventionPopup
+                          Capture/RestoreState (เซฟ v9) / Debug: Print Mastery Status, Add Servings To Debug Recipe, Fill All Bases To Threshold,
+                          Clear Served Counts, Show Invention Popup (Preview)
+Systems/DayEndScreens.cs  IDayEndScreen (Order, PrepareTonight, Show(done)) + คิวหน้าจอก่อนหน้าสรุปวัน / OrderProficiency 100 (เฟส 3) → OrderFineDining 200
+                          DayEndManager.StartDayEnd: คำนวณสรุป → เล่นหน้าจอในคิวทีละอัน → หน้าสรุปวัน (ทั้งนอนและสลบตอนตี 3)
+UI/FineDiningInventionPopup.cs  หน้าต่าง "Fine Dining Invention!" สร้าง Canvas เองตอนรัน (sortingOrder 900) ปิดด้วย ปุ่ม/E/Enter/Space/Esc หลัง Input Delay 0.5 วิ
+Systems/DebugAssetLookup.cs  (Editor) หาไอเทม/สูตรจาก รหัส / ชื่ออังกฤษ / ชื่อไฟล์ / ไม่มีตัวนำหน้าประเทศ / บางส่วนของชื่อ — เจอหลายตัว = Console บอกรายชื่อ
+                          ใช้ที่ Hotbar > Debug: Give Item By Id และ MasteryTracker > Debug Recipe Id
+แก้: CookingSettings (หัวข้อ Fine Dining Mastery: masteryServingsByStar 400/200/100, masteryRequiredShopLevel 4), SaveData/SaveManager
+     (servedCountRecipeIds, servedCounts, pendingMasteryUnlocks ต่อท้าย v9), RecipeBook (Learn(recipe, notify)), PopularDishes (ไม่สุ่ม Mastery ที่ยังไม่รู้),
+     InventoryUI (บรรทัดความคืบหน้าในกล่องตอนวางเมาส์ + แถว MasteryLine ในแผงรายละเอียด สร้างด้วยโค้ด), Hotbar (Give Item By Id ใช้ DebugAssetLookup)
 ```
 
 `SaveSync.jslib` (FS.syncfs สำหรับเว็บ) ยังไม่เจอใน Scripts/Systems/Save ต้องเช็กตอนทำเดโมเว็บว่าย้ายไป `Assets/Plugins/WebGL` แล้วหรือยัง
 
 ## 8. การตั้งค่าในฉาก (SampleScene)
 
-- **Player:** Box Collider 2D, Rigidbody2D, Inventory, RecipeBook, PlayerController, PlayerInteractor, PlayerTeleporter, PlayerStats, Hotbar, PlayerActionController, PlayerEquipment, **ExhaustionCollapse** ([v2 งาน 2] ผู้ใช้เพิ่มเอง)
+- **Player:** Box Collider 2D, Rigidbody2D, Inventory, RecipeBook, PlayerController, PlayerInteractor, PlayerTeleporter, PlayerStats, Hotbar, PlayerActionController, PlayerEquipment, **ExhaustionCollapse** ([v2 งาน 2] ผู้ใช้เพิ่มเอง), **MasteryTracker** ([v2 งาน 3] ผู้ใช้เพิ่มเอง)
   - [v2 งาน 2] ค่าในฉาก: PlayerStats Base Max Stamina 250 / Mana 200 / Stamina Regen 0 · PlayerController Run Stamina Cost 0 (Run Stamina Interval 0.05 เดิม) · PlayerActionController อาวุธ 0/0/0 เครื่องมือ 2
 - **กล้อง:** Main Camera (Cinemachine Brain) + PlayerFollowCam (Position Composer, Ortho 7.5, Confiner 2D)
 - **Grid:** Ground, Obstacles, CameraBoundsMap, CameraBounds_Shop
@@ -599,7 +614,23 @@ NPC และบทสนทนา, ความสนิทและรสน�
 **⬜ เฟส 4 (ประมาณ 4–7 เดือน)**
 ภาพ (ไอคอนประมาณ 170 ชิ้น), polish UI ทั้งหมด (หน้าต่างเมนู ฯลฯ), ตัวบอกสถานะวิ่งบนจอ, เสียง, เมนูหลัก, ปรับสมดุล, ฟอนต์ไทย, เช็กภาพสั่น (Interpolate), เดโมเว็บ (SaveSync.jslib), หน้า Steam (ควรขึ้นช่วงกลางเฟส 3), ปล่อยเกม
 
-## 10. ขั้นถัดไป: Recipes v2 งาน 3 (งาน 1 `recipes-v2-1-plan.md` และงาน 2 `recipes-v2-2-plan.md` จบแล้ว)
+## 10. ขั้นถัดไป: Recipes v2 งาน 3 ขั้น 3D (แผน `Docs/recipes-v2-3-plan.md` / งาน 1–2 จบแล้ว)
+
+**[29 พ.ย. คืน จบแชท] งาน 3: 3A ✅ 3B ✅ 3C ✅ ผู้ใช้ทดสอบผ่าน → แชทใหม่เริ่ม "ขั้น 3D ความยากมินิเกม 4 ระดับ" (Task 10–11 ในแผน) แล้ว 3E (Task 12 อัปเดตเอกสาร)**
+- ผู้ใช้ตัดสินแล้ว (ก่อนเริ่มงาน 3): **หน้าค้นพบ Fine-dining ขึ้นหลังเข้านอน ก่อนหน้าสรุปวัน แบบ Stardew** (ไม่ใช่ตอนเช้าตามสเปกเดิม) / เฟส 3 proficiency ก็ขึ้นช่วงนี้ **ก่อน** หน้าค้นพบ (ให้เลือกสกิลก่อน) / ความยาก ★1 ง่ายลงอีกหน่อยให้ผู้เล่นใหม่ปรับตัว ★2 ★3 ปรับตามสมควร ★4 ยากกว่า ★3 พอประมาณ (ไม่ต้องกลัวยากเกิน: เฟส 3 มี proficiency ทำอาหาร Lv 1–10 ทำให้ง่ายขึ้นทุกเลเวล) → ตารางที่เสนออยู่ในแผน หัวข้อการตัดสินใจ
+- ผู้ใช้ขอหลังทดสอบ (ทำแล้ว): ปุ่ม `Wonderful!` ไม่ต้องคล้ำช่วงรอกด (ช่วงหน่วง 0.5 วิยังกดไม่ได้เหมือนเดิม)
+- **[ผู้ใช้] ผัดกะเพรา:** ชื่ออังกฤษ Basil Stir-fry → **Pad Kra Pao** / รหัส `th_kra_pao` → **`th_pad_kra_pao`**, Fine-dining `fd_th_kra_pao` → **`fd_th_pad_kra_pao`** (ชื่อในเกม Duck Kra Pao with Truffle Egg ไม่เปลี่ยน) — แก้ชีต (revision 390: C9, M9, M92, AB92) + `Assets/Data/Recipes.csv` + บรรทัดรหัสในไฟล์ asset 4 ไฟล์ (แก้ในที่เดิม ไฟล์เดิม ของที่ผูกไม่หลุด) / ผู้ใช้เปลี่ยนชื่อไฟล์สูตรใน Unity เองแล้ว: `Items/Recipes/th_pad_kra_pao`, `fd_th_pad_kra_pao` / ไฟล์จานตั้งตามชื่ออังกฤษเหมือนจานอื่น (`Items/Dishes/PadKraPao`, `DuckKraPaoWithTruffleEgg`)
+  - บทเรียน: ผู้ใช้ขอเปลี่ยน**เฉพาะที่ชื่อกับรหัสไม่ตรงกัน** Claude เคยเปลี่ยนเกิน (Fine-dining) แล้วต้องย้อน → ต่อไปถามให้ชัดว่าครอบคลุมแค่ไหน ก่อนเปลี่ยนรหัส
+  - **[ผู้ใช้] Give Item By Id ไม่ต้องจำรหัส:** `Systems/DebugAssetLookup.cs` พิมพ์รหัส/ชื่อ/ชื่อไฟล์/บางส่วนของชื่อได้ (แทนการเปลี่ยนชื่อไฟล์จานทั้งหมด)
+- **ยังไม่ได้ทดสอบ (ผู้ใช้ทำก่อนเริ่ม 3D):** (1) กลับ Unity รอคอมไพล์ (2) Import Recipes & Ingredients → ItemDatabase Find All Items → Sync Shop Catalogs From Data → เช็กว่าไม่มีไฟล์สูตรใหม่งอกใน `Assets/Recipes` (3) ช่อง `Debug Recipe Id` ของ MasteryTracker ในฉากยังเป็น `th_kra_pao` → แก้เป็น `pad kra pao` + Ctrl+S (4) F9 ลบเซฟ (เซฟเดิมมีรหัสเก่า) (5) Hotbar Give Item By Id: `pad kra pao` / `PadKraPao` / `th_pad_kra_pao` = ได้ Pad Kra Pao, `kra pao` = Console บอก 2 ตัว, `som tam` = Som Tam, `jp_sushi__salmon` = Sushi (Salmon)
+- ไฟล์ที่แก้ในงาน 3 จนถึงตอนนี้: ใหม่ `Cooking/MasteryTracker.cs`, `Systems/DayEndScreens.cs`, `UI/FineDiningInventionPopup.cs`, `Systems/DebugAssetLookup.cs` / แก้ `Cooking/CookingSettings.cs`, `Systems/Save/SaveData.cs`, `Systems/Save/SaveManager.cs`, `Systems/DayEndManager.cs`, `Cooking/RecipeBook.cs`, `Cooking/PopularDishes.cs`, `UI/InventoryUI.cs`, `Player/Hotbar.cs`, `Assets/Data/Recipes.csv` / ไม่ได้รัน Build UI ใดๆ / เซฟยัง v9
+- Ruling ที่ใช้ (รายละเอียดในแผน): นับทุกสูตร / ระหว่างวันไม่มีข้อความตอนครบ / คืนละ 1 สูตรตามลำดับที่ครบ / สลบตอนตี 3 ก็ขึ้น / ไม่เพิ่มบรรทัดในหน้าสรุปวัน / บรรทัดความคืบหน้า 4 สถานะ (`x/y`, `· Shop Lv 4`, `· Ready!`, `Fine dining : ชื่อ`)
+- ขั้น 3D ต้องระวัง: ห้ามกด Reset Cooking Tuning — แผนใช้เมนูคลิกขวาใหม่บน CookingSettings `Apply Difficulty Table (1-4 stars)` เขียนแค่ 6 ช่องความยาก / ค่าที่ผู้ใช้จูนจนพอใจย้ายเป็นค่าตั้งต้นในโค้ด
+- 3E: อัปเดต HANDOFF (หัวข้อ 6/9/10), `remaining-work.md` (ติ๊ก Fine-dining + เฟส 3 proficiency Lv 1–10 + หน้าเลือกสกิลก่อนหน้าสรุปวัน), `recipes-v2-code-design.md` หัวข้อ 6 (เปลี่ยนเป็นคืนที่นอน) + 4.9, `recipes-v2-design.md`, สถานะในแผน
+
+---
+
+**(ประวัติ: เริ่มงาน 3)**
 
 **[29 พ.ย. จบแชท] งาน 2 จบแล้ว → แชทใหม่เริ่ม "เขียนแผนงาน 3: Fine-dining แบบ Mastery"** (สเปกใน `recipes-v2-code-design.md` หัวข้อ 6 + `recipes-v2-design.md` หัวข้อ "การปลดล็อค Fine-dining") เขียนแผนแบบเดียวกับ `recipes-v2-2-plan.md` ให้ผู้ใช้อ่านก่อนลงมือ / งาน 3 ต้องใช้ข้อมูลสูตร (Base Recipe, Difficulty) → อ่านชีต Recipes v2 ก่อนเขียนทุกครั้ง
 - ⚠️ ไฟล์ชั่วคราว `Docs/_tmp_edit_ui.py` (ว่างเปล่า) Claude ลบเองไม่ได้ ขอให้ผู้ใช้ลบ / **ต่อไปอย่าส่งสคริปต์ผ่าน device_commit_files ไปไว้ในโฟลเดอร์โปรเจกต์** ให้เขียนสคริปต์ด้วย heredoc ใน device_bash ไปที่ `$HOME/work/` แทน

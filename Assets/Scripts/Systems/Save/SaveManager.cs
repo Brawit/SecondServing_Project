@@ -294,6 +294,13 @@ public class SaveManager : MonoBehaviour
             playerRecipeBook.CaptureChoices(data.lastChoiceRecipeIds, data.lastChoiceItemIds);
         }
 
+        // [v9 งาน 3] จำนวนจานที่เสิร์ฟ + คิว Fine-dining
+        MasteryTracker mastery = FindMasteryTracker();
+        if (mastery != null)
+        {
+            mastery.CaptureState(data);
+        }
+
         // [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร
         if (playerHotbar != null)
         {
@@ -542,6 +549,13 @@ public class SaveManager : MonoBehaviour
             }
         }
 
+        // 4.6) [v9 งาน 3] จำนวนจานที่เสิร์ฟ + คิว Fine-dining (ต้องหลังสูตรที่รู้ เซฟที่ไม่มีรายการ = นับ 0)
+        MasteryTracker mastery = FindMasteryTracker();
+        if (mastery != null)
+        {
+            mastery.RestoreState(data);
+        }
+
         // 5) [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร
         // เซฟ v1/v2 ไม่มีข้อมูลนี้: Hotbar ว่าง, FEVER 0, โบนัส 0 (ค่าตั้งต้นของเกมอยู่แล้ว ไม่ต้องทำอะไร)
         if (data.version >= 3)
@@ -681,6 +695,21 @@ public class SaveManager : MonoBehaviour
     }
 
     // แปลงรายการรหัสกลับเป็นสูตรที่รู้
+    // [v2 งาน 3] MasteryTracker อยู่บน GameObject เดียวกับ RecipeBook (ไม่ต้องผูกช่องใน Inspector)
+    private bool warnedNoMastery = false;
+
+    private MasteryTracker FindMasteryTracker()
+    {
+        MasteryTracker mastery = playerRecipeBook != null ? playerRecipeBook.GetComponent<MasteryTracker>() : null;
+        if (mastery == null) mastery = MasteryTracker.Instance;
+        if (mastery == null && !warnedNoMastery)
+        {
+            warnedNoMastery = true;
+            Debug.LogWarning("SaveManager: No Mastery Tracker on the Player (next to RecipeBook). Served counts for fine dining will not be saved.", this);
+        }
+        return mastery;
+    }
+
     private void RestoreKnownRecipes(List<string> recipeIds)
     {
         if (playerRecipeBook == null || recipeDatabase == null || recipeIds == null)

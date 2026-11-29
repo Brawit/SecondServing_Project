@@ -18,7 +18,9 @@ public class Hotbar : MonoBehaviour
     [SerializeField] private Inventory inventory;
 
     [Header("Debug")]
-    [Tooltip("รหัสไอเทม (itemId) ที่จะให้ เมื่อคลิกขวาหัวคอมโพเนนต์ > Debug: Give Item By Id (ระหว่าง Play)")]
+    [Tooltip("ไอเทมที่จะให้ เมื่อคลิกขวาหัวคอมโพเนนต์ > Debug: Give Item By Id (ระหว่าง Play)\n" +
+             "พิมพ์ได้ทั้งรหัส (th_pad_kra_pao) ชื่ออังกฤษ (Pad Kra Pao) ชื่อไฟล์ (PadKraPao) หรือบางส่วนของชื่อ (kra pao) ไม่สนตัวพิมพ์/ช่องว่าง/ขีดล่าง\n" +
+             "เจอหลายตัว = Console บอกรายชื่อให้เลือก / จานแบบใช้รหัสเต็ม เช่น jp_sushi__salmon")]
     [SerializeField] private string debugItemId = "";
 
     [Tooltip("จำนวนที่จะให้")]
@@ -364,7 +366,8 @@ public class Hotbar : MonoBehaviour
         DebugFillFromInventory();
     }
 
-    // ให้ไอเทมตามรหัสในช่อง Debug Item Id (หาจาก ItemData ทุกตัวในโปรเจกต์ ไม่ต้องอยู่ใน ItemDatabase)
+    // ให้ไอเทมตามช่อง Debug Item Id (หาจาก ItemData ทุกตัวในโปรเจกต์ ไม่ต้องอยู่ใน ItemDatabase)
+    // [ผู้ใช้ 29 พ.ย.] พิมพ์รหัส ชื่อ ชื่อไฟล์ หรือบางส่วนของชื่อก็ได้ (DebugAssetLookup)
     [ContextMenu("Debug: Give Item By Id")]
     private void DebugGiveItemById()
     {
@@ -374,36 +377,21 @@ public class Hotbar : MonoBehaviour
             return;
         }
 
-        string wanted = debugItemId != null ? debugItemId.Trim() : "";
-        if (wanted.Length == 0)
+        ItemData item = DebugAssetLookup.FindItem(debugItemId, "Hotbar");
+        if (item == null)
         {
-            Debug.LogWarning("Hotbar: Debug Item Id is empty.");
             return;
         }
 
-        string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ItemData");
-        foreach (string guid in guids)
+        int amount = Mathf.Max(1, debugAmount);
+        if (inventory.AddItem(item, amount))
         {
-            string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
-            ItemData item = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>(path);
-            if (item == null || !string.Equals(item.itemId, wanted, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            int amount = Mathf.Max(1, debugAmount);
-            if (inventory.AddItem(item, amount))
-            {
-                Debug.Log($"Hotbar: Gave {amount} x {item.itemName} ({item.itemId}).");
-            }
-            else
-            {
-                Debug.LogWarning($"Hotbar: Could not give {amount} x {item.itemName}. Bag stack cap is {inventory.StackCap}.");
-            }
-            return;
+            Debug.Log($"Hotbar: Gave {amount} x {item.itemName} ({item.itemId}).");
         }
-
-        Debug.LogWarning($"Hotbar: No ItemData with itemId '{wanted}' found in the project.");
+        else
+        {
+            Debug.LogWarning($"Hotbar: Could not give {amount} x {item.itemName}. Bag stack cap is {inventory.StackCap}.");
+        }
     }
 #endif
 }
