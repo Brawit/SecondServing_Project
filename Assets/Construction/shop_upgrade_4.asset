@@ -15,7 +15,7 @@ MonoBehaviour:
   projectId: shop_upgrade_4
   displayName: Shop Upgrade (Level 4)
   description: The finest restaurant in the countryside.
-  money: 150000
+  money: 500000
   materials: []
   days: 3
   requiredShopLevel: 3

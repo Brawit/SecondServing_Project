@@ -1,6 +1,7 @@
 # Recipes v2 งาน 3: Fine-dining แบบ Mastery — แผนลงมือ
 
-> **สถานะ 29 พ.ย. คืน:** ขั้น 3A ✅ 3B ✅ 3C ✅ ผู้ใช้ทดสอบผ่าน → ถัดไป **3D** (Task 10–11) แล้ว 3E
+> **สถานะ 29 พ.ย. คืน: งาน 3 จบ** — ขั้น 3A ✅ 3B ✅ 3C ✅ 3D ✅ ผู้ใช้ทดสอบผ่าน / 3E ✅ อัปเดตเอกสารแล้ว → ถัดไปเขียนแผนงาน 4
+> **3D หมายเหตุ:** ทดสอบ 5 ในแผนเขียนว่า Console ของ CustomerManager แสดง satisfaction — โค้ดไม่มีบรรทัดนั้น ให้ดูเงิน/ทิปแทน
 > **เปลี่ยนระหว่างทำ (ผู้ใช้):** ปุ่ม Wonderful! ไม่คล้ำช่วงรอ / ผัดกะเพรา = Pad Kra Pao รหัส `th_pad_kra_pao` (Fine-dining `fd_th_pad_kra_pao`) / Give Item By Id ค้นด้วยชื่อได้ (`Systems/DebugAssetLookup.cs`) — รายละเอียด HANDOFF หัวข้อ 10
 > **ข้อมูลที่ใช้:** ชีต `Recipes v2` revision 386 (อ่านแล้ว 29 พ.ย.) = ตรงกับ CSV ที่ import ไว้แล้ว (สร้างจาก revision 386) → **งานนี้ไม่แก้ชีต ไม่สร้าง CSV ใหม่ ไม่ต้อง import ซ้ำ** (ถ้าผู้ใช้แก้ชีตก่อนเริ่ม Claude จะอ่านใหม่ก่อนเขียนทุก Task)
 
@@ -128,7 +129,7 @@
   - ค่าคงที่ `DefaultMasteryServingsByStar`, `DefaultMasteryRequiredShopLevel`
   - `public int MasteryServingsFor(int baseStars)` (ดาวเกินอาร์เรย์ = ใช้ตัวสุดท้าย / อาร์เรย์ว่าง = ค่าตั้งต้น) + `static` แบบไม่มีไฟล์ settings (ใช้ `CookingSettings.Active` เหมือน DishPricing)
 
-- [ ] **Step 1:** เพิ่มช่อง + เมธอด (ไม่แตะช่องเดิม)
+- [x] **Step 1:** เพิ่มช่อง + เมธอด (ไม่แตะช่องเดิม)
 
 ### Task 2: MasteryTracker (ใหม่)
 
@@ -155,7 +156,7 @@
     - `Debug: Fill All Bases To Threshold` — ทุกต้นทางครบเกณฑ์ (เข้าคิวตามลำดับ database)
     - `Debug: Clear Served Counts` — ล้างตัวเลขและคิว (ไม่ลบสูตรที่รู้แล้ว)
 
-- [ ] **Step 1:** เขียนไฟล์ใหม่ (อ่านชีตอีกครั้งก่อนเขียน เทียบเกณฑ์ใน Obtain Note กับกฎดาว)
+- [x] **Step 1:** เขียนไฟล์ใหม่ (อ่านชีตอีกครั้งก่อนเขียน เทียบเกณฑ์ใน Obtain Note กับกฎดาว)
 
 ### Task 3: เซฟ (v9 ต่อท้าย) + SaveManager
 
@@ -166,30 +167,30 @@
   - SaveData (คอมเมนต์ใต้ v9): `servedCountRecipeIds` (List<string>), `servedCounts` (List<int>) ลำดับเดียวกัน เก็บเฉพาะที่ > 0 / `pendingMasteryUnlocks` (List<string> รหัส Fine-dining ตามลำดับคิว) / `CurrentVersion` ยัง 9 (เซฟที่ไม่มีรายการ = ว่าง = นับ 0)
   - SaveManager: เซฟ = `playerRecipeBook.GetComponent<MasteryTracker>()?.CaptureState(data)` / โหลด = `RestoreState(data)` **หลัง** RestoreKnownRecipes (คิวต้องรู้ว่าสูตรไหนรู้แล้ว) / ไม่มี MasteryTracker = `LogWarning` ครั้งเดียว ไม่ error / รหัสสูตรที่ไม่รู้จัก = ข้าม + เตือน (แบบเดิม)
 
-- [ ] **Step 1:** แก้สองไฟล์
-- [ ] **Step 2:** บอกรายชื่อไฟล์ที่แก้ทั้งขั้น: `Cooking/CookingSettings.cs`, ใหม่ `Cooking/MasteryTracker.cs`, `Systems/Save/SaveData.cs`, `Systems/Save/SaveManager.cs` → ผู้ใช้ reload ใน Visual Studio แล้วกลับ Unity รอคอมไพล์
+- [x] **Step 1:** แก้สองไฟล์
+- [x] **Step 2:** บอกรายชื่อไฟล์ที่แก้ทั้งขั้น: `Cooking/CookingSettings.cs`, ใหม่ `Cooking/MasteryTracker.cs`, `Systems/Save/SaveData.cs`, `Systems/Save/SaveManager.cs` → ผู้ใช้ reload ใน Visual Studio แล้วกลับ Unity รอคอมไพล์
   Expected: Console ไม่มี error สีแดง
 
 ### Task 4 (ผู้ใช้): เพิ่มคอมโพเนนต์
 
 > ทำตอน**ไม่ได้กด Play**
 
-- [ ] **Step 1:** หน้าต่าง Hierarchy → คลิก `Player` → ปุ่ม **Add Component** ล่างสุดของ Inspector → พิมพ์ `Mastery Tracker` → คลิกเพื่อเพิ่ม
-- [ ] **Step 2:** กด Ctrl+S เซฟฉาก
+- [x] **Step 1:** หน้าต่าง Hierarchy → คลิก `Player` → ปุ่ม **Add Component** ล่างสุดของ Inspector → พิมพ์ `Mastery Tracker` → คลิกเพื่อเพิ่ม
+- [x] **Step 2:** กด Ctrl+S เซฟฉาก
 
 ### ผู้ใช้ทดสอบขั้น 3A
 
 ก่อนเริ่ม: กด Play (โหลดเซฟเดิมได้)
 
-- [ ] **ทดสอบ 1 — ข้อมูลครบ:** ระหว่าง Play คลิก `Player` ใน Hierarchy → คลิกขวาที่แถบหัวของคอมโพเนนต์ **Mastery Tracker** → `Debug: Print Mastery Status` → ดูหน้าต่าง Console
+- [x] **ทดสอบ 1 — ข้อมูลครบ:** ระหว่าง Play คลิก `Player` ใน Hierarchy → คลิกขวาที่แถบหัวของคอมโพเนนต์ **Mastery Tracker** → `Debug: Print Mastery Status` → ดูหน้าต่าง Console
   Expected: 14 แถวตามตารางด้านบน (ต้นทางและเกณฑ์ตรง) / บรรทัดเกณฑ์ `400 / 200 / 100, Shop Lv 4` / ทุกแถว `0/...` (เซฟเดิมยังไม่เคยนับ) / ไม่มีบรรทัดเตือนสีเหลืองเรื่อง Base Recipe หาย (ถ้ามี = ต้องกด Import Recipes & Ingredients ใหม่ บอก Claude ก่อน)
-- [ ] **ทดสอบ 2 — นับจากลูกค้าจริง:** เปิดร้านตามปกติ (ใส่ผัดกะเพราหรือซูชิในเมนูวันนี้) เสิร์ฟลูกค้า 3 คน: คนแรกเสิร์ฟจานที่ถือในมือ (ทำที่เตาตอนเปิดร้าน) / คนที่สองเสิร์ฟจากกระเป๋า / ถ้าเป็นซูชิ ให้เสิร์ฟแบบปลาคนละชนิดกัน → ระหว่างร้านเปิดหรือหลังปิด กด `Debug: Print Mastery Status` อีกครั้ง
+- [x] **ทดสอบ 2 — นับจากลูกค้าจริง:** เปิดร้านตามปกติ (ใส่ผัดกะเพราหรือซูชิในเมนูวันนี้) เสิร์ฟลูกค้า 3 คน: คนแรกเสิร์ฟจานที่ถือในมือ (ทำที่เตาตอนเปิดร้าน) / คนที่สองเสิร์ฟจากกระเป๋า / ถ้าเป็นซูชิ ให้เสิร์ฟแบบปลาคนละชนิดกัน → ระหว่างร้านเปิดหรือหลังปิด กด `Debug: Print Mastery Status` อีกครั้ง
   Expected: แถวของเมนูที่เสิร์ฟ เพิ่มเท่าจำนวนจานที่ลูกค้าได้จริง (ซูชิทุกชนิดปลานับรวมที่ jp_sushi) / Console มีบรรทัดนับทุกครั้งที่เสิร์ฟ
-- [ ] **ทดสอบ 3 — ทางที่ไม่นับ:** ทำผัดกะเพราที่เตานอกเวลาร้าน 1 จาน / ใส่จานลงกล่องขายข้ามคืน 1 จาน / ขายจานที่ร้านของชำ 1 จาน → Print อีกครั้ง
+- [x] **ทดสอบ 3 — ทางที่ไม่นับ:** ทำผัดกะเพราที่เตานอกเวลาร้าน 1 จาน / ใส่จานลงกล่องขายข้ามคืน 1 จาน / ขายจานที่ร้านของชำ 1 จาน → Print อีกครั้ง
   Expected: ตัวเลขไม่เปลี่ยน
-- [ ] **ทดสอบ 4 — ปุ่ม Debug:** ที่คอมโพเนนต์ Mastery Tracker ช่อง `Debug Recipe Id` กรอก `th_pad_kra_pao` ช่อง `Debug Amount` กรอก `199` → คลิกขวาหัว → `Debug: Add Servings To Debug Recipe` → Print
+- [x] **ทดสอบ 4 — ปุ่ม Debug:** ที่คอมโพเนนต์ Mastery Tracker ช่อง `Debug Recipe Id` กรอก `th_pad_kra_pao` ช่อง `Debug Amount` กรอก `199` → คลิกขวาหัว → `Debug: Add Servings To Debug Recipe` → Print
   Expected: ผัดกะเพรา = (ตัวเลขเดิม + 199) ถ้าถึง 200 = Console เขียนว่าเข้าคิว และ Print แสดงลำดับคิว 1
-- [ ] **ทดสอบ 5 — เซฟแล้วโหลด:** ไปนอน → หน้าสรุปวัน → เช้าวันใหม่ → หยุด Play → กด Play ใหม่ → Print
+- [x] **ทดสอบ 5 — เซฟแล้วโหลด:** ไปนอน → หน้าสรุปวัน → เช้าวันใหม่ → หยุด Play → กด Play ใหม่ → Print
   Expected: ตัวเลขทุกแถวและคิวเหมือนก่อนหยุด Play / ยังไม่มีหน้าค้นพบ (ขั้น 3B) / Console ไม่มี error
 
 ---
@@ -207,7 +208,7 @@
   - DayEndManager.StartDayEnd: คำนวณข้อมูลสรุปเหมือนเดิม → **เล่นหน้าจอในคิวทีละอัน (รอ done)** → เปิดหน้าสรุปวัน / หน้าจอไหน error หรือไม่เรียก done ภายในเวลา = ไม่ให้เกมค้าง: ถ้า Show โยน exception = ข้ามไปอันถัดไป + LogError
   - ใช้ทั้งนอน (Slept) และสลบตอนตี 3 (PassedOut)
 
-- [ ] **Step 1:** เขียนไฟล์ใหม่ + แก้ DayEndManager (ไม่มีหน้าจอในคิว = ไหลแบบเดิมทุกอย่าง)
+- [x] **Step 1:** เขียนไฟล์ใหม่ + แก้ DayEndManager (ไม่มีหน้าจอในคิว = ไหลแบบเดิมทุกอย่าง)
 
 ### Task 6: หน้าต่าง Fine Dining Invention (ใหม่)
 
@@ -222,7 +223,7 @@
   - ปิด: คลิกปุ่ม / E / Enter / Space / Esc (หลัง inputDelay และเป็นการกดใหม่) → ซ่อน → เรียก closed
   - ใช้ `Time.unscaledDeltaTime`
 
-- [ ] **Step 1:** เขียนไฟล์ใหม่
+- [x] **Step 1:** เขียนไฟล์ใหม่
 
 ### Task 7: MasteryTracker เข้าคิว + RecipeBook เรียนแบบเงียบ
 
@@ -236,39 +237,39 @@
   - RecipeBook: `public bool Learn(RecipeData recipe, bool notify)` (notify false = ไม่ขึ้น `New recipe: ...`) / `Learn(recipe)` เดิม = notify true / OnRecipeLearned + OnChanged ยิงเหมือนเดิม
   - `[ContextMenu("Debug: Show Invention Popup (Preview)")]` บน MasteryTracker = เปิดหน้าต่างด้วย Fine-dining ตัวแรกในคิว (หรือตัวแรกใน database) **ไม่เรียนสูตร** ไว้ดูหน้าตา
 
-- [ ] **Step 1:** แก้สองไฟล์
+- [x] **Step 1:** แก้สองไฟล์
 
 ### Task 8: เมนูนิยมไม่สุ่ม Fine-dining ที่ยังไม่รู้
 
 **Files:** Modify `Assets/Scripts/Cooking/PopularDishes.cs`
 
-- [ ] **Step 1:** ตอนสร้างรายการสูตรที่ยังไม่รู้ ข้ามสูตร `obtainSource == RecipeSource.Mastery` (สูตรที่รู้แล้วไม่เปลี่ยน)
-- [ ] **Step 2:** บอกรายชื่อไฟล์ที่แก้ทั้งขั้น: ใหม่ `Systems/DayEndScreens.cs`, `Systems/DayEndManager.cs`, ใหม่ `UI/FineDiningInventionPopup.cs`, `Cooking/MasteryTracker.cs`, `Cooking/RecipeBook.cs`, `Cooking/PopularDishes.cs` → ผู้ใช้ reload แล้วรอคอมไพล์
+- [x] **Step 1:** ตอนสร้างรายการสูตรที่ยังไม่รู้ ข้ามสูตร `obtainSource == RecipeSource.Mastery` (สูตรที่รู้แล้วไม่เปลี่ยน)
+- [x] **Step 2:** บอกรายชื่อไฟล์ที่แก้ทั้งขั้น: ใหม่ `Systems/DayEndScreens.cs`, `Systems/DayEndManager.cs`, ใหม่ `UI/FineDiningInventionPopup.cs`, `Cooking/MasteryTracker.cs`, `Cooking/RecipeBook.cs`, `Cooking/PopularDishes.cs` → ผู้ใช้ reload แล้วรอคอมไพล์
   Expected: Console ไม่มี error สีแดง
 
 ### ผู้ใช้ทดสอบขั้น 3B
 
 > ⚠️ การทดสอบนี้ตั้งเลเวลร้านเป็น 4 ด้วยปุ่ม Debug แล้วนอน = **เลเวล 4 ติดไปในเซฟ** (เหมือนเรื่องระดับกระเป๋า) ถ้าไม่อยากได้ ให้กด F9 ลบเซฟหลังทดสอบเสร็จ
 
-- [ ] **ทดสอบ 1 — หน้าตา:** กด Play → คลิกขวาหัว **Mastery Tracker** → `Debug: Show Invention Popup (Preview)`
+- [x] **ทดสอบ 1 — หน้าตา:** กด Play → คลิกขวาหัว **Mastery Tracker** → `Debug: Show Invention Popup (Preview)`
   Expected: จอมืด หน้าต่างกลางจอ หัวข้อสีทอง ชื่อจาน ดาว 4 ดวง บรรทัด `Inspired by ...` ปุ่ม `Wonderful!` / กดปุ่มหรือ E แล้วปิด / ไม่ได้สูตร (Print แล้วยังไม่ปลด)
-- [ ] **ทดสอบ 2 — ร้านยังไม่ถึง Lv4 ไม่ขึ้น:** ทำทดสอบ 4 ของขั้น 3A ให้ผัดกะเพราเข้าคิว (หรือ `Debug: Fill All Bases To Threshold`) → เช็กเลเวลร้าน: คลิก `ShopManager` ใน Hierarchy → คลิกขวาหัว **Shop Progress** → `Debug: Print Progress` (ต้องต่ำกว่า 4) → ไปนอน
+- [x] **ทดสอบ 2 — ร้านยังไม่ถึง Lv4 ไม่ขึ้น:** ทำทดสอบ 4 ของขั้น 3A ให้ผัดกะเพราเข้าคิว (หรือ `Debug: Fill All Bases To Threshold`) → เช็กเลเวลร้าน: คลิก `ShopManager` ใน Hierarchy → คลิกขวาหัว **Shop Progress** → `Debug: Print Progress` (ต้องต่ำกว่า 4) → ไปนอน
   Expected: ขึ้นหน้าสรุปวันตามปกติ ไม่มีหน้าค้นพบ / เช้าแล้ว Print Mastery Status คิวยังอยู่ครบ
-- [ ] **ทดสอบ 3 — ปลดคืนแรก:** Shop Progress → `Debug: Level +1` จนเลเวล 4 (Print Progress ยืนยัน) → ไปนอน (กด E ที่เตียงสองครั้งตามปกติ)
+- [x] **ทดสอบ 3 — ปลดคืนแรก:** Shop Progress → `Debug: Level +1` จนเลเวล 4 (Print Progress ยืนยัน) → ไปนอน (กด E ที่เตียงสองครั้งตามปกติ)
   Expected: ก่อนหน้าสรุปวัน ขึ้นหน้าต่าง `Fine Dining Invention!` เป็นสูตรตัวแรกในคิว (`Duck Kra Pao with Truffle Egg` ถ้าเข้าคิวจากทดสอบ 4 ของ 3A) **ไม่ปิดเองจาก E ที่กดเตียง** / กดปุ่มปิด → หน้าสรุปวันขึ้น → เช้าวันใหม่ / ไม่มีแจ้งเตือน `New recipe:` ซ้อน
-- [ ] **ทดสอบ 4 — ได้สูตรจริง:** เปิดกระเป๋า (I) → แท็บ Dishes
+- [x] **ทดสอบ 4 — ได้สูตรจริง:** เปิดกระเป๋า (I) → แท็บ Dishes
   Expected: เห็นจาน Fine-dining ที่เพิ่งได้ / กล่องตอนวางเมาส์มีส่วนสูตร 5 วัตถุดิบ / ไปที่หน้าต่างทำอาหารนอกเวลาร้าน มีสูตรนี้ (ดาว `****`)
-- [ ] **ทดสอบ 5 — คืนละ 1 สูตร:** ถ้าใช้ `Debug: Fill All Bases To Threshold` → นอนอีกคืน
+- [x] **ทดสอบ 5 — คืนละ 1 สูตร:** ถ้าใช้ `Debug: Fill All Bases To Threshold` → นอนอีกคืน
   Expected: ขึ้นสูตรถัดไปในคิว 1 สูตรเท่านั้น / Print แล้วคิวลดทีละ 1
-- [ ] **ทดสอบ 6 — โหลดเซฟ:** หยุด Play → Play ใหม่ → Print Mastery Status
+- [x] **ทดสอบ 6 — โหลดเซฟ:** หยุด Play → Play ใหม่ → Print Mastery Status
   Expected: สูตรที่ปลดแล้วยังรู้ / คิวที่เหลือลำดับเดิม
-- [ ] **ทดสอบ 7 — สลบตอนตี 3 ก็ขึ้น:** (ต้องมีของในคิวและร้าน Lv4) กด F7 ค้างเร่งเวลาจนถึงตี 3 โดยไม่นอน
+- [x] **ทดสอบ 7 — สลบตอนตี 3 ก็ขึ้น:** (ต้องมีของในคิวและร้าน Lv4) กด F7 ค้างเร่งเวลาจนถึงตี 3 โดยไม่นอน
   Expected: หน้าค้นพบขึ้นก่อนหน้าสรุปวันแบบสลบ → ตื่นที่จุดตื่นหลังสลบ
-- [ ] **ทดสอบ 8 — รู้สูตรด้วยทางอื่นแล้ว:** RecipeBook → `Debug: Learn All Recipes` → นอน
+- [x] **ทดสอบ 8 — รู้สูตรด้วยทางอื่นแล้ว:** RecipeBook → `Debug: Learn All Recipes` → นอน
   Expected: ไม่มีหน้าค้นพบ (สูตรในคิวรู้หมดแล้ว) / Print แสดงว่าปลดแล้วทุกแถว คิวว่าง
-- [ ] **ทดสอบ 9 — เมนูนิยม:** (เซฟที่ยังไม่รู้ Fine-dining) คลิก `DailyMenu` → คอมโพเนนต์ **Popular Dishes** ตั้ง `Unknown Recipe Chance` = 1 ชั่วคราว → คลิกขวาหัว → `Debug: Reroll Popular Dishes` 5 ครั้ง → `Debug: Print Popular Dishes`
+- [x] **ทดสอบ 9 — เมนูนิยม:** (เซฟที่ยังไม่รู้ Fine-dining) คลิก `DailyMenu` → คอมโพเนนต์ **Popular Dishes** ตั้ง `Unknown Recipe Chance` = 1 ชั่วคราว → คลิกขวาหัว → `Debug: Reroll Popular Dishes` 5 ครั้ง → `Debug: Print Popular Dishes`
   Expected: ไม่มีจาน Fine-dining (รหัสขึ้นต้น `fd_`) ในรายการเลย (ค่าที่แก้ระหว่าง Play จะหายเองตอนหยุด Play)
-- [ ] **ทดสอบ 10 — คืนที่ไม่มีอะไร:** คิวว่าง → นอน
+- [x] **ทดสอบ 10 — คืนที่ไม่มีอะไร:** คิวว่าง → นอน
   Expected: หน้าสรุปวันขึ้นทันทีเหมือนเดิม
 
 ---
@@ -287,26 +288,26 @@
   - แผงรายละเอียด (ShowDishDetails): แถวใหม่ `MasteryLine` สร้างด้วยโค้ดใต้ DetailPanel (แบบ DishVariantList) = ไอคอน Fine-dining (ยังไม่ปลด = สีดำ = เงา / ปลดแล้ว = สีจริง / ไม่มีภาพ = สี่เหลี่ยม) + ข้อความทองกะพริบเบาๆ / วางเหนือรายการแถวจานแบบ และดันขอบล่างของข้อความรายละเอียดขึ้นเท่าความสูงแถว / จานที่ไม่ใช่ต้นทาง = ซ่อนแถว
   - ไม่แตะ prefab ไม่แตะฉาก **ไม่รัน Build Inventory Window Layout**
 
-- [ ] **Step 1:** แก้ไฟล์
-- [ ] **Step 2:** บอกรายชื่อไฟล์ที่แก้: `UI/InventoryUI.cs` → ผู้ใช้ reload แล้วรอคอมไพล์
+- [x] **Step 1:** แก้ไฟล์
+- [x] **Step 2:** บอกรายชื่อไฟล์ที่แก้: `UI/InventoryUI.cs` → ผู้ใช้ reload แล้วรอคอมไพล์
   Expected: Console ไม่มี error สีแดง
 
 ### ผู้ใช้ทดสอบขั้น 3C
 
 ก่อนเริ่ม: ใช้เซฟที่ยังไม่รู้ Fine-dining ส่วนใหญ่ (กด F9 ลบเซฟแล้วกด Play ใหม่ได้ ถ้าเซฟปลดหมดแล้วจากทดสอบ 3B)
 
-- [ ] **ทดสอบ 1 — ยังไม่ครบ:** เปิดกระเป๋า (I) → แท็บ Dishes → วางเมาส์บนช่องผัดกะเพรา (สูตรเริ่มต้น)
+- [x] **ทดสอบ 1 — ยังไม่ครบ:** เปิดกระเป๋า (I) → แท็บ Dishes → วางเมาส์บนช่องผัดกะเพรา (สูตรเริ่มต้น)
   Expected: ท้ายส่วนสูตรมีบรรทัดสีทอง `Fine dining Invention : 0/200` (หรือตัวเลขที่นับไว้) / ไม่มีชื่อจาน Fine-dining
-- [ ] **ทดสอบ 2 — แผงรายละเอียด:** คลิกช่องผัดกะเพรา
+- [x] **ทดสอบ 2 — แผงรายละเอียด:** คลิกช่องผัดกะเพรา
   Expected: แผงขวามีแถวไอคอนสีดำ (เงา) + ข้อความเดียวกันสีทองกะพริบเบาๆ อยู่เหนือรายการแถวจาน / ข้อความรายละเอียดไม่ทับแถว / คลิกจานที่ไม่ใช่ต้นทาง (เช่น ส้มตำ) แถวนี้หายไป
-- [ ] **ทดสอบ 3 — ครบแต่ร้านยังไม่ถึง Lv4:** Mastery Tracker ช่อง `Debug Recipe Id` = `jp_sushi`, `Debug Amount` = `200` → `Debug: Add Servings To Debug Recipe` → ปิดเปิดกระเป๋าใหม่ → ดูช่องซูชิ
+- [x] **ทดสอบ 3 — ครบแต่ร้านยังไม่ถึง Lv4:** Mastery Tracker ช่อง `Debug Recipe Id` = `jp_sushi`, `Debug Amount` = `200` → `Debug: Add Servings To Debug Recipe` → ปิดเปิดกระเป๋าใหม่ → ดูช่องซูชิ
   Expected: `Fine dining Invention : 200/200 · Shop Lv 4` (ตัวเลขไม่เกิน 200 แม้นับเกิน)
-- [ ] **ทดสอบ 4 — ครบและร้าน Lv4:** Shop Progress → `Debug: Level +1` จนเลเวล 4 → เปิดกระเป๋าดูซูชิ
+- [x] **ทดสอบ 4 — ครบและร้าน Lv4:** Shop Progress → `Debug: Level +1` จนเลเวล 4 → เปิดกระเป๋าดูซูชิ
   Expected: `Fine dining Invention : 200/200 · Ready!`
-- [ ] **ทดสอบ 5 — ปลดแล้ว:** นอน → ผ่านหน้าค้นพบ → เช้า → ดูช่องซูชิ
+- [x] **ทดสอบ 5 — ปลดแล้ว:** นอน → ผ่านหน้าค้นพบ → เช้า → ดูช่องซูชิ
   Expected: `Fine dining : Kaiseki Sushi` ไอคอนในแผงรายละเอียดไม่เป็นสีดำแล้ว
-- [ ] **ทดสอบ 6 — ต้นทางที่ยังไม่รู้สูตร:** สูตรลับ เช่น โอมุไรซ์ (ยังไม่ได้สูตร) ไม่ขึ้นในแท็บ Dishes อยู่แล้ว / ถ้าเคยได้จานมา (เช่น Debug) แต่ยังไม่รู้สูตร = ไม่มีบรรทัด Fine-dining
-- [ ] **ทดสอบ 7 — กรอบไฮไลท์และของเดิม:** วางเมาส์ คลิก กิน ลากลง Hotbar จากแถวจานในแผงรายละเอียด ยังทำงานเหมือนเดิม
+- [x] **ทดสอบ 6 — ต้นทางที่ยังไม่รู้สูตร:** สูตรลับ เช่น โอมุไรซ์ (ยังไม่ได้สูตร) ไม่ขึ้นในแท็บ Dishes อยู่แล้ว / ถ้าเคยได้จานมา (เช่น Debug) แต่ยังไม่รู้สูตร = ไม่มีบรรทัด Fine-dining
+- [x] **ทดสอบ 7 — กรอบไฮไลท์และของเดิม:** วางเมาส์ คลิก กิน ลากลง Hotbar จากแถวจานในแผงรายละเอียด ยังทำงานเหมือนเดิม
 
 ---
 
@@ -323,32 +324,32 @@
   - `[ContextMenu("Debug: Print Difficulty Table")]` พิมพ์ค่าจริงในไฟล์ทีละดาว
   - Reset Cooking Tuning (ห้ามกดอยู่แล้ว) คัดลอกค่าตั้งต้นในโค้ด → ถ้าวันหน้ากด ก็ได้ตารางใหม่นี้ ไม่ย้อนไปตารางเก่า (ไม่ต้องแก้ไฟล์นั้น)
 
-- [ ] **Step 1:** แก้ไฟล์
-- [ ] **Step 2:** บอกรายชื่อไฟล์ที่แก้: `Cooking/CookingSettings.cs` → ผู้ใช้ reload แล้วรอคอมไพล์
+- [x] **Step 1:** แก้ไฟล์
+- [x] **Step 2:** บอกรายชื่อไฟล์ที่แก้: `Cooking/CookingSettings.cs` → ผู้ใช้ reload แล้วรอคอมไพล์
   Expected: Console ไม่มี error สีแดง
 
 ### Task 11 (ผู้ใช้): เขียนตารางลงไฟล์ CookingSettings
 
 > ทำตอน**ไม่ได้กด Play**
 
-- [ ] **Step 1:** หน้าต่าง Project → `Assets/Cooking/CookingSettings.asset` (ไฟล์ตั้งค่าทำอาหาร) → คลิกหนึ่งครั้งให้ขึ้นใน Inspector
-- [ ] **Step 2:** คลิกขวาที่แถบหัวของ Inspector (ชื่อ Cooking Settings) → `Apply Difficulty Table (1-4 stars)` (ถ้าไม่เห็นในเมนูคลิกขวา ให้ลองปุ่มจุดสามจุด ⋮ มุมขวาบนของ Inspector — ไม่แน่ใจว่า Unity 6.3 แสดงเมนูนี้ที่ไหน บอก Claude ได้)
+- [x] **Step 1:** หน้าต่าง Project → `Assets/Cooking/CookingSettings.asset` (ไฟล์ตั้งค่าทำอาหาร) → คลิกหนึ่งครั้งให้ขึ้นใน Inspector
+- [x] **Step 2:** คลิกขวาที่แถบหัวของ Inspector (ชื่อ Cooking Settings) → `Apply Difficulty Table (1-4 stars)` (ถ้าไม่เห็นในเมนูคลิกขวา ให้ลองปุ่มจุดสามจุด ⋮ มุมขวาบนของ Inspector — ไม่แน่ใจว่า Unity 6.3 แสดงเมนูนี้ที่ไหน บอก Claude ได้)
   Expected: Console มีตาราง 4 ดาว / หัวข้อ Difficulty ใน Inspector แต่ละช่องมี 4 ค่า
-- [ ] **Step 3:** กด Ctrl+S
+- [x] **Step 3:** กด Ctrl+S
 
 ### ผู้ใช้ทดสอบขั้น 3D
 
-- [ ] **ทดสอบ 1 — ตาราง:** คลิกขวาหัว Cooking Settings → `Debug: Print Difficulty Table`
+- [x] **ทดสอบ 1 — ตาราง:** คลิกขวาหัว Cooking Settings → `Debug: Print Difficulty Table`
   Expected: ตรงกับตารางในแผน / ค่ามินิเกมอื่นในหัวข้อ Timing Mash ฯลฯ ไม่เปลี่ยน (เทียบกับก่อนกด)
-- [ ] **ทดสอบ 2 — ★1 ง่ายลง:** ทำเลมอนเนด / มันฝรั่งอบ / ปลาเผา (★1) ที่เตานอกเวลาร้าน 3 ครั้ง
+- [x] **ทดสอบ 2 — ★1 ง่ายลง:** ทำเลมอนเนด / มันฝรั่งอบ / ปลาเผา (★1) ที่เตานอกเวลาร้าน 3 ครั้ง
   Expected: เข็มช้ากว่าเดิม โซนกว้างกว่าเดิม จำนวนกดน้อยกว่าเดิม (เช่น Mash เหลือประมาณ 6 ครั้ง)
-- [ ] **ทดสอบ 3 — ★2 ★3:** ทำผัดกะเพรา (★2) และ ผัดไทย หรือ คาโบนารา (★3) อย่างละ 2 ครั้ง
+- [x] **ทดสอบ 3 — ★2 ★3:** ทำผัดกะเพรา (★2) และ ผัดไทย หรือ คาโบนารา (★3) อย่างละ 2 ครั้ง
   Expected: ★2 ใกล้กับ ★1 เดิมที่เคยจูนไว้ / ★3 ยากกว่า ★2 ชัดเจน
-- [ ] **ทดสอบ 4 — ★4:** (ต้องรู้สูตร Fine-dining อย่างน้อย 1 สูตรจากขั้น 3B หรือ `Debug: Learn All Recipes`) RecipeBook → `Debug: Give Ingredients For Known Recipes` → ทำจาน ★4 ที่เตา 2 ครั้ง
+- [x] **ทดสอบ 4 — ★4:** (ต้องรู้สูตร Fine-dining อย่างน้อย 1 สูตรจากขั้น 3B หรือ `Debug: Learn All Recipes`) RecipeBook → `Debug: Give Ingredients For Known Recipes` → ทำจาน ★4 ที่เตา 2 ครั้ง
   Expected: ยากกว่า ★3 พอประมาณ / Sequence มีปุ่มมากกว่า ★3 1 ปุ่ม / ได้จานคุณภาพตามผล
-- [ ] **ทดสอบ 5 — ความพอใจ ★4:** ใส่จาน ★4 ในเมนูวันนี้ เปิดร้าน เสิร์ฟลูกค้า 1 คน
+- [x] **ทดสอบ 5 — ความพอใจ ★4:** ใส่จาน ★4 ในเมนูวันนี้ เปิดร้าน เสิร์ฟลูกค้า 1 คน
   Expected: ลูกค้าจ่ายตามตัวคูณ ★4 (ราคาจาน × 1.30 / 1.625 / 2.00 ตามคุณภาพ) + ทิปเยอะกว่าจานทั่วไป / Console ของ CustomerManager แสดง satisfaction สูงกว่า ★3 ในอารมณ์เดียวกัน
-- [ ] **ถ้าอยากปรับ:** แก้ตัวเลขใน Inspector ได้เลย เล่นจนพอใจแล้วบอก Claude → Claude ย้ายค่าที่จูนไปเป็นค่าตั้งต้นในโค้ด (บทเรียนจาก 2.5b)
+- [x] **ถ้าอยากปรับ:** แก้ตัวเลขใน Inspector ได้เลย เล่นจนพอใจแล้วบอก Claude → Claude ย้ายค่าที่จูนไปเป็นค่าตั้งต้นในโค้ด (บทเรียนจาก 2.5b)
 
 ---
 
@@ -358,7 +359,7 @@
 
 **Files:** Modify `Docs/HANDOFF.md` (หัวข้อ 6 การตัดสินใจ Fine-dining + คิวหน้าจอก่อนสรุปวัน + ตารางความยาก, 7 สคริปต์ใหม่ 4 ไฟล์, 8 ฉาก (Player มี MasteryTracker), 9 Roadmap, 10 ขั้นถัดไป = งาน 4), `Docs/remaining-work.md` (ติ๊ก Fine-dining + เพิ่มงานเฟส 3: proficiency ทำอาหารเลเวล 1–10 ลดความยากมินิเกม + หน้าเลือกสกิลก่อนหน้าสรุปวัน ลำดับก่อน Fine-dining / cutscene และจดหมายปลด Fine-dining แทนหน้าต่างเดียว), `Docs/recipes-v2-code-design.md` หัวข้อ 6 (เปลี่ยนเป็นคืนที่นอน) + 4.9, `Docs/recipes-v2-design.md` หัวข้อการปลดล็อค, แผนนี้ (สถานะ)
 
-- [ ] **Step 1:** อัปเดตเอกสาร + บอกรายชื่อไฟล์ที่แก้ทั้งหมด → ถัดไปเขียนแผนงาน 4 (ราคาอัปเกรด / ร้านของชำ / ของป่า)
+- [x] **Step 1:** อัปเดตเอกสาร + บอกรายชื่อไฟล์ที่แก้ทั้งหมด → ถัดไปเขียนแผนงาน 4 (ราคาอัปเกรด / ร้านของชำ / ของป่า)
 
 ---
 

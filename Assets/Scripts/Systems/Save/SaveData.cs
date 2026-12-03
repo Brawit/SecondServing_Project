@@ -101,6 +101,17 @@ public class SaveData
 
     // [v9 งาน 3] รหัสสูตร Fine-dining ที่ครบเกณฑ์แล้ว รอปลดคืนที่นอน ตามลำดับที่ครบ
     public List<string> pendingMasteryUnlocks = new List<string>();
+
+    // [v9 งาน 4] จำนวนจานที่นับสำหรับ Fine-dining (นับเฉพาะตอนร้าน ≥ Lv เริ่มนับ) รหัสสูตรกับจำนวน ลำดับเดียวกัน (เก็บเฉพาะ > 0)
+    // เซฟเก่าที่ไม่มีรายการ = นับ 0 (servedCounts ด้านบนยังเป็นจำนวนจานที่เสิร์ฟทั้งหมด)
+    public List<string> masteryCountRecipeIds = new List<string>();
+    public List<int> masteryCounts = new List<int>();
+
+    // [v9 ผู้ใช้ 30 พ.ย.] เมนูนิยมของวันที่โหลด (สุ่มล่วงหน้าตอนเซฟคืนที่นอน) เซฟเก่า = 0 / ว่าง → สุ่มใหม่ตามเดิม
+    public int popularDay;
+    public List<string> popularRecipeIds = new List<string>();
+    // เมนูนิยมของเมื่อวาน (ไว้กันซ้ำตอนสุ่มวันถัดไป)
+    public List<string> popularYesterdayIds = new List<string>();
 }
 
 // ของหนึ่งชนิดในกระเป๋า

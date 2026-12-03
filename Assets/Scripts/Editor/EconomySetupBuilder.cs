@@ -114,9 +114,10 @@ public static class EconomySetupBuilder
     private static void EnsureShopUpgrades(List<string> report)
     {
         int created = 0;
-        created += CreateUpgrade("shop_upgrade_2", "Shop Upgrade (Level 2)", "Expand the kitchen and dining room.", 20000, 1, 1) ? 1 : 0;
-        created += CreateUpgrade("shop_upgrade_3", "Shop Upgrade (Level 3)", "A bigger, cozier restaurant.", 75000, 2, 2) ? 1 : 0;
-        created += CreateUpgrade("shop_upgrade_4", "Shop Upgrade (Level 4)", "The finest restaurant in the countryside.", 150000, 3, 3) ? 1 : 0;
+        // [v2 งาน 4 ผู้ใช้ 30 พ.ย.] ราคาอัปเกรดร้าน 60,000 / 180,000 / 500,000 (เดิม 20,000 / 75,000 / 150,000)
+        created += CreateUpgrade("shop_upgrade_2", "Shop Upgrade (Level 2)", "Expand the kitchen and dining room.", 60000, 1, 1) ? 1 : 0;
+        created += CreateUpgrade("shop_upgrade_3", "Shop Upgrade (Level 3)", "A bigger, cozier restaurant.", 180000, 2, 2) ? 1 : 0;
+        created += CreateUpgrade("shop_upgrade_4", "Shop Upgrade (Level 4)", "The finest restaurant in the countryside.", 500000, 3, 3) ? 1 : 0;
         report.Add(created > 0 ? $"Created {created} shop upgrade project(s) in {ConstructionFolder}." : "Shop upgrade projects already exist (kept).");
     }
 

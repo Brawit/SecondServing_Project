@@ -6,8 +6,10 @@ using UnityEngine;
 // - จำนวนต่อวัน = baseCount + โบนัส (อัปเกรดร้านในอนาคตเรียก SetBonusCount)
 // - ส่วนใหญ่สุ่มจากสูตรที่ผู้เล่นรู้แล้ว บางจานเป็นสูตรที่ยังไม่รู้ (ไม่รวมสูตรลับ) เพื่อให้มีเหตุผลไปหาสูตรใหม่
 // - สูตรที่ยังไม่รู้แสดงเป็นคำใบ้ (GetDisplayName) เฟส 3 จะเปลี่ยนเป็นคำใบ้ผ่าน NPC / ข่าวลือ / เนื้อเรื่อง
-// - ไม่เซฟ: โหลดเซฟ = วันใหม่ สุ่มใหม่
-// - สุ่มตอนเริ่มวัน และสุ่มเองตอนถูกเรียกใช้ครั้งแรกของวัน (กันลำดับการทำงานของสคริปต์ตอนเปิดเกม)
+// - [ผู้ใช้ 30 พ.ย.] เซฟ: ตอนเซฟคืนที่นอน สุ่มเมนูนิยมของ "วันพรุ่งนี้" ไว้ก่อนแล้วเก็บลงเซฟ (CaptureState)
+//   → ออกเกมแล้วเข้าใหม่ได้ชุดเดิม (กันสุ่มใหม่ด้วยการออกเข้าเกม) / เซฟเก่าที่ไม่มีข้อมูล = สุ่มใหม่ตามเดิม
+// - สุ่มตอนเริ่มวัน (ถ้ายังไม่ได้สุ่มไว้) และสุ่มเองตอนถูกเรียกใช้ครั้งแรกของวัน (กันลำดับการทำงานของสคริปต์ตอนเปิดเกม)
+// - [ผู้ใช้ 30 พ.ย.] แจ้ง "Popular today" ทุกครั้งที่เริ่มวันและทุกครั้งที่เข้าเกม/โหลดเซฟ (วันละครั้งต่อการเปิดเกม)
 // ใส่คอมโพเนนต์นี้บนวัตถุ DailyMenu (เมนู Tools > Second Serving > Build Daily Menu Window ใส่ให้)
 public class PopularDishes : MonoBehaviour
 {
@@ -63,8 +65,10 @@ public class PopularDishes : MonoBehaviour
     private readonly List<RecipeData> today = new List<RecipeData>();
     private readonly HashSet<RecipeData> yesterday = new HashSet<RecipeData>();
 
-    // วันที่สุ่มไว้ล่าสุด (-1 = ยังไม่สุ่ม)
+    // วันที่สุ่มไว้ล่าสุด (-1 = ยังไม่สุ่ม) อาจเป็นวันพรุ่งนี้ได้ (สุ่มล่วงหน้าตอนเซฟคืนที่นอน)
     private int rolledDay = -1;
+    // วันที่แจ้งเตือนตอนเช้าไปแล้ว (-1 = ยังไม่แจ้งตั้งแต่เปิดเกม)
+    private int noticeDay = -1;
     private int bonusCount;
     private bool isSubscribed;
 
@@ -107,6 +111,19 @@ public class PopularDishes : MonoBehaviour
     private void Start()
     {
         Subscribe();
+
+        // [ผู้ใช้ 30 พ.ย.] ตอนเปิดเกม/โหลดเซฟ นาฬิกาอาจเริ่มวันก่อนสคริปต์นี้สมัครรับ event → รอ 1 เฟรมแล้วแจ้งเองถ้ายังไม่ได้แจ้ง
+        StartCoroutine(PostNoticeAfterStartup());
+    }
+
+    private System.Collections.IEnumerator PostNoticeAfterStartup()
+    {
+        yield return null;
+        if (GameClock.Instance != null && noticeDay != GameClock.Instance.Day)
+        {
+            EnsureRolled();
+            PostMorningNotice(GameClock.Instance.Day);
+        }
     }
 
     private void OnEnable()
@@ -157,13 +174,87 @@ public class PopularDishes : MonoBehaviour
 
     private void HandleDayStarted(int day)
     {
-        Roll(day);
+        // [ผู้ใช้ 30 พ.ย.] สุ่มไว้แล้วตอนเซฟคืนที่นอน หรือโหลดจากเซฟ = ใช้ชุดนั้น ไม่สุ่มซ้ำ
+        if (rolledDay != day)
+        {
+            Roll(day);
+        }
 
-        // [2.5c] แจ้งตอนเช้า ให้ผู้เล่นวางแผนหาวัตถุดิบได้ทั้งวัน (ดูซ้ำได้ที่กระดานหน้าร้าน PopularBoard)
+        PostMorningNotice(day);
+    }
+
+    // [2.5c] แจ้งตอนเช้า ให้ผู้เล่นวางแผนหาวัตถุดิบได้ทั้งวัน (ดูซ้ำได้ที่กระดานหน้าร้าน PopularBoard)
+    private void PostMorningNotice(int day)
+    {
+        noticeDay = day;
         if (!string.IsNullOrEmpty(morningNoticeFormat) && today.Count > 0)
         {
             NotificationUI.Post(string.Format(morningNoticeFormat, GetSummaryText(" · ")));
         }
+    }
+
+    // ---------- [ผู้ใช้ 30 พ.ย.] เซฟ ----------
+
+    // เรียกตอนเซฟคืนที่นอน: สุ่มเมนูนิยมของวันที่จะโหลด (วันพรุ่งนี้) ไว้ก่อน แล้วเก็บลงเซฟ
+    public void CaptureState(SaveData data, int dayToLoad)
+    {
+        if (data == null) return;
+        if (rolledDay != dayToLoad)
+        {
+            Roll(dayToLoad);
+        }
+
+        data.popularDay = rolledDay;
+        data.popularRecipeIds = new List<string>();
+        foreach (RecipeData recipe in today)
+        {
+            if (recipe != null && !string.IsNullOrEmpty(recipe.recipeId)) data.popularRecipeIds.Add(recipe.recipeId);
+        }
+        data.popularYesterdayIds = new List<string>();
+        foreach (RecipeData recipe in yesterday)
+        {
+            if (recipe != null && !string.IsNullOrEmpty(recipe.recipeId)) data.popularYesterdayIds.Add(recipe.recipeId);
+        }
+    }
+
+    // เรียกตอนโหลดเซฟ (ก่อนนาฬิกาเริ่มวัน) / ไม่มีข้อมูลหรือคนละวัน = ไม่ทำอะไร (สุ่มใหม่ตอนเริ่มวันตามเดิม)
+    public void RestoreState(SaveData data)
+    {
+        if (data == null || data.popularDay <= 0 || data.popularDay != data.day || data.popularRecipeIds == null) return;
+
+        RecipeBook book = Book;
+        RecipeDatabase database = book != null ? book.Database : null;
+        if (database == null)
+        {
+            Debug.LogWarning("PopularDishes: No Recipe Database. Saved popular dishes ignored (will roll again).", this);
+            return;
+        }
+
+        today.Clear();
+        foreach (string id in data.popularRecipeIds)
+        {
+            RecipeData recipe = database.GetById(id);
+            if (recipe == null)
+            {
+                Debug.LogWarning($"PopularDishes: Unknown recipe id '{id}' in save (popular dishes). Skipped.");
+                continue;
+            }
+            if (!today.Contains(recipe)) today.Add(recipe);
+        }
+
+        yesterday.Clear();
+        if (data.popularYesterdayIds != null)
+        {
+            foreach (string id in data.popularYesterdayIds)
+            {
+                RecipeData recipe = database.GetById(id);
+                if (recipe != null) yesterday.Add(recipe);
+            }
+        }
+
+        rolledDay = data.popularDay;
+        if (verboseLog) Debug.Log($"PopularDishes: Day {rolledDay} popular loaded from save ({today.Count}).");
+        OnPopularChanged?.Invoke();
     }
 
     // ---------- คำถามจากระบบอื่น ----------
@@ -277,7 +368,8 @@ public class PopularDishes : MonoBehaviour
     private void EnsureRolled()
     {
         int day = GameClock.Instance != null ? GameClock.Instance.Day : 1;
-        if (rolledDay != day)
+        // สุ่มล่วงหน้าไว้แล้ว (rolledDay > วันนี้ ช่วงหลังเซฟก่อนเริ่มวันใหม่) = ไม่สุ่มทับ
+        if (rolledDay < day)
         {
             Roll(day);
         }

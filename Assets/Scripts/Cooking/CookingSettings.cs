@@ -5,7 +5,8 @@ using UnityEngine;
 // - ขั้นตอนตั้งต้นตามประเภทเมนู (Main / Dessert / Drink) ใช้กับสูตรที่ไม่ได้ตั้งขั้นตอนเอง
 // - ค่าปกติของมินิเกมแต่ละแบบ (ใช้เมื่อค่าใน CookingStep เป็น 0)
 // - ภาพตั้งต้นตามชนิดมินิเกม และเกณฑ์คิดคุณภาพจาน
-// - [2.5b] ค่า Hold / Stir / Shake / Whisk และตัวคูณตามความยาก ★1–3 (มินิเกมยากขึ้น + ลูกค้าพอใจมากขึ้น)
+// - [2.5b] ค่า Hold / Stir / Shake / Whisk และตัวคูณตามความยาก (มินิเกมยากขึ้น + ลูกค้าพอใจมากขึ้น)
+// - [v2 งาน 3] ตารางความยาก 4 ระดับ ★1–★4 + เมนูคลิกขวา Apply Difficulty Table (1-4 stars) เขียนเฉพาะ 6 ช่องความยาก
 // - [v2] ค่าเศรษฐกิจ: ราคาจานแยกแบบ ตัวคูณราคาขาย ดาว × คุณภาพ ค่าพลังตามคุณภาพ เพดานค่าพลังจาน (DishPricing อ่านผ่าน CookingSettings.Active)
 // สร้างได้จาก Assets > Create > Cozy > Cooking Settings หรือ Tools > Second Serving > Build Cooking System
 [CreateAssetMenu(fileName = "CookingSettings", menuName = "Cozy/Cooking Settings")]
@@ -144,24 +145,28 @@ public class CookingSettings : ScriptableObject
     [Tooltip("เต็มภายในสัดส่วนเวลานี้ = Perfect")]
     [Range(0.1f, 1f)] public float shakePerfectTimeRatio = 0.65f;
 
-    [Header("Difficulty (2.5b) — index 0 = ★1, 1 = ★2, 2 = ★3")]
-    [Tooltip("คูณความเร็ว (เข็ม Timing, โซนเลื่อน, ความเร็วแถบ Hold, อาหารใน Stir) มาก = ยาก")]
-    public float[] difficultySpeed = { 1f, 1.12f, 1.25f };
+    [Header("Difficulty — index 0 = 1 star, 1 = 2 stars, 2 = 3 stars, 3 = 4 stars")]
+    [Tooltip("คูณความเร็ว (เข็ม Timing, โซนเลื่อน, ความเร็วแถบ Hold, อาหารใน Stir) มาก = ยาก\n" +
+             "เฟส 3: ความชำนาญทำอาหาร (proficiency Lv 1–10) จะคูณเพิ่มจากตารางนี้")]
+    public float[] difficultySpeed = (float[])DefaultDifficultySpeed.Clone();
 
-    [Tooltip("คูณความกว้างโซน (Timing, Hold, กระทะของ Stir) น้อย = ยาก")]
-    public float[] difficultyZone = { 1f, 0.9f, 0.78f };
+    [Tooltip("คูณความกว้างโซน (Timing, Hold, กระทะของ Stir) น้อย = ยาก\n" +
+             "เฟส 3: ความชำนาญทำอาหาร (proficiency Lv 1–10) จะคูณเพิ่มจากตารางนี้")]
+    public float[] difficultyZone = (float[])DefaultDifficultyZone.Clone();
 
-    [Tooltip("คูณจำนวนกด (Mash, Whisk, Shake) มาก = ยาก")]
-    public float[] difficultyPresses = { 1f, 1.15f, 1.3f };
+    [Tooltip("คูณจำนวนกด (Mash, Whisk, Shake) มาก = ยาก (ปัดเป็นจำนวนเต็ม เช่น Mash 8 × 0.8 = 6)\n" +
+             "เฟส 3: ความชำนาญทำอาหาร (proficiency Lv 1–10) จะคูณเพิ่มจากตารางนี้")]
+    public float[] difficultyPresses = (float[])DefaultDifficultyPresses.Clone();
 
-    [Tooltip("คูณเวลา (Mash, Stir, Whisk, Shake, Sequence, เวลารอกด) น้อย = ยาก")]
-    public float[] difficultyTime = { 1f, 0.95f, 0.88f };
+    [Tooltip("คูณเวลา (Mash, Stir, Whisk, Shake, Sequence, เวลารอกด) น้อย = ยาก\n" +
+             "เฟส 3: ความชำนาญทำอาหาร (proficiency Lv 1–10) จะคูณเพิ่มจากตารางนี้")]
+    public float[] difficultyTime = (float[])DefaultDifficultyTime.Clone();
 
     [Tooltip("เพิ่มความยาวลำดับปุ่ม Sequence")]
-    public int[] difficultyExtraKeys = { 0, 0, 1 };
+    public int[] difficultyExtraKeys = (int[])DefaultDifficultyExtraKeys.Clone();
 
-    [Tooltip("คูณความพอใจของลูกค้า (ขั้น 2.6 จะใช้คิดเงิน/ชื่อเสียง) มาก = ได้มาก")]
-    public float[] difficultySatisfaction = { 1f, 1.1f, 1.25f };
+    [Tooltip("คูณความพอใจของลูกค้า (ใช้คิดเงิน/ชื่อเสียง) มาก = ได้มาก")]
+    public float[] difficultySatisfaction = (float[])DefaultDifficultySatisfaction.Clone();
 
     [Tooltip("ข้อความดาวความยาก (ฟอนต์ TMP อาจไม่มีตัว ★ ถ้าฟอนต์มี เปลี่ยนเป็น ★ / ☆ ได้)")]
     public string starFilledText = "*";
@@ -211,8 +216,12 @@ public class CookingSettings : ScriptableObject
              "เรียงตามดาวของเมนูต้นทาง: index 0 = ★1, 1 = ★2, 2 = ★3 (ดาวเกินอาร์เรย์ = ใช้ตัวสุดท้าย)")]
     public int[] masteryServingsByStar = (int[])DefaultMasteryServingsByStar.Clone();
 
-    [Tooltip("ร้านต้องถึงเลเวลนี้ก่อน ถึงจะคิดค้นจาน Fine-dining ได้ (นับจานได้ตั้งแต่ต้นเกม)")]
+    [Tooltip("ร้านต้องถึงเลเวลนี้ก่อน ถึงจะคิดค้นจาน Fine-dining ได้")]
     [Min(1)] public int masteryRequiredShopLevel = DefaultMasteryRequiredShopLevel;
+
+    [Tooltip("[v2 งาน 4] เริ่มนับจานสำหรับ Fine-dining เมื่อร้านถึงเลเวลนี้ (ก่อนหน้านั้นไม่นับ / บรรทัดในกระเป๋าซ่อน)\n" +
+             "จำนวนจานที่เสิร์ฟของทุกสูตรยังนับตั้งแต่ต้นเกมแยกกัน (ไว้ใช้เฟส 3)")]
+    [Min(1)] public int masteryCountStartShopLevel = DefaultMasteryCountStartShopLevel;
 
     [Header("Feedback")]
     [Tooltip("แถบกระพริบสีตามผลกี่วินาที ก่อนไปขั้นถัดไป/ปิด")]
@@ -264,6 +273,17 @@ public class CookingSettings : ScriptableObject
     // [v2 งาน 3] เกณฑ์ Fine-dining: ★1 400 / ★2 200 / ★3 100 จาน + ร้านเลเวล 4 (ผู้ใช้)
     public static readonly int[] DefaultMasteryServingsByStar = { 400, 200, 100 };
     public const int DefaultMasteryRequiredShopLevel = 4;
+    // [v2 งาน 4 ผู้ใช้ 30 พ.ย.] เริ่มนับ Fine-dining เมื่อร้าน Lv 3 (เดิมนับตั้งแต่ต้นเกม → ครบก่อน Lv 4 แล้วได้สูตรติดกันหลายคืน)
+    public const int DefaultMasteryCountStartShopLevel = 3;
+
+    // [v2 งาน 3] ตารางความยากมินิเกม ★1–★4 (ผู้ใช้: ★1 ง่ายลงให้ผู้เล่นใหม่ปรับตัว / ★2 ★3 ปรับตาม / ★4 ยากกว่า ★3 พอประมาณ)
+    // ค่าเดิม ★1/★2/★3: Speed 1/1.12/1.25, Zone 1/0.9/0.78, Presses 1/1.15/1.3, Time 1/0.95/0.88, ExtraKeys 0/0/1, Satisfaction 1/1.1/1.25
+    public static readonly float[] DefaultDifficultySpeed = { 0.85f, 1.05f, 1.2f, 1.35f };
+    public static readonly float[] DefaultDifficultyZone = { 1.2f, 0.95f, 0.82f, 0.7f };
+    public static readonly float[] DefaultDifficultyPresses = { 0.8f, 1.0f, 1.15f, 1.3f };
+    public static readonly float[] DefaultDifficultyTime = { 1.15f, 1.0f, 0.92f, 0.85f };
+    public static readonly int[] DefaultDifficultyExtraKeys = { 0, 0, 1, 2 };
+    public static readonly float[] DefaultDifficultySatisfaction = { 1.0f, 1.1f, 1.25f, 1.4f };
 
     // [v2] ไฟล์ตั้งค่าที่โหลดอยู่ (มีไฟล์เดียวในโปรเจกต์) ให้ DishPricing ใช้
     public static CookingSettings Active { get; private set; }
@@ -308,6 +328,9 @@ public class CookingSettings : ScriptableObject
 
     public static int MasteryRequiredShopLevelActive => Active != null ? Mathf.Max(1, Active.masteryRequiredShopLevel) : DefaultMasteryRequiredShopLevel;
 
+    // [v2 งาน 4] เลเวลร้านที่เริ่มนับจานสำหรับ Fine-dining
+    public static int MasteryCountStartShopLevelActive => Active != null ? Mathf.Max(1, Active.masteryCountStartShopLevel) : DefaultMasteryCountStartShopLevel;
+
     // อาร์เรย์ว่าง = ค่าตั้งต้น / ดาวเกินอาร์เรย์ = ตัวสุดท้าย / อย่างน้อย 1 จาน
     public static int PickMasteryServings(int[] table, int baseStars)
     {
@@ -333,7 +356,7 @@ public class CookingSettings : ScriptableObject
 
     // ---------- [2.5b] ความยาก ----------
 
-    // อ่านค่าในอาร์เรย์ตามความยาก (1–3) ถ้าอาร์เรย์สั้นกว่า ใช้ตัวสุดท้าย / ว่าง = fallback
+    // อ่านค่าในอาร์เรย์ตามความยาก (1–4) ถ้าอาร์เรย์สั้นกว่า ใช้ตัวสุดท้าย / ว่าง = fallback
     private static float Pick(float[] values, int difficulty, float fallback)
     {
         if (values == null || values.Length == 0) return fallback;
@@ -353,6 +376,50 @@ public class CookingSettings : ScriptableObject
     public float TimeScale(int difficulty) => Pick(difficultyTime, difficulty, 1f);
     public int ExtraKeys(int difficulty) => Pick(difficultyExtraKeys, difficulty);
     public float SatisfactionScale(int difficulty) => Pick(difficultySatisfaction, difficulty, 1f);
+
+    // [v2 งาน 3] เขียนตารางความยาก ★1–★4 จากค่าในโค้ดลงไฟล์นี้ — เขียนเฉพาะ 6 ช่องความยาก
+    // (ไม่แตะค่ามินิเกมอื่น ไม่แตะชุดท่า ต่างจาก Reset Cooking Tuning) กด Ctrl+Z ย้อนได้
+    [ContextMenu("Apply Difficulty Table (1-4 stars)")]
+    private void ApplyDifficultyTable()
+    {
+#if UNITY_EDITOR
+        UnityEditor.Undo.RecordObject(this, "Apply Difficulty Table (1-4 stars)");
+#endif
+        difficultySpeed = (float[])DefaultDifficultySpeed.Clone();
+        difficultyZone = (float[])DefaultDifficultyZone.Clone();
+        difficultyPresses = (float[])DefaultDifficultyPresses.Clone();
+        difficultyTime = (float[])DefaultDifficultyTime.Clone();
+        difficultyExtraKeys = (int[])DefaultDifficultyExtraKeys.Clone();
+        difficultySatisfaction = (float[])DefaultDifficultySatisfaction.Clone();
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(this);
+#endif
+        Debug.Log("CookingSettings: Applied difficulty table (1-4 stars). Press Ctrl+S to save, Ctrl+Z to undo.\n" + BuildDifficultyTableText());
+    }
+
+    // พิมพ์ค่าความยากที่อยู่ในไฟล์จริงทีละดาว
+    [ContextMenu("Debug: Print Difficulty Table")]
+    private void DebugPrintDifficultyTable()
+    {
+        Debug.Log("CookingSettings: Difficulty table in this file:\n" + BuildDifficultyTableText());
+    }
+
+    // ข้อความตารางความยาก (ค่าที่ใช้จริงผ่าน Pick ต่อดาว + ความยาวอาร์เรย์ในไฟล์)
+    private string BuildDifficultyTableText()
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        for (int stars = 1; stars <= RecipeData.MaxDifficulty; stars++)
+        {
+            sb.AppendLine($"  {stars} star: Speed {SpeedScale(stars):0.###}, Zone {ZoneScale(stars):0.###}, Presses {PressScale(stars):0.###}, " +
+                          $"Time {TimeScale(stars):0.###}, Extra Keys {ExtraKeys(stars)}, Satisfaction {SatisfactionScale(stars):0.###}");
+        }
+        sb.Append($"  Array lengths: Speed {Len(difficultySpeed)}, Zone {Len(difficultyZone)}, Presses {Len(difficultyPresses)}, " +
+                  $"Time {Len(difficultyTime)}, Extra Keys {Len(difficultyExtraKeys)}, Satisfaction {Len(difficultySatisfaction)} " +
+                  $"(shorter than {RecipeData.MaxDifficulty} = higher stars reuse the last value)");
+        return sb.ToString();
+    }
+
+    private static int Len(System.Array array) => array != null ? array.Length : 0;
 
     // ดาวความยาก เช่น "**-"
     public string Stars(int difficulty)
@@ -520,7 +587,7 @@ public class CookingSettings : ScriptableObject
         return DishQuality.Ok;
     }
 
-    // ---------- อ่านค่า (ค่าในขั้นตอน 0 = ค่าปกติ) แล้วคูณตามความยาก (1–3) ----------
+    // ---------- อ่านค่า (ค่าในขั้นตอน 0 = ค่าปกติ) แล้วคูณตามความยาก (1–4) ----------
 
     public float ZoneWidth(CookingStep s, int d) => Mathf.Clamp(Raw(s?.zoneWidth, timingZoneWidth) * ZoneScale(d), 0.02f, 1f);
     public float PerfectWidth(CookingStep s, int d) => Mathf.Min(ZoneWidth(s, d), Mathf.Clamp(Raw(s?.perfectWidth, timingPerfectWidth) * ZoneScale(d), 0.01f, 1f));

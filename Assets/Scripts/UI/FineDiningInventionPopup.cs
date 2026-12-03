@@ -9,6 +9,7 @@ using UnityEngine.UI;
 // - ไม่แตะ Canvas เดิม ไม่ต้องรัน Build ใดๆ / หน้าตาละเอียด (ภาพ เอฟเฟกต์) ขัดเกลาเฟส 4
 // - ปิดด้วย คลิกปุ่ม / E / Enter / Space / Esc หลังเปิดไปแล้ว inputDelay วินาที (กันปุ่ม E ที่ใช้กดเตียง)
 // - ใช้เวลาจริง (unscaled)
+// - [v2 งาน 4] ShowMessage(...) = หน้าตาเดียวกันแบบข้อความทั่วไป (หน้าต่างร้านขึ้นเลเวล) ไอคอนเล็กลง ไม่มีดาว ข้อความหลายบรรทัด
 public class FineDiningInventionPopup : MonoBehaviour
 {
     private const int SortingOrder = 900;
@@ -42,6 +43,12 @@ public class FineDiningInventionPopup : MonoBehaviour
     private Image iconImage;
     private Button closeButton;
 
+    // [v2 งาน 4] ตำแหน่งเดิมของแบบ Fine-dining (สลับกับแบบข้อความ)
+    private RectTransform iconRect;
+    private RectTransform nameRect;
+    private RectTransform inspiredRect;
+    private Vector2 iconPosDefault, namePosDefault, inspiredPosDefault, inspiredSizeDefault;
+
     private Action onClosed;
     private float openedFor;
     private bool isOpen;
@@ -57,6 +64,17 @@ public class FineDiningInventionPopup : MonoBehaviour
             instance = go.AddComponent<FineDiningInventionPopup>();
         }
         instance.Open(fineDining, baseRecipe, served, closed);
+    }
+
+    // [v2 งาน 4] เปิดหน้าต่างแบบข้อความทั่วไป (เช่น ร้านขึ้นเลเวล): หัวข้อทอง / ไอคอน (null = สี่เหลี่ยมทอง) / หัวเรื่อง / ข้อความหลายบรรทัด
+    public static void ShowMessage(string title, string headline, string body, Sprite icon, Action closed)
+    {
+        if (instance == null)
+        {
+            GameObject go = new GameObject("FineDiningInventionPopup");
+            instance = go.AddComponent<FineDiningInventionPopup>();
+        }
+        instance.OpenMessage(title, headline, body, icon, closed);
     }
 
     private void Awake()
@@ -86,6 +104,7 @@ public class FineDiningInventionPopup : MonoBehaviour
         onClosed = closed;
         isOpen = true;
         openedFor = 0f;
+        ApplyLayout(false);
 
         string dishName = fineDining != null ? fineDining.recipeName : "???";
         string baseName = baseRecipe != null ? baseRecipe.recipeName : "your dishes";
@@ -104,6 +123,67 @@ public class FineDiningInventionPopup : MonoBehaviour
 
         root.SetActive(true);
         Debug.Log($"FineDiningInventionPopup: Showing {dishName} (from {baseName}, {served} served).");
+    }
+
+    // [v2 งาน 4] แบบข้อความทั่วไป
+    private void OpenMessage(string title, string headline, string body, Sprite icon, Action closed)
+    {
+        if (root == null) Build();
+        if (isOpen) Close();
+
+        onClosed = closed;
+        isOpen = true;
+        openedFor = 0f;
+        ApplyLayout(true);
+
+        titleLabel.text = title ?? "";
+        nameLabel.text = headline ?? "";
+        starsLabel.text = "";
+        inspiredLabel.text = body ?? "";
+        hintLabel.text = hintText;
+
+        iconImage.sprite = icon;
+        iconImage.color = icon != null ? Color.white : goldColor;
+        iconImage.preserveAspect = icon != null;
+
+        root.SetActive(true);
+        Debug.Log($"FineDiningInventionPopup: Showing message '{title}' / '{headline}'.");
+    }
+
+    // [v2 งาน 4] จัดตำแหน่ง: false = แบบ Fine-dining เดิม / true = แบบข้อความ (ไอคอนเล็ก ไม่มีดาว ข้อความกล่องสูง ย่อขนาดเองถ้ายาว)
+    private void ApplyLayout(bool message)
+    {
+        if (iconRect == null) return;
+        float top = panelSize.y * 0.5f;
+        if (!message)
+        {
+            iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+            iconRect.anchoredPosition = iconPosDefault;
+            nameRect.anchoredPosition = namePosDefault;
+            inspiredRect.anchoredPosition = inspiredPosDefault;
+            inspiredRect.sizeDelta = inspiredSizeDefault;
+            inspiredLabel.enableAutoSizing = false;
+            inspiredLabel.fontSize = 24f;
+            inspiredLabel.fontStyle = FontStyles.Italic;
+            starsLabel.gameObject.SetActive(true);
+            return;
+        }
+
+        float smallIcon = iconSize * 0.6f;
+        iconRect.sizeDelta = new Vector2(smallIcon, smallIcon);
+        iconRect.anchoredPosition = new Vector2(0f, top - 100f - smallIcon * 0.5f - 10f);
+        float y = top - 100f - smallIcon - 20f;
+        nameRect.anchoredPosition = new Vector2(0f, y - 22f);
+        // กล่องข้อความ: ใต้หัวเรื่อง ถึงเหนือปุ่ม
+        float boxTop = y - 50f;
+        float boxBottom = -top + 100f;
+        inspiredRect.sizeDelta = new Vector2(panelSize.x - 60f, Mathf.Max(40f, boxTop - boxBottom));
+        inspiredRect.anchoredPosition = new Vector2(0f, (boxTop + boxBottom) * 0.5f);
+        inspiredLabel.enableAutoSizing = true;
+        inspiredLabel.fontSizeMin = 16f;
+        inspiredLabel.fontSizeMax = 24f;
+        inspiredLabel.fontStyle = FontStyles.Normal;
+        starsLabel.gameObject.SetActive(false);
     }
 
     private void Update()
@@ -175,7 +255,7 @@ public class FineDiningInventionPopup : MonoBehaviour
         titleLabel = CreateText("Title", panelRect, 44f, goldColor, FontStyles.Bold, new Vector2(0f, top - 50f), new Vector2(panelSize.x - 40f, 60f));
 
         iconImage = CreateImage("Icon", panelRect, goldColor);
-        RectTransform iconRect = iconImage.rectTransform;
+        iconRect = iconImage.rectTransform;
         iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
         iconRect.pivot = new Vector2(0.5f, 0.5f);
         iconRect.sizeDelta = new Vector2(iconSize, iconSize);
@@ -185,6 +265,14 @@ public class FineDiningInventionPopup : MonoBehaviour
         nameLabel = CreateText("DishName", panelRect, 34f, Color.white, FontStyles.Bold, new Vector2(0f, y - 22f), new Vector2(panelSize.x - 40f, 48f));
         starsLabel = CreateText("Stars", panelRect, 28f, goldColor, FontStyles.Normal, new Vector2(0f, y - 62f), new Vector2(panelSize.x - 40f, 36f));
         inspiredLabel = CreateText("Inspired", panelRect, 24f, new Color(0.9f, 0.88f, 0.82f, 1f), FontStyles.Italic, new Vector2(0f, y - 98f), new Vector2(panelSize.x - 60f, 36f));
+
+        // [v2 งาน 4] จำตำแหน่งเดิมไว้สลับกับแบบข้อความ
+        nameRect = nameLabel.rectTransform;
+        inspiredRect = inspiredLabel.rectTransform;
+        iconPosDefault = iconRect.anchoredPosition;
+        namePosDefault = nameRect.anchoredPosition;
+        inspiredPosDefault = inspiredRect.anchoredPosition;
+        inspiredSizeDefault = inspiredRect.sizeDelta;
 
         // ปุ่ม
         Image buttonImage = CreateImage("Button", panelRect, goldColor);

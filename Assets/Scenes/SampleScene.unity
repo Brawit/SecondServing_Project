@@ -683,7 +683,11 @@ MonoBehaviour:
     weight: 1
   - prefab: {fileID: 4043440686900512532, guid: 8f52f8ee4e755104ba96cb3580967b9a, type: 3}
     weight: 1
-  - prefab: {fileID: 788478673294879702, guid: 5561b7b8b31737a4a86608a56c27781d, type: 3}
+  - prefab: {fileID: 5962975173684326337, guid: 049408086da7b1f4b956684f5c1ac22f, type: 3}
+    weight: 1
+  - prefab: {fileID: 9003822986715848325, guid: 7064cfde565f8504d81006fc8f258126, type: 3}
+    weight: 1
+  - prefab: {fileID: 7764397433276351865, guid: dd049e8bbefa5d94da75114fd0cebc5c, type: 3}
     weight: 1
   maxItems: 12
   initialItems: 8
@@ -2098,6 +2102,10 @@ MonoBehaviour:
   finishedFormat: 'Construction finished: {0}!'
   startedFormat: The builder started working on {0}. Ready in {1} day(s).
   shopLevelUpFormat: Your shop is now level {0}!
+  levelUpTitle: Shop Upgraded!
+  levelUpHeadlineFormat: Level {0}
+  masteryStartText: Regulars' favorite dishes now inspire Fine dining inventions.
+  masteryUnlockText: You can now invent Fine dining dishes.
 --- !u!4 &75480196
 Transform:
   m_ObjectHideFlags: 0
@@ -97901,6 +97909,20 @@ MonoBehaviour:
   entries:
   - prefab: {fileID: 6976923082620397056, guid: 4a4325190a2ed124a9159ee79c2b0b3b, type: 3}
     weight: 1
+  - prefab: {fileID: 3587050335780725738, guid: 3f7987ef991fecf48b87500455835fe7, type: 3}
+    weight: 0.5
+  - prefab: {fileID: 745947340702016506, guid: 57d9f639b0aed2d42a5f9127cfbb90a2, type: 3}
+    weight: 1
+  - prefab: {fileID: 1600467651983552245, guid: 15b1a712671065b44a9d73d7a40e4b3c, type: 3}
+    weight: 1
+  - prefab: {fileID: 3255580205111433502, guid: 5cf55bf073706624ebf129f8e43786b1, type: 3}
+    weight: 1
+  - prefab: {fileID: 1964387868182427922, guid: 8f3a9b060935d17429811fcd44be901c, type: 3}
+    weight: 0.5
+  - prefab: {fileID: 5056841329194605106, guid: 80d66cbc12be0014f9bfac246ffae58d, type: 3}
+    weight: 1
+  - prefab: {fileID: 7293711987514376444, guid: e23306c6a0be17d4581d507721b1a917, type: 3}
+    weight: 1
   maxItems: 6
   initialItems: 3
   maxNewPerDay: 2
@@ -102995,6 +103017,12 @@ MonoBehaviour:
   - prefab: {fileID: 1674100605324080484, guid: ab8bff4c0bceb4d4b874e47c8c2153ad, type: 3}
     weight: 1
   - prefab: {fileID: 7336602776264418174, guid: 199545ae7e21a1d41957a02fc8678c6d, type: 3}
+    weight: 1
+  - prefab: {fileID: 6928366182993655570, guid: a6e82a9557c9f124eafe960fd6612c18, type: 3}
+    weight: 1
+  - prefab: {fileID: 7519243984771670653, guid: d08a3e547d5df964a829a60d598bb460, type: 3}
+    weight: 1
+  - prefab: {fileID: 864323535837661738, guid: ed9b8bb57b7b62144afe1908d37b6274, type: 3}
     weight: 1
   maxItems: 12
   initialItems: 8
@@ -108459,6 +108487,7 @@ MonoBehaviour:
   windowRoot: {fileID: 1710011035}
   messageText: {fileID: 216813584}
   defaultDuration: 3
+  maxCountdownPerFrame: 0.1
 --- !u!1 &1618600121
 GameObject:
   m_ObjectHideFlags: 0

@@ -301,6 +301,12 @@ public class SaveManager : MonoBehaviour
             mastery.CaptureState(data);
         }
 
+        // [v9 ผู้ใช้ 30 พ.ย.] เมนูนิยมของวันที่จะโหลด (สุ่มล่วงหน้าตอนนี้ หลังสูตรที่รู้ครบแล้วของคืนนี้)
+        if (PopularDishes.Instance != null)
+        {
+            PopularDishes.Instance.CaptureState(data, data.day);
+        }
+
         // [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร
         if (playerHotbar != null)
         {
@@ -554,6 +560,12 @@ public class SaveManager : MonoBehaviour
         if (mastery != null)
         {
             mastery.RestoreState(data);
+        }
+
+        // 4.7) [v9 ผู้ใช้ 30 พ.ย.] เมนูนิยมของวันนี้ (ไม่มี = สุ่มใหม่ตอนเริ่มวัน)
+        if (PopularDishes.Instance != null)
+        {
+            PopularDishes.Instance.RestoreState(data);
         }
 
         // 5) [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร

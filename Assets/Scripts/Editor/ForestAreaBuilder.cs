@@ -7,10 +7,14 @@ using UnityEngine.Tilemaps;
 
 // [2.6c] เมนู: Tools > Second Serving > Build Forest Test Area
 // สร้างพื้นที่ป่าทดลองใต้บ้าน + ของป่าสำหรับสูตรเริ่มต้น กดซ้ำได้ (ส่วนที่มีอยู่แล้วไม่ถูกเขียนทับ = kept):
-// - prefab ของป่า 13 ชิ้นใน Assets/Prefabs/Forage/Pickup_<itemId>.prefab (โคลนจาก Corn_Pickup) มีแล้ว = kept
+// - prefab ของป่าใน Assets/Prefabs/Forage/<ประเภท>/Pickup_<itemId>.prefab (โคลนจาก Corn_Pickup) มีแล้ว = kept
+//   [v2 งาน 4] โฟลเดอร์ย่อยตามประเภทไอเทม (ItemData.originType): Wild / FruitTree / Crop / Animal (อื่นๆ = Forage ตรงๆ)
+//   หาไฟล์เดิมได้ทั้งในโฟลเดอร์ย่อยและ Forage ตรงๆ (ย้ายไฟล์เองใน Unity ได้ ไม่สร้างซ้ำ)
 // - ทาสีแผนที่: เจาะกำแพงล่างของลาน, ทุ่งหญ้า + ทางดิน, ป่า 30x20, กำแพงรอบ, CameraBoundsMap (ทาซ้ำได้ผลเท่าเดิม)
 // - โซนงอกใต้ ForageSpawner: Zone_Field / Zone_Orchard / Zone_EggNest (มีชื่อนี้แล้ว = kept ไม่ทับค่าที่จูน)
 // - ย้าย Zone_MushroomForest ลงป่าลึก (เฉพาะตอนยังอยู่ในลานเดิม) / ปิด Zone_CornForest (ไม่ลบ ลบเองได้)
+// - [v2 งาน 4] ของป่า v2 เพิ่ม 13 ชนิด (prefab สร้างที่นี่ / ใส่เข้าโซนเดิมด้วยเมนู Update Forage Zones (v2) ใน ForageZoneSync.cs
+//   ซึ่งไม่ทาสีแผนที่ — ผู้ใช้ทาแผนที่เองแล้ว ห้ามกด Build Forest Test Area ซ้ำ)
 // ทุกอย่างอยู่ใน Undo ครั้งเดียว (Ctrl+Z ย้อนได้) แต่ไฟล์ prefab ที่สร้างแล้วจะไม่ถูกลบตอน Undo
 // พิกัดทั้งหมดเป็น "ช่อง" ของ Tilemap (1 ช่อง = 1 หน่วย) แก้ได้ที่ค่าคงที่ด้านล่าง
 public static class ForestAreaBuilder
@@ -77,9 +81,27 @@ public static class ForestAreaBuilder
         new ForageDef("lemon", new Color(1f, 1f, 0.4f, 1f)),
         new ForageDef("lime", new Color(0.55f, 0.85f, 0.15f, 1f)),
         new ForageDef("green_papaya", new Color(0.35f, 0.7f, 0.45f, 1f)),
-        new ForageDef("seasonal_fruit", new Color(0.85f, 0.4f, 0.8f, 1f)),
+        // [v2 งาน 4] ลบ seasonal_fruit (ของ v1 ไม่มีไอเทมแล้ว)
         // ป่าลึก
         new ForageDef("egg", new Color(1f, 0.97f, 0.88f, 1f)),
+
+        // [v2 งาน 4] ของป่า v2 (ผู้ใช้: ทุกชนิด Source = Forage ยกเว้น truffle / morel ที่เป็นของ Fine-dining)
+        // ทุ่ง
+        new ForageDef("holy_basil", new Color(0.3f, 0.45f, 0.15f, 1f)),
+        new ForageDef("lemongrass", new Color(0.75f, 0.85f, 0.45f, 1f)),
+        new ForageDef("morning_glory", new Color(0.2f, 0.75f, 0.35f, 1f)),
+        // สวนผลไม้
+        new ForageDef("pomelo", new Color(0.85f, 0.95f, 0.5f, 1f)),
+        new ForageDef("berry", new Color(0.6f, 0.1f, 0.45f, 1f)),
+        new ForageDef("mulberry", new Color(0.35f, 0.1f, 0.35f, 1f)),
+        // ป่าลึก
+        new ForageDef("shiitake", new Color(0.45f, 0.3f, 0.2f, 1f)),
+        new ForageDef("bamboo_shoot", new Color(0.9f, 0.85f, 0.6f, 1f)),
+        new ForageDef("fiddlehead", new Color(0.25f, 0.5f, 0.25f, 1f)),
+        new ForageDef("taro", new Color(0.6f, 0.5f, 0.65f, 1f)),
+        new ForageDef("chestnut", new Color(0.55f, 0.3f, 0.15f, 1f)),
+        new ForageDef("ginger", new Color(0.9f, 0.75f, 0.45f, 1f)),
+        new ForageDef("pandan", new Color(0.1f, 0.6f, 0.3f, 1f)),
     };
 
     // ---------- ข้อมูลโซน ----------
@@ -107,8 +129,8 @@ public static class ForestAreaBuilder
         new ZoneDef
         {
             name = OrchardZoneName, minX = 2, maxX = 13, minY = -38, maxY = -31,
-            items = new[] { "mango", "coconut", "lemon", "lime", "green_papaya", "seasonal_fruit" },
-            weights = new[] { 1f, 1f, 1f, 1f, 1f, 1f },
+            items = new[] { "mango", "coconut", "lemon", "lime", "green_papaya" },
+            weights = new[] { 1f, 1f, 1f, 1f, 1f },
             maxItems = 12, initialItems = 8, maxNewPerDay = 7, growChance = 0.8f,
             gizmo = new Color(1f, 0.75f, 0.2f, 1f)
         },
@@ -147,7 +169,8 @@ public static class ForestAreaBuilder
 
     // ---------- 1. Prefab ของป่า ----------
 
-    private static Dictionary<string, ForageItem> EnsurePrefabs(List<string> report)
+    // [v2 งาน 4] internal ให้ ForageZoneSync ใช้ร่วม
+    internal static Dictionary<string, ForageItem> EnsurePrefabs(List<string> report)
     {
         Dictionary<string, ForageItem> result = new Dictionary<string, ForageItem>();
 
@@ -167,8 +190,8 @@ public static class ForestAreaBuilder
 
         foreach (ForageDef def in ForageDefs)
         {
-            string path = $"{ForageFolder}/Pickup_{def.itemId}.prefab";
-            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            // [v2 งาน 4] หาไฟล์เดิมทั้งใน Forage และโฟลเดอร์ย่อย
+            GameObject existing = FindExistingPrefab(def.itemId);
 
             // มีอยู่แล้ว = kept (ไม่ทับสี/ภาพที่ผู้ใช้อาจแก้ไว้)
             if (existing != null)
@@ -186,6 +209,9 @@ public static class ForestAreaBuilder
                 report.Add($"WARNING: ItemData '{def.itemId}' not found. Run Import Recipes & Ingredients first. Prefab skipped.");
                 continue;
             }
+
+            // [v2 งาน 4] ไฟล์ใหม่ไปโฟลเดอร์ย่อยตามประเภท
+            string path = $"{EnsureTypeFolder(data.originType)}/Pickup_{def.itemId}.prefab";
 
             // โคลนแบบไม่ผูกกับ prefab ต้นแบบ แล้วบันทึกเป็น prefab ใหม่
             GameObject root = Object.Instantiate(template);
@@ -223,6 +249,85 @@ public static class ForestAreaBuilder
 
         report.Add($"Forage prefabs: {created} created, {kept} kept ({ForageFolder}).");
         return result;
+    }
+
+    // ---------- [v2 งาน 4] โฟลเดอร์ย่อยตามประเภท ----------
+
+    // ชื่อโฟลเดอร์ย่อยของประเภทนี้ (ว่าง = Forage ตรงๆ)
+    internal static string TypeSubfolder(ItemOriginType type)
+    {
+        switch (type)
+        {
+            case ItemOriginType.Forage: return "Wild";
+            case ItemOriginType.FruitTree: return "FruitTree";
+            case ItemOriginType.Crop: return "Crop";
+            case ItemOriginType.AnimalProduct: return "Animal";
+            default: return "";
+        }
+    }
+
+    // สร้างโฟลเดอร์ย่อยถ้ายังไม่มี คืน path ของโฟลเดอร์
+    internal static string EnsureTypeFolder(ItemOriginType type)
+    {
+        if (!AssetDatabase.IsValidFolder(ForageFolder)) AssetDatabase.CreateFolder("Assets/Prefabs", "Forage");
+        string sub = TypeSubfolder(type);
+        if (string.IsNullOrEmpty(sub)) return ForageFolder;
+        string folder = $"{ForageFolder}/{sub}";
+        if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(ForageFolder, sub);
+        return folder;
+    }
+
+    // หา Pickup_<itemId>.prefab ใน Forage หรือโฟลเดอร์ย่อย (ชื่อไฟล์ตรงทุกตัวอักษร)
+    internal static GameObject FindExistingPrefab(string itemId)
+    {
+        string fileName = $"Pickup_{itemId}";
+        GameObject direct = AssetDatabase.LoadAssetAtPath<GameObject>($"{ForageFolder}/{fileName}.prefab");
+        if (direct != null) return direct;
+        if (!AssetDatabase.IsValidFolder(ForageFolder)) return null;
+        foreach (string guid in AssetDatabase.FindAssets($"{fileName} t:Prefab", new[] { ForageFolder }))
+        {
+            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (System.IO.Path.GetFileNameWithoutExtension(assetPath) == fileName)
+            {
+                return AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+            }
+        }
+        return null;
+    }
+
+    // ย้าย prefab ของป่าทุกไฟล์ใน Forage (และโฟลเดอร์ย่อย) ไปโฟลเดอร์ตามประเภทของไอเทม (AssetDatabase.MoveAsset = ของที่ผูกไม่หลุด)
+    internal static void OrganizeByType(List<string> report)
+    {
+        if (!AssetDatabase.IsValidFolder(ForageFolder))
+        {
+            report.Add($"WARNING: {ForageFolder} not found.");
+            return;
+        }
+
+        int moved = 0, kept = 0;
+        List<string> noItem = new List<string>();
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { ForageFolder }))
+        {
+            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+            GameObject go = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+            ForageItem forage = go != null ? go.GetComponent<ForageItem>() : null;
+            if (forage == null || forage.ItemData == null)
+            {
+                noItem.Add(System.IO.Path.GetFileName(assetPath));
+                continue;
+            }
+
+            string folder = EnsureTypeFolder(forage.ItemData.originType);
+            string target = $"{folder}/{System.IO.Path.GetFileName(assetPath)}";
+            if (target == assetPath) { kept++; continue; }
+
+            string error = AssetDatabase.MoveAsset(assetPath, target);
+            if (string.IsNullOrEmpty(error)) moved++;
+            else report.Add($"WARNING: Could not move {assetPath} → {target}: {error}");
+        }
+
+        report.Add($"Forage prefabs organized: {moved} moved, {kept} already in place.");
+        if (noItem.Count > 0) report.Add($"No Item Data (left where they are, delete if unused): {string.Join(", ", noItem)}");
     }
 
     private static Dictionary<string, ItemData> LoadItemsById()

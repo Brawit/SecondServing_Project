@@ -5,12 +5,14 @@ using UnityEngine;
 
 // [v2 งาน 3] Fine-dining แบบ Mastery: นับจานที่ลูกค้าในร้านได้ ต่อสูตร (รวมทุกแบบทุกคุณภาพ)
 // - นับเฉพาะตอนลูกค้าได้จาน (CustomerManager.OnCustomerServed ส่งสูตรแม่มาให้ จานแบบ "Sushi (Salmon)" จึงนับเข้า Sushi)
-//   ทำในบ้าน / กล่องขาย / ร้านของชำ ไม่นับ / นับตั้งแต่ต้นเกม นับต่อแม้ปลดแล้ว / นับทุกสูตร (เผื่อเฟส 3 Quick Cook)
+//   ทำในบ้าน / กล่องขาย / ร้านของชำ ไม่นับ / นับต่อแม้ปลดแล้ว / นับทุกสูตร (เผื่อเฟส 3 Quick Cook)
+// - [v2 งาน 4 ผู้ใช้] ตัวนับ 2 ตัว: servedCounts = จานที่เสิร์ฟทั้งหมดตั้งแต่ต้นเกม (เฟส 3) /
+//   masteryCounts = นับเฉพาะตอนร้าน ≥ Lv เริ่มนับ (CookingSettings ค่าตั้งต้น Lv 3) ใช้ตัดสินเกณฑ์ คิว บรรทัดในกระเป๋า และหน้าค้นพบ
 // - เมนูต้นทาง (Base Recipe ของสูตร Obtain = Mastery) ครบเกณฑ์ (ดาวของต้นทาง ★1 400 / ★2 200 / ★3 100 ใน CookingSettings)
 //   → เข้าคิวตามลำดับที่ครบ (ระหว่างวันไม่มีข้อความบนจอ ให้เป็นเซอร์ไพรส์ตอนนอน)
 // - คืนที่นอน (ทั้งนอนและสลบตอนตี 3) ก่อนหน้าสรุปวัน: ร้านถึงเลเวลเกณฑ์ → ปลดตัวแรกในคิว คืนละ 1 สูตร
 //   ได้สูตรทันที (ก่อนเซฟคืนนั้น) แล้วขึ้นหน้าต่าง FineDiningInventionPopup ผ่าน DayEndScreens (ลำดับหลังความชำนาญ เฟส 3)
-// - เซฟ v9: servedCountRecipeIds / servedCounts / pendingMasteryUnlocks (SaveManager หาคอมโพเนนต์นี้จาก RecipeBook)
+// - เซฟ v9: servedCountRecipeIds / servedCounts / pendingMasteryUnlocks / [งาน 4] masteryCountRecipeIds / masteryCounts
 // ใส่คอมโพเนนต์นี้บนตัว Player (ข้าง RecipeBook)
 [RequireComponent(typeof(RecipeBook))]
 public class MasteryTracker : MonoBehaviour, IDayEndScreen
@@ -29,6 +31,9 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
         public int requiredShopLevel;
         public bool invented;
         public bool queued;
+        // [v2 งาน 4] ร้านถึงเลเวลเริ่มนับแล้วหรือยัง (ยังไม่ถึง = UI ซ่อนบรรทัด)
+        public bool countingStarted;
+        public int countStartShopLevel;
     }
 
     [Header("Log")]
@@ -47,6 +52,9 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
 
     // จำนวนจานที่ลูกค้าได้ ต่อสูตร
     private readonly Dictionary<RecipeData, int> servedCounts = new Dictionary<RecipeData, int>();
+
+    // [v2 งาน 4] จำนวนจานที่นับสำหรับ Fine-dining ต่อสูตร (นับเฉพาะตอนร้าน ≥ Lv เริ่มนับ)
+    private readonly Dictionary<RecipeData, int> masteryCounts = new Dictionary<RecipeData, int>();
 
     // Fine-dining ที่ครบเกณฑ์แล้ว รอปลด ตามลำดับที่ครบ
     private readonly List<RecipeData> pending = new List<RecipeData>();
@@ -170,6 +178,24 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
         return recipe != null && servedCounts.TryGetValue(recipe, out int count) ? count : 0;
     }
 
+    // [v2 งาน 4] จำนวนจานที่นับสำหรับ Fine-dining
+    public int GetMasteryCount(RecipeData recipe)
+    {
+        return recipe != null && masteryCounts.TryGetValue(recipe, out int count) ? count : 0;
+    }
+
+    public static int CountStartShopLevel => CookingSettings.MasteryCountStartShopLevelActive;
+
+    // [v2 งาน 4] ร้านถึงเลเวลที่เริ่มนับ Fine-dining แล้วหรือยัง
+    public static bool CountingStarted
+    {
+        get
+        {
+            ShopProgress progress = ShopProgress.Instance;
+            return progress != null && progress.Level >= CountStartShopLevel;
+        }
+    }
+
     public RecipeData GetFineDiningFor(RecipeData baseRecipe)
     {
         EnsureMap();
@@ -208,13 +234,15 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
 
         progress.fineDining = fd;
         progress.baseRecipe = baseRecipe;
-        progress.served = GetServed(baseRecipe);
+        progress.served = GetMasteryCount(baseRecipe);
         progress.required = GetRequired(fd);
         progress.countDone = progress.served >= progress.required;
         progress.requiredShopLevel = RequiredShopLevel;
         progress.shopLevelDone = ShopLevelReached;
         progress.invented = IsKnown(fd);
         progress.queued = pending.Contains(fd);
+        progress.countStartShopLevel = CountStartShopLevel;
+        progress.countingStarted = CountingStarted;
         return true;
     }
 
@@ -222,18 +250,31 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
 
     private void HandleCustomerServed(Customer customer, RecipeData recipe)
     {
-        AddServed(recipe, 1, "served");
+        // [v2 งาน 4] จานที่เสิร์ฟนับเสมอ / ตัวนับ Fine-dining นับเฉพาะเมื่อร้านถึงเลเวลเริ่มนับ
+        AddServed(recipe, 1, "served", CountingStarted);
     }
 
     // บวกจำนวน แล้วเช็กว่าเพิ่งครบเกณฑ์ไหม (ทางเดียวกันทั้งของจริงและ Debug)
-    private void AddServed(RecipeData recipe, int amount, string reason)
+    private void AddServed(RecipeData recipe, int amount, string reason, bool countMastery)
     {
         if (recipe == null || amount <= 0) return;
         EnsureMap();
 
         int count = GetServed(recipe) + amount;
         servedCounts[recipe] = count;
-        if (verboseLog) Debug.Log($"MasteryTracker: {recipe.recipeId} {reason} → {count}.");
+
+        int mastery = GetMasteryCount(recipe);
+        if (countMastery)
+        {
+            mastery += amount;
+            masteryCounts[recipe] = mastery;
+        }
+
+        if (verboseLog)
+        {
+            string masteryText = countMastery ? $"mastery {mastery}" : $"mastery {mastery} (not counting before Shop Lv {CountStartShopLevel})";
+            Debug.Log($"MasteryTracker: {recipe.recipeId} {reason} → served {count}, {masteryText}.");
+        }
 
         TryQueue(GetFineDiningFor(recipe));
     }
@@ -242,7 +283,7 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
     private bool TryQueue(RecipeData fd)
     {
         if (fd == null || pending.Contains(fd) || IsKnown(fd)) return false;
-        if (GetServed(fd.baseRecipe) < GetRequired(fd)) return false;
+        if (GetMasteryCount(fd.baseRecipe) < GetRequired(fd)) return false;
 
         pending.Add(fd);
         Debug.Log($"MasteryTracker: {fd.baseRecipe.recipeId} reached {GetRequired(fd)} servings. {fd.recipeId} queued (#{pending.Count}).");
@@ -253,7 +294,9 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
     private void RebuildQueue()
     {
         EnsureMap();
-        pending.RemoveAll(fd => fd == null || fd.obtainSource != RecipeSource.Mastery || fd.baseRecipe == null || IsKnown(fd));
+        // [v2 งาน 4] ตัวที่ตัวนับ Fine-dining ยังไม่ครบ (เช่น คิวจากเซฟก่อนงาน 4) ตัดออกด้วย
+        pending.RemoveAll(fd => fd == null || fd.obtainSource != RecipeSource.Mastery || fd.baseRecipe == null || IsKnown(fd)
+                                || GetMasteryCount(fd.baseRecipe) < GetRequired(fd));
         foreach (RecipeData fd in fineDiningRecipes)
         {
             TryQueue(fd);
@@ -303,7 +346,7 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
             done?.Invoke();
             return;
         }
-        FineDiningInventionPopup.Show(fd, fd.baseRecipe, GetServed(fd.baseRecipe), done);
+        FineDiningInventionPopup.Show(fd, fd.baseRecipe, GetMasteryCount(fd.baseRecipe), done);
     }
 
     // ---------- เซฟ ----------
@@ -320,6 +363,15 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
             data.servedCounts.Add(pair.Value);
         }
 
+        data.masteryCountRecipeIds = new List<string>();
+        data.masteryCounts = new List<int>();
+        foreach (KeyValuePair<RecipeData, int> pair in masteryCounts)
+        {
+            if (pair.Key == null || pair.Value <= 0 || string.IsNullOrEmpty(pair.Key.recipeId)) continue;
+            data.masteryCountRecipeIds.Add(pair.Key.recipeId);
+            data.masteryCounts.Add(pair.Value);
+        }
+
         data.pendingMasteryUnlocks = new List<string>();
         foreach (RecipeData fd in pending)
         {
@@ -331,6 +383,7 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
     public void RestoreState(SaveData data)
     {
         servedCounts.Clear();
+        masteryCounts.Clear();
         pending.Clear();
         if (data == null) return;
 
@@ -350,6 +403,22 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
                     continue;
                 }
                 if (data.servedCounts[i] > 0) servedCounts[recipe] = data.servedCounts[i];
+            }
+        }
+
+        // [v2 งาน 4] ตัวนับ Fine-dining (เซฟเก่าไม่มี = 0)
+        if (data.masteryCountRecipeIds != null && data.masteryCounts != null)
+        {
+            int n = Mathf.Min(data.masteryCountRecipeIds.Count, data.masteryCounts.Count);
+            for (int i = 0; i < n; i++)
+            {
+                RecipeData recipe = database.GetById(data.masteryCountRecipeIds[i]);
+                if (recipe == null)
+                {
+                    Debug.LogWarning($"MasteryTracker: Unknown recipe id '{data.masteryCountRecipeIds[i]}' in save (mastery count). Skipped.");
+                    continue;
+                }
+                if (data.masteryCounts[i] > 0) masteryCounts[recipe] = data.masteryCounts[i];
             }
         }
 
@@ -383,11 +452,12 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
 
         StringBuilder sb = new StringBuilder();
         sb.Append($"MasteryTracker: {fineDiningRecipes.Count} fine dining recipe(s). Thresholds by base stars: {string.Join(" / ", table)}, Shop Lv {RequiredShopLevel} (shop now Lv {level}). Queue: {pending.Count}.\n");
+        sb.Append($"  Counting starts at Shop Lv {CountStartShopLevel} (now Lv {level}: {(CountingStarted ? "started" : "not yet")}).\n");
         foreach (RecipeData fd in fineDiningRecipes)
         {
             RecipeData baseRecipe = fd.baseRecipe;
             int queueIndex = pending.IndexOf(fd);
-            sb.Append($"  {fd.recipeId} <- {baseRecipe.recipeId} (base {baseRecipe.Difficulty} star): {GetServed(baseRecipe)}/{GetRequired(fd)}");
+            sb.Append($"  {fd.recipeId} <- {baseRecipe.recipeId} (base {baseRecipe.Difficulty} star): mastery {GetMasteryCount(baseRecipe)}/{GetRequired(fd)} (served total {GetServed(baseRecipe)})");
             sb.Append($" | base known: {(IsKnown(baseRecipe) ? "yes" : "no")}");
             sb.Append($" | invented: {(IsKnown(fd) ? "yes" : "no")}");
             sb.Append(queueIndex >= 0 ? $" | queue #{queueIndex + 1}" : "");
@@ -403,7 +473,7 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
         Debug.Log(sb.ToString());
     }
 
-    // คลิกขวาระหว่าง Play: บวกจำนวนให้สูตร Debug Recipe Id (ทางเดียวกับการนับจริง เข้าคิวได้)
+    // คลิกขวาระหว่าง Play: บวกจำนวนให้สูตร Debug Recipe Id ทั้งสองตัวนับ ไม่สนเลเวลร้าน (เข้าคิวได้)
     [ContextMenu("Debug: Add Servings To Debug Recipe")]
     private void DebugAddServings()
     {
@@ -419,7 +489,7 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
             return;
         }
 #endif
-        AddServed(recipe, debugAmount, $"+{debugAmount} (debug)");
+        AddServed(recipe, debugAmount, $"+{debugAmount} (debug)", true);
     }
 
     // คลิกขวาระหว่าง Play: ทุกเมนูต้นทางครบเกณฑ์ (เข้าคิวตามลำดับ database)
@@ -429,8 +499,12 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
         EnsureMap();
         foreach (RecipeData fd in fineDiningRecipes)
         {
-            int missing = GetRequired(fd) - GetServed(fd.baseRecipe);
-            if (missing > 0) servedCounts[fd.baseRecipe] = GetServed(fd.baseRecipe) + missing;
+            int missing = GetRequired(fd) - GetMasteryCount(fd.baseRecipe);
+            if (missing > 0)
+            {
+                masteryCounts[fd.baseRecipe] = GetMasteryCount(fd.baseRecipe) + missing;
+                servedCounts[fd.baseRecipe] = GetServed(fd.baseRecipe) + missing;
+            }
             TryQueue(fd);
         }
         Debug.Log($"MasteryTracker: All base recipes filled to threshold. Queue: {pending.Count}.");
@@ -447,7 +521,7 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
             Debug.LogWarning("MasteryTracker: No fine dining recipe to preview.", this);
             return;
         }
-        FineDiningInventionPopup.Show(fd, fd.baseRecipe, Mathf.Max(GetServed(fd.baseRecipe), GetRequired(fd)),
+        FineDiningInventionPopup.Show(fd, fd.baseRecipe, Mathf.Max(GetMasteryCount(fd.baseRecipe), GetRequired(fd)),
             () => Debug.Log("MasteryTracker: Preview closed (recipe not learned)."));
     }
 
@@ -456,7 +530,8 @@ public class MasteryTracker : MonoBehaviour, IDayEndScreen
     private void DebugClear()
     {
         servedCounts.Clear();
+        masteryCounts.Clear();
         pending.Clear();
-        Debug.Log("MasteryTracker: Served counts and queue cleared.");
+        Debug.Log("MasteryTracker: Served counts, mastery counts and queue cleared.");
     }
 }

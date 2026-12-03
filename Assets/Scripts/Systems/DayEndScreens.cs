@@ -21,6 +21,7 @@ public interface IDayEndScreen
 public static class DayEndScreens
 {
     public const int OrderProficiency = 100;   // เฟส 3 ยังไม่มี
+    public const int OrderShopUpgrade = 150;   // [v2 งาน 4] ร้านขึ้นเลเวล (ConstructionManager) ก่อน Fine-dining → คืนที่ถึง Lv 4 ปลดสูตรแรกได้เลย
     public const int OrderFineDining = 200;
 
     private static readonly List<IDayEndScreen> screens = new List<IDayEndScreen>();

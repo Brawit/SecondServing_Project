@@ -9,8 +9,11 @@ using UnityEngine;
 //   เช่น งาน 1 วัน จ้างวันที่ 1 → เริ่มวันที่ 2 → เสร็จเช้าวันที่ 3
 // - เซฟใน SaveData v8 (รหัสงาน + วันที่เหลือ) โหลด = คืนค่าเฉยๆ ไม่หักเงินซ้ำ
 // ทำงานก่อน MailSystem (-50) ตอนเช้า เพื่อให้ร้านเลเวลขึ้นก่อนเช็กจดหมาย
+// - [v2 งาน 4 ผู้ใช้] งานที่จะเสร็จเช้าพรุ่งนี้ = เสร็จคืนนี้แทน (หน้าจอในคิว DayEndScreens ลำดับ 150 ก่อนหน้าสรุปวัน ก่อนเซฟ)
+//   ร้านขึ้นเลเวล = หน้าต่างใหญ่ (FineDiningInventionPopup.ShowMessage) แทนแจ้งเตือนเล็กตอนเช้า / งานชนิดอื่น = แจ้งเตือนเล็กเหมือนเดิม
+//   คืนนั้นไม่ได้ผ่านคิว (เช่น ไม่มีคอมโพเนนต์ลงทะเบียน) = เสร็จตอนเช้าแบบเดิม
 [DefaultExecutionOrder(-60)]
-public class ConstructionManager : MonoBehaviour
+public class ConstructionManager : MonoBehaviour, IDayEndScreen
 {
     public static ConstructionManager Instance { get; private set; }
 
@@ -32,6 +35,19 @@ public class ConstructionManager : MonoBehaviour
     [Tooltip("ร้านเลเวลขึ้น ({0} = เลเวลใหม่)")]
     [SerializeField] private string shopLevelUpFormat = "Your shop is now level {0}!";
 
+    [Header("Level Up Screen (v2 task 4)")]
+    [Tooltip("หัวข้อหน้าต่างตอนร้านขึ้นเลเวล (คืนที่ก่อสร้างเสร็จ ก่อนหน้าสรุปวัน)")]
+    [SerializeField] private string levelUpTitle = "Shop Upgraded!";
+
+    [Tooltip("{0} = เลเวลใหม่")]
+    [SerializeField] private string levelUpHeadlineFormat = "Level {0}";
+
+    [Tooltip("บรรทัดเพิ่มเมื่อถึงเลเวลที่เริ่มนับ Fine-dining (CookingSettings)")]
+    [SerializeField] private string masteryStartText = "Regulars' favorite dishes now inspire Fine dining inventions.";
+
+    [Tooltip("บรรทัดเพิ่มเมื่อถึงเลเวลที่คิดค้น Fine-dining ได้ (CookingSettings)")]
+    [SerializeField] private string masteryUnlockText = "You can now invent Fine dining dishes.";
+
     public IReadOnlyList<ConstructionProject> Projects => projects;
     public ConstructionProject Current { get; private set; }
     public int DaysLeft { get; private set; }
@@ -44,6 +60,9 @@ public class ConstructionManager : MonoBehaviour
     public event Action OnConstructionChanged;
 
     private bool isSubscribed;
+
+    // [v2 งาน 4] เลเวลที่ขึ้นคืนนี้ (0 = ไม่มีหน้าต่าง)
+    private int tonightLevel;
 
     private void Awake()
     {
@@ -63,10 +82,16 @@ public class ConstructionManager : MonoBehaviour
     }
 
     private void Start() { Subscribe(); }
-    private void OnEnable() { Subscribe(); }
+
+    private void OnEnable()
+    {
+        Subscribe();
+        if (Instance == null || Instance == this) DayEndScreens.Register(this);
+    }
 
     private void OnDisable()
     {
+        DayEndScreens.Unregister(this);
         if (isSubscribed && GameClock.Instance != null)
         {
             GameClock.Instance.OnDayStarted -= HandleDayStarted;
@@ -227,7 +252,8 @@ public class ConstructionManager : MonoBehaviour
         OnConstructionChanged?.Invoke();
     }
 
-    private void ApplyEffect(ConstructionProject project)
+    // notify = false: ร้านขึ้นเลเวลโดยไม่โพสต์แจ้งเตือนเล็ก (คืนนี้ใช้หน้าต่างใหญ่แทน)
+    private void ApplyEffect(ConstructionProject project, bool notify = true)
     {
         switch (project.effect)
         {
@@ -235,13 +261,62 @@ public class ConstructionManager : MonoBehaviour
                 if (ShopProgress.Instance != null)
                 {
                     ShopProgress.Instance.LevelUp();
-                    NotificationUI.Post(string.Format(shopLevelUpFormat, ShopProgress.Instance.Level));
+                    if (notify) NotificationUI.Post(string.Format(shopLevelUpFormat, ShopProgress.Instance.Level));
                 }
                 break;
             default:
                 NotificationUI.Post(string.Format(finishedFormat, project.displayName));
                 break;
         }
+    }
+
+    // ---------- [v2 งาน 4] หน้าจอก่อนหน้าสรุปวัน ----------
+
+    public int Order => DayEndScreens.OrderShopUpgrade;
+
+    // คืนนี้: งานที่จะเสร็จเช้าพรุ่งนี้ = เสร็จตอนนี้ (ก่อนเซฟ) / ร้านขึ้นเลเวล = มีหน้าต่าง
+    public bool PrepareTonight(DayEndReason reason)
+    {
+        tonightLevel = 0;
+        if (!IsBuilding || StartsTomorrow || DaysLeft > 1) return false;
+
+        ConstructionProject project = Current;
+        Current = null;
+        DaysLeft = 0;
+        StartsTomorrow = false;
+
+        bool shopLevelUp = project.effect == ConstructionEffect.ShopLevelUp && ShopProgress.Instance != null;
+        ApplyEffect(project, !shopLevelUp);
+        Debug.Log($"ConstructionManager: Finished {project.displayName} tonight ({reason}).");
+        OnConstructionChanged?.Invoke();
+
+        if (!shopLevelUp) return false;
+        tonightLevel = ShopProgress.Instance.Level;
+        return true;
+    }
+
+    public void Show(Action done)
+    {
+        int level = tonightLevel;
+        tonightLevel = 0;
+        if (level <= 0)
+        {
+            done?.Invoke();
+            return;
+        }
+        ShowLevelUpScreen(level, done);
+    }
+
+    // ข้อความ = สิ่งที่ปลดของเลเวลนั้น (ShopProgress) + บรรทัด Fine-dining ตามเลเวลใน CookingSettings
+    private void ShowLevelUpScreen(int level, Action done)
+    {
+        List<string> lines = new List<string>();
+        ShopLevelInfo info = ShopProgress.Instance != null ? ShopProgress.Instance.GetInfo(level) : null;
+        if (info != null && !string.IsNullOrWhiteSpace(info.unlockText)) lines.Add(info.unlockText.Trim());
+        if (level == CookingSettings.MasteryCountStartShopLevelActive && !string.IsNullOrEmpty(masteryStartText)) lines.Add(masteryStartText);
+        if (level == CookingSettings.MasteryRequiredShopLevelActive && !string.IsNullOrEmpty(masteryUnlockText)) lines.Add(masteryUnlockText);
+
+        FineDiningInventionPopup.ShowMessage(levelUpTitle, string.Format(levelUpHeadlineFormat, level), string.Join("\n", lines), null, done);
     }
 
     // ---------- เซฟ / โหลด ----------
@@ -285,6 +360,14 @@ public class ConstructionManager : MonoBehaviour
     {
         if (IsBuilding) Complete();
         else Debug.Log("ConstructionManager: Nothing is being built.");
+    }
+
+    // [v2 งาน 4] ดูหน้าต่างร้านขึ้นเลเวลด้วยเลเวลปัจจุบัน (ไม่เปลี่ยนเลเวล)
+    [ContextMenu("Debug: Preview Level Up Screen")]
+    private void DebugPreviewLevelUp()
+    {
+        int level = ShopProgress.Instance != null ? ShopProgress.Instance.Level : 1;
+        ShowLevelUpScreen(level, () => Debug.Log("ConstructionManager: Level up preview closed."));
     }
 
     [ContextMenu("Debug: Print Status")]

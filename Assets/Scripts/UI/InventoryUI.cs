@@ -1415,7 +1415,9 @@ public class InventoryUI : MonoBehaviour
         RecipeData recipe = GroupRecipeOf(dish);
         if (recipe == null || recipeBook == null || !recipeBook.Knows(recipe)) return false;
         MasteryTracker tracker = MasteryTracker.Instance;
-        return tracker != null && tracker.TryGetProgress(recipe, out progress);
+        if (tracker == null || !tracker.TryGetProgress(recipe, out progress)) return false;
+        // [v2 งาน 4 ผู้ใช้] ซ่อนจนร้านถึงเลเวลเริ่มนับ (ปลดแล้วด้วยทางอื่น = ยังแสดงชื่อ)
+        return progress.invented || progress.countingStarted;
     }
 
     // ข้อความตามสถานะ: ยังไม่ครบ / ครบแต่ร้านยังไม่ถึง / ครบรอคืนนี้ / ปลดแล้ว

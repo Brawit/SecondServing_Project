@@ -15,7 +15,7 @@ MonoBehaviour:
   projectId: shop_upgrade_3
   displayName: Shop Upgrade (Level 3)
   description: A bigger, cozier restaurant.
-  money: 75000
+  money: 180000
   materials: []
   days: 2
   requiredShopLevel: 2

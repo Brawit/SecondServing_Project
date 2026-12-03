@@ -19,6 +19,9 @@ public class NotificationUI : MonoBehaviour
     [Tooltip("แสดงนานกี่วินาที ถ้าไม่ได้ระบุตอนเรียก")]
     [SerializeField] private float defaultDuration = 3f;
 
+    [Tooltip("นับเวลาถอยหลังได้ไม่เกินเท่านี้ต่อเฟรม (วินาที) กันเฟรมโหลดยาวตอนเปิดเกม/กด Play ทำให้ข้อความหายก่อนจอแสดง")]
+    [Min(0.01f)] [SerializeField] private float maxCountdownPerFrame = 0.1f;
+
     // เวลาที่เหลือก่อนซ่อน (นับเวลาจริง ไม่หยุดตามนาฬิกาในเกม)
     private float hideTimer = 0f;
 
@@ -60,7 +63,8 @@ public class NotificationUI : MonoBehaviour
             return;
         }
 
-        hideTimer -= Time.unscaledDeltaTime;
+        // [ผู้ใช้ 1 ธ.ค.] เฟรมแรกๆ ตอนเปิดเกมอาจยาวหลายวินาที (โหลดฉาก) → จำกัดต่อเฟรม ไม่งั้นแจ้งเตือนตอนเข้าเกมหายทันที
+        hideTimer -= Mathf.Min(Time.unscaledDeltaTime, maxCountdownPerFrame);
         if (hideTimer <= 0f)
         {
             SetVisible(false);

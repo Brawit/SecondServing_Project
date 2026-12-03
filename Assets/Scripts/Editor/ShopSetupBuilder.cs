@@ -29,7 +29,7 @@ public static class ShopSetupBuilder
     private static readonly string[] GeneralStoreItems =
     {
         "green_papaya", "tomato", "chili", "peanut", "chicken", "bread", "basil", "cabbage", "flour", "egg",
-        "pork", "corn", "glutinous_rice", "mango", "coconut", "lemon", "seasonal_fruit", "lime",
+        "pork", "corn", "glutinous_rice", "mango", "coconut", "lemon", "lime", // [v2 งาน 4] ลบ seasonal_fruit (ของ v1)
         "rice", "ginger", "cucumber", "thai_tea", "milk", "beef", "curry_roux", "carrot", "matcha",
         "spring_onion", "soybean", "coffee", "maple_syrup", "tortilla", "cheese", "bell_pepper"
     };
@@ -137,8 +137,9 @@ public static class ShopSetupBuilder
         ShopCatalog catalog = ScriptableObject.CreateInstance<ShopCatalog>();
         catalog.shopName = "Bag Shop";
         catalog.buysFromPlayer = false;
-        catalog.entries.Add(new ShopEntry { kind = ShopEntryKind.BagUpgrade, bagLevel = 2, priceOverride = 2500 });
-        catalog.entries.Add(new ShopEntry { kind = ShopEntryKind.BagUpgrade, bagLevel = 3, priceOverride = 20000 });
+        // [v2 งาน 4 ผู้ใช้ 30 พ.ย.] ราคากระเป๋า 5,000 / 50,000 (เดิม 2,500 / 20,000)
+        catalog.entries.Add(new ShopEntry { kind = ShopEntryKind.BagUpgrade, bagLevel = 2, priceOverride = 5000 });
+        catalog.entries.Add(new ShopEntry { kind = ShopEntryKind.BagUpgrade, bagLevel = 3, priceOverride = 50000 });
 
         AssetDatabase.CreateAsset(catalog, BagShopPath);
         AssetDatabase.SaveAssets();

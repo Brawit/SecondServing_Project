@@ -15,7 +15,7 @@ MonoBehaviour:
   projectId: shop_upgrade_2
   displayName: Shop Upgrade (Level 2)
   description: Expand the kitchen and dining room.
-  money: 20000
+  money: 60000
   materials: []
   days: 1
   requiredShopLevel: 1
