@@ -16,6 +16,7 @@ using UnityEngine.InputSystem;
 // ยังไม่มีการโจมตีจริง (เฟส 3) ตอนนี้หัก Stamina/Mana/FEVER แล้วแจ้ง event + Debug.Log
 // [v2 แบบ Stardew] อาวุธไม่ใช้ Stamina (ค่า = 0) / Skill ใช้ Mana / เครื่องมือใช้ Stamina
 // ใช้ของไม่ได้ระหว่าง: เปิดกระเป๋า, เปิดร้าน (Hotbar ล็อก), หน้าสรุปวัน, เมาส์ชี้อยู่บน UI (เฉพาะคลิก)
+// [A2] คลิกขวาที่ของซึ่งใช้งานได้ในระยะ 3 x 3 ช่อง = PlayerInteractor ใช้ของนั้น → ไม่กิน ไม่ Heavy Attack
 [RequireComponent(typeof(Hotbar))]
 [RequireComponent(typeof(PlayerStats))]
 public class PlayerActionController : MonoBehaviour
@@ -48,6 +49,16 @@ public class PlayerActionController : MonoBehaviour
     [Tooltip("[v2] กินจากช่อง Hotbar จนของในช่องหมด = เอาของออกจากช่องนั้นเลย (ไม่ติ๊ก = ช่องยังอยู่ ไอคอนสีเทา)")]
     [SerializeField] private bool clearSlotWhenEatenUp = true;
 
+    [Header("Eat Confirm")]
+    [Tooltip("[A2] คลิกขวากินจาก Hotbar = ถามยืนยันก่อน (หน้าต่าง Yes / No) / ปุ่ม Eat ในกระเป๋าไม่ถาม")]
+    [SerializeField] private bool confirmBeforeEating = true;
+
+    [Tooltip("ข้อความถาม ({0} = ชื่อ)")]
+    [SerializeField] private string eatConfirmFormat = "Eat {0}?";
+
+    [Tooltip("ข้อความถามของจานที่ช่องจำคุณภาพไว้ ({0} = ชื่อ, {1} = คุณภาพ)")]
+    [SerializeField] private string eatConfirmQualityFormat = "Eat {0} ({1})?";
+
     [Header("Scroll")]
     [Tooltip("กลับทิศลูกกลิ้งเมาส์ (เลื่อนลง = ช่องซ้าย)")]
     [SerializeField] private bool invertScroll = false;
@@ -65,6 +76,7 @@ public class PlayerActionController : MonoBehaviour
     private Hotbar hotbar;
     private PlayerStats stats;
     private InventoryUI inventoryUI;
+    private PlayerInteractor interactor; // [A2] ถามว่าคลิกขวาถูกใช้กับของแล้วหรือยัง
 
     private float nextActionTime;
     private float lastLockedMessageTime = -10f;
@@ -95,6 +107,7 @@ public class PlayerActionController : MonoBehaviour
     {
         hotbar = GetComponent<Hotbar>();
         stats = GetComponent<PlayerStats>();
+        interactor = GetComponent<PlayerInteractor>();
     }
 
     private void Start()
@@ -108,7 +121,7 @@ public class PlayerActionController : MonoBehaviour
         Mouse mouse = Mouse.current;
 
         // ระหว่างเปิดกระเป๋า / หน้าสรุปวัน / หน้าต่างเลือกเมนู / [2.5] หน้าต่างทำอาหารและมินิเกม / [v2] กำลังสลบ: ไม่รับปุ่มใดๆ ของ Hotbar
-        if (IsInventoryOpen() || IsDayEnding() || MenuSelectionUI.IsAnyOpen || CookingMenuUI.IsAnyOpen || CookingSession.IsBusy || MailUI.IsAnyOpen || ConstructionUI.IsAnyOpen || ShopUI.IsAnyOpen || ShippingBoxUI.IsAnyOpen || ExhaustionCollapse.IsCollapsed)
+        if (IsInventoryOpen() || IsDayEnding() || MenuSelectionUI.IsAnyOpen || CookingMenuUI.IsAnyOpen || CookingSession.IsBusy || MailUI.IsAnyOpen || ConstructionUI.IsAnyOpen || ShopUI.IsAnyOpen || ShippingBoxUI.IsAnyOpen || ExhaustionCollapse.IsCollapsed || ConfirmDialog.IsAnyOpen)
         {
             StopBlocking();
             return;
@@ -202,7 +215,8 @@ public class PlayerActionController : MonoBehaviour
         }
 
         // ---- คลิกขวา ----
-        if (mouse.rightButton.wasPressedThisFrame && !IsBlocking)
+        // [A2] คลิกขวาที่ของในระยะ = ใช้ของนั้นแทน (PlayerInteractor ทำ) ข้ามการกิน / Heavy Attack
+        if (mouse.rightButton.wasPressedThisFrame && !IsBlocking && !IsRightClickUsedByInteractor())
         {
             if (item == null)
             {
@@ -309,6 +323,34 @@ public class PlayerActionController : MonoBehaviour
 
         if (!IsReady()) return;
 
+        if (!confirmBeforeEating)
+        {
+            EatNow(food);
+            return;
+        }
+
+        // [A2] ถามก่อนกิน / จำช่องไว้ ตอบ Yes แล้วเช็กซ้ำว่ายังเป็นของเดิมและยังมีอยู่
+        int slot = hotbar.SelectedIndex;
+        DishQuality? quality = hotbar.SelectedQuality;
+        string message = food.itemType == ItemType.Dish && quality.HasValue
+            ? string.Format(eatConfirmQualityFormat, food.itemName, DishQualityUtil.Label(quality.Value))
+            : string.Format(eatConfirmFormat, food.itemName);
+
+        ConfirmDialog.Show(message, () =>
+        {
+            if (hotbar.SelectedIndex != slot || hotbar.SelectedItem != food || hotbar.SelectedCount <= 0)
+            {
+                NotificationUI.Post(string.Format(noItemLeftFormat, food.itemName));
+                return;
+            }
+
+            EatNow(food);
+        });
+    }
+
+    // กินของในช่องที่เลือกทันที (ไม่ถาม)
+    private void EatNow(ItemData food)
+    {
         // [v2] ช่องที่จำคุณภาพไว้ = กินคุณภาพนั้น / ไม่ระบุ = ต่ำสุดก่อน
         if (stats.TryEat(food, hotbar.Inventory, hotbar.SelectedQuality))
         {
@@ -325,6 +367,12 @@ public class PlayerActionController : MonoBehaviour
     }
 
     // ---------- เงื่อนไข ----------
+
+    // [A2] คลิกขวาเฟรมนี้ถูกใช้กับของ (ของป่า ประตู ฯลฯ) ไปแล้วหรือยัง
+    private bool IsRightClickUsedByInteractor()
+    {
+        return interactor != null && interactor.IsRightClickUsedThisFrame();
+    }
 
     private bool IsReady()
     {

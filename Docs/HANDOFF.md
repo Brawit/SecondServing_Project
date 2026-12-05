@@ -1,7 +1,7 @@
 ﻿# Second Serving – HANDOFF
 
 > ไฟล์นี้สรุปสถานะโปรเจกต์ให้ Claude ในแชทใหม่อ่านต่อได้ทันที
-> อัปเดตล่าสุด: 3 ธันวาคม 2026 (Recipes v2 **งาน 1–4 จบ** / งาน 4: ราคาอัปเกรด + Fine-dining นับจาก Lv 3 + หน้าต่างร้านขึ้นเลเวล + ของป่า v2 ผู้ใช้ทดสอบผ่าน / + เมนูนิยมเซฟได้ + แจ้งเตือนตอนเข้าเกม → ถัดไป: ผู้ใช้เลือก แอนิเมชันเก็บของ หรือ งานค้างเฟส 2 — อ่านหัวข้อ 10 ก่อน)
+> อัปเดตล่าสุด: 5 ธันวาคม 2026 (**แอนิเมชันเก็บของ + เล็งแบบ Stardew กำลังทำ**: ขั้น A ผ่าน / A2 ทดสอบแล้วขอปรับ / **A3 เขียนโค้ดแล้ว รอผู้ใช้ทดสอบ** / ขั้น B รอผู้ใช้ตัดสินว่ายังทำไหม — แผน `Docs/forage-pickup-anim-plan.md` อ่านหัวข้อ 10 ก่อน)
 > ตำแหน่งไฟล์: `D:\SecondServing_Project\Docs\HANDOFF.md` (อยู่นอก Assets ตั้งใจไม่ให้ Unity import)
 
 ---
@@ -324,6 +324,19 @@
   - **[ผู้ใช้ระหว่างทาง] เมนูนิยมเซฟได้:** สุ่มของวันพรุ่งนี้ตอนเซฟคืนที่นอน เก็บลงเซฟ (กันสุ่มใหม่ด้วยการออกเข้าเกม) + แจ้ง `Popular today` ทุกครั้งที่เข้าเกม / **NotificationUI** นับถอยหลังไม่เกิน 0.1 วิต่อเฟรม (เฟรมโหลดยาวตอนเปิดเกมเคยทำให้แจ้งเตือนหายก่อนแสดง)
 - ระบบต่อสู้ (เฟส 3): มอนสเตอร์ในป่าและถ้ำ บอสประจำพื้นที่ อาวุธ ดาบ / คทา / ธนู รางวัลบอสคือของวิเศษ อาวุธ หรืออาหารเพิ่มค่าสถานะถาวร
 
+**[5 ธ.ค.] การเก็บของ / เล็ง / ปุ่ม E แบบ Stardew (ผู้ใช้: "เหมือน Stardew ไปเลย ผู้เล่นไม่ต้องปรับตัว") — แผน `Docs/forage-pickup-anim-plan.md`**
+- แอนิเมชันเก็บของป่า 0.35 วิ (ยืดหด → เด้งโค้ง → ลอยเข้าตัว หาย) เป็น**ภาพสำเนา** ของจริงหายทันที (กันระบบเซฟนับซ้ำ) / ผู้เล่นหยุดเดิน 0.2 วิ (`PauseMovement` แยกจาก CanMove) / **ไม่มีตัวหนังสือ +1 ลอย** / ยังไม่ยืดหดตัวละคร (รอภาพท่าก้มเฟส 4) / ช่องเสียงเตรียมไว้
+- ทิศหันหน้า 4 ทิศ (`PlayerController.Facing`) / ตาราง tile ของฉาก (Grid ช่องละ 1)
+- **กด E:** (1) เมาส์ชี้ของที่ใช้งานได้ในตาราง 3 x 3 รอบตัว → (2) ช่องข้างหน้า → (3) ช่องที่ยืน (เหยียบประตู) → ไม่มี = ไม่เกิดอะไร
+- **คลิกขวา:** เมาส์ในตาราง 3 x 3 = ของใต้เมาส์ / เมาส์นอกตาราง = ข้อ (2)(3) ของ E / ไม่มีของ = กิน (ถือของกิน) หรือ Heavy Attack (ถืออาวุธ)
+- **ของป่ากันทางเดิน** (ยืนทับไม่ได้ แบบ Stardew) Collider ทึบเพิ่มด้วยโค้ด ไม่แก้ prefab (`Blocker Radius` 0.35)
+- กรอบสีสว่าง **เฉพาะของป่า** ที่ "กด E ตอนนี้แล้วจะได้" (ประตู/ของอื่นไม่มีกรอบ) / เฟส 4: กรอบตามขอบภาพจริงด้วย outline shader ได้ (แก้ที่ `InteractTargetFrame` จุดเดียว)
+- **ถามยืนยันก่อนกินจาก Hotbar** = หน้าต่าง Yes / No (`ConfirmDialog` ใช้ซ้ำได้ทั้งเกม: E/Enter = Yes, Esc = No) / ปุ่ม Eat ในกระเป๋าไม่ถาม
+- **เตียง = หน้าต่าง Yes / No** `Go to sleep for the night?` (แทนกด E ซ้ำ)
+- **กินวัตถุดิบในกระเป๋าได้:** แถวปุ่ม Eat ในแผงรายละเอียด เฉพาะที่กินดิบได้ ไม่ถาม
+- **เคอร์เซอร์เมาส์แบบ Stardew (รูปมือ/จางเมื่อนอกระยะ) = เฟส 4** (`Cursor.SetCursor` ตอนมีภาพจริง) ยังไม่ได้จดใน remaining-work.md
+- อ้างอิง Stardew ที่ค้นยืนยันแล้ว: ของป่ากันทางเดิน / ระยะ 3 x 3 / คลิกในระยะ = ช่องนั้น นอกระยะ = ช่องที่หันหน้า / ปุ่มใช้งานบนคีย์บอร์ดใช้ช่องที่เมาส์ชี้ถ้าอยู่ในระยะ / กินต้องกด Yes / **ยืนยันไม่ได้ว่า Stardew ชูของป่าเหนือหัวตอนได้ครั้งแรก** (ขั้น B)
+
 ## 7. สคริปต์ที่มีอยู่ (Assets/Scripts)
 
 ```
@@ -337,10 +350,12 @@ ItemData.cs           itemId, itemName (EN), nameTh, icon, description, itemType
                       category, source, sellPrice, restoreHealth/Stamina/Mana/Fever, IsEdible  (enum เพิ่มต่อท้ายเท่านั้น)
                       หมายเหตุ: IsEdible เช็กเฉพาะ Ingredient/Dish ถ้าเพิ่ม ItemType โพชั่นต้องแก้ตรงนี้ด้วย
 ItemDatabase.cs       GetById, RefreshFromProject (Editor)
-ForageItem.cs         IInteractable, Collect(Inventory)
+ForageItem.cs         IInteractable, Collect(Inventory) / [เก็บของ] เรียก PickupAnimator ก่อน Destroy / [A3] blocksMovement + blockerRadius (CircleCollider2D ทึบเพิ่มตอน Awake)
 ForageSpawnZone.cs    โซนเกิดของ
 Editor/ForestAreaBuilder.cs  [2.6c] Tools > Second Serving > Build Forest Test Area (prefab ของป่า 13 + ทาสีป่าทดลอง + โซนงอก)
 PlayerController.cs   เดิน 8 ทิศ, CanMove, SetCanMove, [v2] RunStaminaCost (0), วิ่งแล้วหยุดนิ่ง = กลับเป็นเดิน (resetRunWhenStopped / stopResetDelay)
+                      [เก็บของ] PauseMovement(sec) / IsMovementPaused (แยกจาก CanMove ไม่ล้างโหมดวิ่ง) / [A2] Facing (Vector2Int 4 ทิศ เริ่ม = ลง), FaceToward(worldPoint)
+Player/PickupAnimator.cs    [เก็บของ] บน Player (ผู้ใช้ Add Component เอง): PlayPickup(SpriteRenderer, pos) ภาพสำเนา ยืดหด/เด้งโค้ง/ลอยเข้าตัว 0.35 วิ + หยุดเดิน 0.2 วิ + Collect Sound (ว่างได้)
 Player/PlayerStats.cs       Health/Stamina/Mana/Fever, Restore, TrySpend, TryUseFever, TakeDamage, RegisterCombatHit(CombatHitType),
                             TryEat(item, inventory), SetManaRegenSource, SetBonusMax, SetFever, RefillForNewDay (ฟัง OnDayEndFinished),
                             events OnStatsChanged/OnHealthDepleted/OnFeverFull, เมนู Debug หลายตัว (คลิกขวาหัวคอมโพเนนต์)
@@ -414,8 +429,9 @@ Shop/CustomerManager.cs   singleton: ปล่อยลูกค้าจาก 
                           waitingForService → ShopManager.Register/UnregisterCustomer (ปล่อยตอนได้อาหาร), SeatedWaitingCount,
                           ขายหมด → shop.EndServiceBySellOut(), ServedToday / LeftUnhappyToday / EarnedToday,
                           events OnCustomerSpawned / Served / Paid / Left, Debug: Spawn Customer Now / Serve All Waiting / Print Status
-Interaction/IInteractable.cs, PlayerInteractor.cs (กด E ใช้ของที่ใกล้สุดชิ้นเดียว), PlayerTeleporter.cs (วาร์ป + สลับ Confiner),
-            Door.cs, ShopCounter.cs (ช่วง CanOpen เปิด MenuSelectionUI / ไม่มีหน้าต่าง = เปิดร้านทันที), Bed.cs (กด E สองครั้ง)
+Interaction/IInteractable.cs, PlayerInteractor.cs ([A3] ลำดับ E / คลิกขวาแบบ Stardew ดูหัวข้อ 6 + กรอบเฉพาะของป่า + IsRightClickUsedThisFrame ให้ PlayerActionController / Gizmos ช่องหน้า เหลือง + 3 x 3 ฟ้า), PlayerTeleporter.cs (วาร์ป + สลับ Confiner),
+            Door.cs, ShopCounter.cs (ช่วง CanOpen เปิด MenuSelectionUI / ไม่มีหน้าต่าง = เปิดร้านทันที), Bed.cs ([A3] ConfirmDialog Yes / No ช่อง confirmQuestion)
+            [A2] InteractTargetFrame.cs (เส้น 4 เส้น SpriteRenderer สร้างด้วยโค้ด Show(bounds)/Hide)
 Systems/GameClock.cs      singleton, วันไม่จบเอง, passOutHour 27 (03:00), ช่วง Morning/Afternoon/Evening/Night,
                           EndDay(), AdvanceTo(), OnPassedOut, Debug: T เวลา, P หยุด, F ค้างเร่ง, N ข้ามช่วง
 Systems/ShopManager.cs    ShopState (BeforeOpening/CanOpen/Serving/ClosedForDay), TryOpenShop, Register/UnregisterCustomer,
@@ -433,6 +449,7 @@ Systems/Save/SaveData.cs     version 8: day, inventory, groundItems, discoveredI
 Systems/Save/SaveManager.cs  เซฟตอน OnDayEnded, โหลดตอนเปิดเกม, รองรับเซฟ v1–v5 (Hotbar ว่าง, FEVER 0, โบนัส 0, ไม่ได้สวมอะไร, เมนูว่าง, จานเป็น Good), F9 ลบเซฟ
                              ผูก playerHotbar / playerStats / playerEquipment / dailyMenu (ว่างไว้จะหาเอง) โหลดแล้วตั้งโบนัส → FEVER → RefillForNewDay
                              ไม่เซฟค่าปัจจุบัน HP/ST/MP (โหลด = วันใหม่ เต็มเสมอ) / ไอเทม Hotbar ต้องอยู่ใน ItemDatabase
+UI/ConfirmDialog.cs   [A2] หน้าต่าง Yes / No สร้างตัวเอง (Canvas sortingOrder 910): Show(msg, yes, no, yesText, noText), Cancel, IsAnyOpen, LastClosedFrame / ปิดการเดินระหว่างเปิด / สลบ-จบวัน = No
 UI/ClockUI.cs, NotificationUI.cs (NotificationUI.Post / [2.5c] หลายข้อความในเฟรมเดียว = ต่อบรรทัด), DaySummaryUI.cs
 UI/InventoryUI.cs      กระเป๋า 5 แท็บ (Ingredients, Dishes, Crafting, Equipment, Accessory): I เปิด/ปิด, Esc ปิด, Q/E เปลี่ยนแท็บ, คลิกช่องดูรายละเอียด,
                        [v2] hideUndiscovered (ไม่แสดงของไม่เคยเจอ / Dishes: รู้สูตร = แสดง) / Crafting ยังว่าง (DrawCrafting) /
@@ -568,7 +585,7 @@ Editor/ForageZoneSync.cs   Tools > Second Serving > Update Forage Zones (v2) (�
 
 ## 8. การตั้งค่าในฉาก (SampleScene)
 
-- **Player:** Box Collider 2D, Rigidbody2D, Inventory, RecipeBook, PlayerController, PlayerInteractor, PlayerTeleporter, PlayerStats, Hotbar, PlayerActionController, PlayerEquipment, **ExhaustionCollapse** ([v2 งาน 2] ผู้ใช้เพิ่มเอง), **MasteryTracker** ([v2 งาน 3] ผู้ใช้เพิ่มเอง)
+- **Player:** Box Collider 2D, Rigidbody2D, Inventory, RecipeBook, PlayerController, PlayerInteractor, PlayerTeleporter, PlayerStats, Hotbar, PlayerActionController, PlayerEquipment, **ExhaustionCollapse** ([v2 งาน 2] ผู้ใช้เพิ่มเอง), **MasteryTracker** ([v2 งาน 3] ผู้ใช้เพิ่มเอง), **PickupAnimator** ([เก็บของ 4 ธ.ค.] ผู้ใช้เพิ่มเอง) / [A2] ช่อง `Interact Range` ของ PlayerInteractor เลิกใช้
   - [v2 งาน 2] ค่าในฉาก: PlayerStats Base Max Stamina 250 / Mana 200 / Stamina Regen 0 · PlayerController Run Stamina Cost 0 (Run Stamina Interval 0.05 เดิม) · PlayerActionController อาวุธ 0/0/0 เครื่องมือ 2
 - **กล้อง:** Main Camera (Cinemachine Brain) + PlayerFollowCam (Position Composer, Ortho 7.5, Confiner 2D)
 - **Grid:** Ground, Obstacles, CameraBoundsMap, CameraBounds_Shop
@@ -633,6 +650,7 @@ UI ทั้งหมดตอนนี้เป็นแบบใช้งา�
 | **v2 งาน 2** ✅ (ผ่าน 29 พ.ย.) | Stamina แบบ Stardew + สลบเพราะ Stamina + กล่องค่าฟื้นพลัง Hotbar/วัตถุดิบ + วิ่งหยุดแล้วเป็นเดิน (แผน recipes-v2-2-plan.md) | 1 วัน |
 | **v2 งาน 3** ✅ (3A–3D ผ่าน 29 พ.ย.) | Fine-dining Mastery (นับจานที่เสิร์ฟ + คิวปลดคืนที่นอน + หน้าค้นพบ + บรรทัดความคืบหน้า) + ความยากมินิเกม ★1–4 (แผน recipes-v2-3-plan.md) | 1 วัน |
 | **v2 งาน 4** ✅ (4A–4D ผ่าน 3 ธ.ค.) | ราคาอัปเกรด ร้าน 60k/180k/500k กระเป๋า 5k/50k + Fine-dining นับจาก Lv 3 + หน้าต่างร้านขึ้นเลเวลคืนที่เสร็จ + ของป่า v2 19 ชนิด + เมนูนิยมเซฟได้ (แผน recipes-v2-4-plan.md) | 3 วัน |
+| **เก็บของแบบ Stardew** 🔄 (A ✅ / A2 ทดสอบแล้วขอปรับ / A3 รอทดสอบ / B รอตัดสิน) | แอนิเมชันเก็บของป่า + เล็ง 3 x 3 / ทิศหันหน้า + ของป่ากันทางเดิน + ยืนยันก่อนกิน/นอน + กินวัตถุดิบในกระเป๋า (แผน forage-pickup-anim-plan.md) | 1–2 วัน |
 | – (เดิม) | ราคาอัปเกรด 40k/120k/200k + เงินเริ่มต้น 500 + กระเป๋า 2,500/20,000 + ร้านของชำ (ที่เหลือ) + โซนของป่า v2 + กะเพรา | 3–5 วัน |
 | **2.7** | ~~สรุปรายวัน~~ ส่วนใหญ่ทำแล้วใน 2.6 เหลือขัดเกลา | 0.5 วัน |
 | – | เล่นทดสอบทั้งวงจร | 4–5 วัน |
@@ -645,7 +663,25 @@ NPC และบทสนทนา, ความสนิทและรสน�
 **⬜ เฟส 4 (ประมาณ 4–7 เดือน)**
 ภาพ (ไอคอนประมาณ 170 ชิ้น), polish UI ทั้งหมด (หน้าต่างเมนู ฯลฯ), ตัวบอกสถานะวิ่งบนจอ, เสียง, เมนูหลัก, ปรับสมดุล, ฟอนต์ไทย, เช็กภาพสั่น (Interpolate), เดโมเว็บ (SaveSync.jslib), หน้า Steam (ควรขึ้นช่วงกลางเฟส 3), ปล่อยเกม
 
-## 10. ขั้นถัดไป: แอนิเมชันเก็บของแบบ Stardew หรือ งานค้างเฟส 2 (Recipes v2 งาน 1–4 จบแล้ว)
+## 10. ขั้นถัดไป: ทดสอบขั้น A3 (เก็บของ / เล็งแบบ Stardew) แล้วตัดสินขั้น B
+
+**[5 ธ.ค. จบแชท] แอนิเมชันเก็บของ + เล็งแบบ Stardew — แผน `Docs/forage-pickup-anim-plan.md` (อ่านทั้งไฟล์ก่อน)**
+- **สถานะ:** ขั้น A (แอนิเมชัน) ✅ ผู้ใช้ทดสอบ "ค่อนข้างโอเค" / ขั้น A2 (ทิศหันหน้า + E ช่องข้างหน้า + คลิกขวา 3 x 3 + กรอบ + ยืนยันก่อนกิน) ผู้ใช้ทดสอบแล้วขอปรับ → **ขั้น A3 เขียนโค้ดแล้ว ยังไม่ได้คอมไพล์ ผู้ใช้ยังไม่ได้ทดสอบ** (ขั้นตอนทดสอบ 8 ข้ออยู่ท้ายแชทเดิม / สรุปในแผนหัวข้อ "ผู้ใช้ทดสอบ" ของ A3)
+- **แชทใหม่เริ่มจาก:** ถามผลทดสอบ A3 (คอมไพล์ผ่านไหม / Console สีแดง) → แก้ตามผล → ถามผู้ใช้ **ขั้น B ยังทำไหม** (ชูของค้างเหนือหัว 0.8 วิ + หยุดเดิน ตอนได้ของชนิดใหม่ครั้งแรก ไม่มีข้อความ — Claude ค้นแล้วยืนยันไม่ได้ว่า Stardew ทำกับของป่า ผู้ใช้อยากให้เหมือน Stardew) → ขั้น C เอกสาร (HANDOFF + `remaining-work.md`: เคอร์เซอร์เฟส 4, กรอบ outline shader เฟส 4)
+- **การตัดสินทั้งหมด:** หัวข้อ 6 "[5 ธ.ค.] การเก็บของ / เล็ง / ปุ่ม E แบบ Stardew"
+- **ไฟล์ที่แก้ (ยังไม่ commit ตอนจบแชท):** ใหม่ `Player/PickupAnimator.cs`, `Interaction/InteractTargetFrame.cs`, `UI/ConfirmDialog.cs`, `Docs/forage-pickup-anim-plan.md` / แก้ `ForageItem.cs`, `PlayerController.cs`, `Interaction/PlayerInteractor.cs` (เขียนใหม่ A3), `Interaction/Bed.cs` (เขียนใหม่), `Player/PlayerActionController.cs`, `UI/InventoryUI.cs` / ฉาก: ผู้ใช้เพิ่ม PickupAnimator บน Player แล้ว / ไม่แก้เซฟ (ยัง v9) prefab / ไม่ได้รัน Build ใดๆ
+- **ข้อควรระวัง:**
+  - ⚠️ ห้ามวางสคริปต์ชั่วคราวในโฟลเดอร์โปรเจกต์ → เขียนที่ `$HOME/work/` ใน device_bash (ทำตามแล้วทั้งแชท)
+  - กด E ตอบ Yes ของ ConfirmDialog ต้องไม่ไปใช้ของต่อในเฟรมเดียวกัน (PlayerInteractor เช็ก `LastClosedFrame`) / ConfirmDialog เพิ่มใน `CanOpenInventory` และรายการหน้าต่างของ PlayerActionController แล้ว
+  - คลิกขวาคิดผลครั้งเดียวต่อเฟรม (`GetRightClickTarget` cache) เพราะ PlayerInteractor กับ PlayerActionController ทำงานก่อนหลังไม่แน่นอน
+  - ยังไม่ได้ทดสอบกับเตา / ลูกค้า / แถบเลือกเมนูเหนือเตา / แถบเลือกคุณภาพตอนเสิร์ฟ (คลิกขวาอาจชน) — ทดสอบในขั้น A3 ข้อ 9 ของ A2
+  - ของป่ากันทางเดิน: ของงอกถี่อาจขวางทาง → ตัดสินตอนเล่นทดสอบทั้งวงจร
+- **งานถัดจากนี้ (เดิม):** งานค้างเฟส 2 — 2.7 ขัดเกลาหน้าสรุปวัน / Last call / ทดสอบที่ยังไม่ยืนยัน 2.5c 2.6 2.6b / เล่นทดสอบทั้งวงจร (`remaining-work.md` หัวข้อ B)
+
+---
+
+**(ประวัติ: จบงาน 4 / ก่อนเริ่มงานเก็บของ)**
+
 
 **[3 ธ.ค. จบงาน 4] งาน 4 จบ (4A ✅ 4B ✅ 4C ✅ 4D ✅ ผู้ใช้ทดสอบผ่าน / 4E เอกสารแล้ว / แผน `Docs/recipes-v2-4-plan.md`)**
 - **ถัดไป (ถามผู้ใช้ว่าจะเริ่มอันไหน):**

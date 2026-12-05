@@ -34,9 +34,18 @@ public class PlayerController : MonoBehaviour
     private float runStaminaTimer;    // นับเวลาถึงการหัก Stamina ครั้งถัดไป
     private float stillTimer;         // [v2] ยืนนิ่งมานานเท่าไรแล้วระหว่างโหมดวิ่ง
     private bool movedSinceRunOn;     // [v2] ขยับตัวแล้วหลังเปิดโหมดวิ่ง (กด Shift ตอนยืนอยู่ = ยังไม่ล้างจนกว่าจะเริ่มเดิน)
+    private float movementPauseTimer; // [เก็บของ] เวลาที่เหลือของการหยุดเดินชั่วคราว (แยกจาก CanMove)
 
     // ตอนนี้ผู้เล่นเดินได้หรือไม่ (ปิดไว้ตอนเปิดกระเป๋า/เมนู)
     public bool CanMove { get; private set; } = true;
+
+    // [เก็บของ] กำลังหยุดเดินชั่วคราวอยู่หรือไม่ (เช่น ก้มเก็บของป่า) ใช้แยกจาก CanMove
+    // เพื่อไม่ให้ไปชนกับหน้าต่างที่ปิดการเดินอยู่ (กระเป๋า ร้านค้า ฯลฯ)
+    public bool IsMovementPaused => movementPauseTimer > 0f;
+
+    // [A2] ทิศที่หันหน้า 4 ทิศ (ขึ้น ลง ซ้าย ขวา) ใช้เลือกช่องข้างหน้าตอนกด E / เริ่มเกม = หันลง
+    // (ยังไม่มีภาพหันหน้า เฟส 4 ใช้ค่านี้เลือกภาพได้)
+    public Vector2Int Facing { get; private set; } = Vector2Int.down;
 
     // โหมดวิ่งเปิดอยู่หรือไม่ (กด Shift สลับ)
     public bool IsRunMode { get; private set; }
@@ -97,6 +106,12 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // [เก็บของ] นับเวลาหยุดเดินชั่วคราวถอยหลังเสมอ (ถึงจะเปิดหน้าต่างอยู่ก็นับ)
+        if (movementPauseTimer > 0f)
+        {
+            movementPauseTimer -= Time.deltaTime;
+        }
+
         // ถ้าห้ามเดินอยู่ ไม่ต้องอ่านปุ่ม ให้ทิศทางเป็นศูนย์
         // (หน้าต่างเลือกเมนูใช้ Shift เป็นปุ่ม ±5 จึงต้องไม่สลับวิ่งตอนนี้)
         if (!CanMove)
@@ -111,12 +126,60 @@ public class PlayerController : MonoBehaviour
             SetRunMode(!IsRunMode);
         }
 
+        // [เก็บของ] ระหว่างหยุดชั่วคราว: ยืนนิ่ง แต่ไม่นับเป็น "ยืนนิ่งหลังวิ่ง"
+        // (ไม่งั้นหยุด 0.2 วินาที > stopResetDelay จะทำให้กลับเป็นเดินเอง)
+        if (IsMovementPaused)
+        {
+            moveInput = Vector2.zero;
+            stillTimer = 0f;
+            return;
+        }
+
         // อ่านค่าปุ่มทุกเฟรม และจำกัดความยาวไว้ไม่เกิน 1
         // เพื่อไม่ให้เดินเฉียงเร็วกว่าเดินตรง
         moveInput = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
 
+        UpdateFacing();
         UpdateRunReset();
         UpdateRunStamina();
+    }
+
+    // [A2] จำทิศเดินล่าสุดเป็น 4 ทิศ / เดินเฉียง = แกนที่กดแรงกว่า (เท่ากัน = คงแกนเดิม)
+    private void UpdateFacing()
+    {
+        if (moveInput.sqrMagnitude < 0.01f)
+        {
+            return;
+        }
+
+        Facing = ToFourWay(moveInput, Facing.x != 0);
+    }
+
+    // [A2] หันหน้าไปทางจุดในโลก (เช่น ของที่คลิกขวาใช้งาน) / ระยะแกนเท่ากัน = หันซ้ายขวา
+    public void FaceToward(Vector2 worldPoint)
+    {
+        Vector2 direction = worldPoint - (Vector2)transform.position;
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        Facing = ToFourWay(direction, true);
+    }
+
+    // แปลงทิศใดๆ เป็น 4 ทิศ (preferHorizontal = ใช้ตอนสองแกนเท่ากัน)
+    private static Vector2Int ToFourWay(Vector2 direction, bool preferHorizontal)
+    {
+        float absX = Mathf.Abs(direction.x);
+        float absY = Mathf.Abs(direction.y);
+
+        bool horizontal = absX > absY || (Mathf.Approximately(absX, absY) && preferHorizontal);
+        if (horizontal)
+        {
+            return direction.x >= 0f ? Vector2Int.right : Vector2Int.left;
+        }
+
+        return direction.y >= 0f ? Vector2Int.up : Vector2Int.down;
     }
 
     // [v2] วิ่งแล้วหยุดยืนนิ่ง = กลับเป็นเดิน (นับเฉพาะตอนเดินได้ / เปิดหน้าต่างค้างไว้ไม่นับ)
@@ -190,6 +253,22 @@ public class PlayerController : MonoBehaviour
         movedSinceRunOn = false;
 
         Debug.Log($"Player {(IsRunMode ? "running" : "walking")}.");
+    }
+
+    // [เก็บของ] หยุดเดินชั่วคราวกี่วินาที (เรียกซ้ำระหว่างหยุด = ใช้ค่าที่นานกว่า ไม่บวกเพิ่ม)
+    // ไม่แตะ CanMove → เปิด/ปิดหน้าต่างระหว่างนี้ไม่ทำให้สถานะเดินผิด
+    public void PauseMovement(float seconds)
+    {
+        if (seconds <= 0f)
+        {
+            return;
+        }
+
+        movementPauseTimer = Mathf.Max(movementPauseTimer, seconds);
+
+        // หยุดตัวละครทันที ไม่ให้ไถลต่อ
+        moveInput = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
     }
 
     // เปิด/ปิดการเดิน ให้ระบบอื่นเรียกใช้ เช่น หน้าต่างกระเป๋า

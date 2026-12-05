@@ -1,21 +1,20 @@
 ﻿using UnityEngine;
 
-// เตียงนอน: กด E สองครั้งเพื่อนอน (ครั้งแรกถามยืนยัน กันกดพลาด) แล้วจบวัน
+// เตียงนอน: กด E แล้วถามยืนยันด้วยหน้าต่าง Yes / No (กันกดพลาด) แล้วจบวัน
+// [A3] เปลี่ยนจาก "กด E ซ้ำภายในกี่วินาที" เป็นหน้าต่าง ConfirmDialog แบบ Stardew
 // ต้องมี Collider2D (Is Trigger) บนวัตถุเดียวกัน
 public class Bed : MonoBehaviour, IInteractable
 {
     [Header("Confirm")]
-    [Tooltip("ต้องกด E ซ้ำเพื่อยืนยันการนอน")]
+    [Tooltip("ถามยืนยันก่อนนอน (เอาติ๊กออก = นอนทันที)")]
     [SerializeField] private bool requireConfirm = true;
 
-    [Tooltip("ต้องกดซ้ำภายในกี่วินาที")]
-    [SerializeField] private float confirmWindowSeconds = 3f;
+    [Tooltip("ข้อความถามยืนยัน ([A3] ชื่อช่องใหม่ ไม่ใช้ข้อความ \"Press E again...\" ที่เก็บในฉากเดิม)")]
+    [SerializeField] private string confirmQuestion = "Go to sleep for the night?";
 
-    [Tooltip("ข้อความถามยืนยัน")]
-    [SerializeField] private string confirmMessage = "Press E again to go to sleep.";
-
-    // เวลาที่กดครั้งแรก (ใช้เวลาจริง ไม่ขึ้นกับการหยุดเกม)
-    private float firstPressTime = -999f;
+    [Tooltip("ข้อความปุ่มตอบรับ / ปฏิเสธ")]
+    [SerializeField] private string yesText = "Yes";
+    [SerializeField] private string noText = "No";
 
     private void Awake()
     {
@@ -38,18 +37,29 @@ public class Bed : MonoBehaviour, IInteractable
             return;
         }
 
-        if (requireConfirm)
+        if (!requireConfirm)
         {
-            bool confirmed = Time.unscaledTime - firstPressTime <= confirmWindowSeconds;
-            if (!confirmed)
-            {
-                firstPressTime = Time.unscaledTime;
-                NotificationUI.Post(confirmMessage, confirmWindowSeconds);
-                return;
-            }
+            Sleep();
+            return;
         }
 
-        firstPressTime = -999f;
+        ConfirmDialog.Show(confirmQuestion, Sleep, null, yesText, noText);
+    }
+
+    // ตอบ Yes: เช็กซ้ำอีกรอบ (ระหว่างถาม เวลาในเกมอาจเดินจนนอนไม่ได้แล้ว)
+    private void Sleep()
+    {
+        if (DayEndManager.Instance == null || DayEndManager.Instance.IsDayEnding)
+        {
+            return;
+        }
+
+        if (!DayEndManager.Instance.CanSleep(out string reason))
+        {
+            NotificationUI.Post(reason);
+            return;
+        }
+
         DayEndManager.Instance.RequestSleep();
     }
 }

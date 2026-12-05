@@ -186,6 +186,9 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("ข้อความแถวของจานที่ไม่มีแบบ {0} = คุณภาพ, {1} = จำนวน")]
     [SerializeField] private string dishRowPlainFormat = "{0} x{1}";
 
+    [Tooltip("[A3] แถวกินวัตถุดิบในแผงรายละเอียด ({0} = ชื่อ, {1} = จำนวน) / แสดงเฉพาะที่กินดิบได้")]
+    [SerializeField] private string ingredientRowFormat = "{0} x{1}";
+
     [Tooltip("ชื่อแทนวัตถุดิบ ของจานแม่ในสูตรที่มีช่องหมวด (เช่น จานจากเซฟเก่า)")]
     [SerializeField] private string baseDishLabel = "Basic";
 
@@ -515,6 +518,12 @@ public class InventoryUI : MonoBehaviour
 
         // [2.5c] ระหว่างเปิดหน้าต่างจดหมาย / [2.6] ช่าง / [2.6b] ร้านค้า + กล่องขาย
         if (MailUI.IsAnyOpen || ConstructionUI.IsAnyOpen || ShopUI.IsAnyOpen || ShippingBoxUI.IsAnyOpen)
+        {
+            return false;
+        }
+
+        // [A2] ระหว่างหน้าต่างถามยืนยัน (เช่น ถามก่อนกิน)
+        if (ConfirmDialog.IsAnyOpen)
         {
             return false;
         }
@@ -1124,6 +1133,12 @@ public class InventoryUI : MonoBehaviour
         }
 
         SetDetailText(item.itemName, sb.ToString());
+
+        // [A3] วัตถุดิบที่กินดิบได้และมีอยู่ = แถวปุ่ม Eat (กินทีละ 1 ไม่ถามยืนยัน เหมือนแถวจาน)
+        if (item.itemType == ItemType.Ingredient && item.IsEdible && count > 0 && selectedEquipSlot == null)
+        {
+            ShowIngredientRow(item, count);
+        }
     }
 
     // [v2] รายละเอียดจาน: จำนวนรวมทุกแบบ + คุณภาพรวม + แถวแบบ × คุณภาพ (กิน / ลากลง Hotbar)
@@ -1242,6 +1257,32 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
+        ApplyDishRowListLayout(used);
+    }
+
+    // [A3] วัตถุดิบ: แถวเดียว (ใช้รายการแถวเดียวกับจาน / คุณภาพไม่มีผลกับวัตถุดิบ)
+    private void ShowIngredientRow(ItemData item, int count)
+    {
+        if (inventory == null || !EnsureDishRowList())
+        {
+            return;
+        }
+
+        DishVariantRowUI row = GetDishRow(0);
+        row.gameObject.SetActive(true);
+        row.Set(item, DishQuality.Good, string.Format(ingredientRowFormat, item.itemName, count));
+
+        for (int i = 1; i < dishRows.Count; i++)
+        {
+            dishRows[i].gameObject.SetActive(false);
+        }
+
+        ApplyDishRowListLayout(1);
+    }
+
+    // จัดขนาดรายการแถวตามจำนวนแถว แล้วแสดง
+    private void ApplyDishRowListLayout(int used)
+    {
         // ความสูงของรายการ = ตามจำนวนแถว ไม่เกินค่าสูงสุด (เกิน = เลื่อนได้)
         float contentHeight = used * dishRowHeight + (used - 1) * dishRowSpacing + 8f;
         float listHeight = Mathf.Min(contentHeight, dishRowListMaxHeight);
@@ -1729,6 +1770,13 @@ public class InventoryUI : MonoBehaviour
     private string BuildRowTooltipText(DishVariantRowUI row)
     {
         ItemData item = row.Item;
+
+        // [A3] แถววัตถุดิบ = กล่องแบบเดียวกับช่องวัตถุดิบ (ไม่มีคุณภาพ)
+        if (!Inventory.TracksQuality(item))
+        {
+            return BuildIngredientTooltipText(item);
+        }
+
         StringBuilder sb = new StringBuilder();
         sb.Append($"<b>{item.itemName}</b> · {DishQualityUtil.ColoredLabel(row.Quality)}");
 

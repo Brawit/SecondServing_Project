@@ -32894,6 +32894,7 @@ GameObject:
   - component: {fileID: 437229940}
   - component: {fileID: 437229941}
   - component: {fileID: 437229942}
+  - component: {fileID: 437229943}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -33108,7 +33109,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d87dd939d56b8dc41b6c3f42a5d041dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
-  interactRange: 1.2
+  grid: {fileID: 0}
+  cellInset: 0.02
+  mouseRangeCells: 1
+  checkStandingCell: 1
+  showTargetFrame: 1
+  frameColor: {r: 1, g: 0.97, b: 0.85, a: 0.95}
+  frameThickness: 0.05
+  framePadding: 0.06
+  frameMaterial: {fileID: 0}
+  frameSortingOrder: 100
 --- !u!114 &437229934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33191,6 +33201,9 @@ MonoBehaviour:
   toolCooldown: 0.5
   eatCooldown: 0.5
   clearSlotWhenEatenUp: 1
+  confirmBeforeEating: 1
+  eatConfirmFormat: Eat {0}?
+  eatConfirmQualityFormat: Eat {0} ({1})?
   invertScroll: 1
   lockedMessage: Hotbar is locked while the shop is open.
   feverNotFullFormat: FEVER not full yet ({0}/{1}).
@@ -33283,6 +33296,32 @@ MonoBehaviour:
   verboseLog: 1
   debugRecipeId: th_kra_pao
   debugAmount: 10
+--- !u!114 &437229943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437229924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1c93b0ee3097934d9751bb7fa5675a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupAnimator
+  totalDuration: 0.35
+  squashDuration: 0.08
+  movementPause: 0.2
+  squashScale: {x: 1.25, y: 0.75}
+  stretchScale: {x: 0.85, y: 1.2}
+  arcHeight: 0.6
+  targetOffset: {x: 0, y: 0}
+  endScale: 0.4
+  fadeStart: 0.6
+  drawAbovePlayer: 1
+  collectSound: {fileID: 0}
+  collectVolume: 1
+  playerController: {fileID: 0}
+  playerRenderer: {fileID: 0}
 --- !u!1 &438166676
 GameObject:
   m_ObjectHideFlags: 0
@@ -99299,8 +99338,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bed
   requireConfirm: 1
-  confirmWindowSeconds: 3
-  confirmMessage: Press E again to go to sleep.
+  confirmQuestion: Go to sleep for the night?
+  yesText: Yes
+  noText: No
 --- !u!1 &1102561422
 GameObject:
   m_ObjectHideFlags: 0
@@ -111648,6 +111688,7 @@ MonoBehaviour:
   dishRowListGap: 10
   dishRowFormat: "{0} \xB7 {1} x{2}"
   dishRowPlainFormat: '{0} x{1}'
+  ingredientRowFormat: '{0} x{1}'
   baseDishLabel: Basic
   eatButtonLabel: Eat
   showRowRestoreTooltip: 1
