@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Bruschetta
   nameTh: "\u0E1A\u0E23\u0E39\u0E2A\u0E40\u0E01\u0E15\u0E15\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Toasted bread with fresh tomato. Simple Italian sunshine.
   itemType: 1
   category: 0
   source: 0

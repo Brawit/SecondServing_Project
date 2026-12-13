@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Cheeseburger
   nameTh: "\u0E0A\u0E35\u0E2A\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E40\u0E01\u0E2D\u0E23\u0E4C"
   icon: {fileID: 0}
-  description: 
+  description: Beef, cheese and a soft bun. A handshake you can eat.
   itemType: 1
   category: 0
   source: 0

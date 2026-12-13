@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Chicken Mole
   nameTh: "\u0E44\u0E01\u0E48\u0E0B\u0E2D\u0E2A\u0E42\u0E21\u0E40\u0E25\u0E48"
   icon: {fileID: 0}
-  description: 
+  description: Chicken in a deep sauce of chili and chocolate. Mysterious and wonderful.
   itemType: 1
   category: 0
   source: 0

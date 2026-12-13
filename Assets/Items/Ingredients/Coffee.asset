@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Coffee
   nameTh: "\u0E01\u0E32\u0E41\u0E1F"
   icon: {fileID: 0}
-  description: 
+  description: Roasted beans that keep the whole world running. Best before noon.
   itemType: 0
   category: 24
   source: 9

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c4c66e203a08da44a6b40e3eea5c549, type: 3}
+  m_Name: Wardrobe
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureData
+  itemId: furn_wardrobe
+  itemName: Wardrobe
+  nameTh: 
+  icon: {fileID: 21300000, guid: a763f949582b3854ba2aa88dabf314a2, type: 3}
+  description: Full of aprons. And more aprons. One shirt, maybe.
+  itemType: 6
+  category: 0
+  source: 2
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
+  equipType: 0
+  sellPrice: 0
+  restoreHealth: 0
+  restoreStamina: 0
+  restoreMana: 0
+  restoreFever: 0
+  role: 0
+  size: {x: 2, y: 1}
+  blocksMovement: 1
+  rotatable: 0
+  rotationSprites:
+  - {fileID: 21300000, guid: a763f949582b3854ba2aa88dabf314a2, type: 3}
+  partSprites: []
+  pivotAtCenter: 0
+  prefab: {fileID: 6730664855569802793, guid: 14541d5b4850d344aabd3db7485cf385, type: 3}
+  storedWarning: 

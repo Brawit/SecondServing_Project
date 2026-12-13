@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Grand Rainbow Garden Parfait
   nameTh: "\u0E1E\u0E32\u0E23\u0E4C\u0E40\u0E1F\u0E15\u0E4C\u0E2A\u0E27\u0E19\u0E2A\u0E32\u0E22\u0E23\u0E38\u0E49\u0E07\u0E09\u0E1A\u0E31\u0E1A\u0E40\u0E15\u0E47\u0E21"
   icon: {fileID: 0}
-  description: 
+  description: 'The full rainbow: cherries, peaches, vanilla and honey. Too pretty
+    to eat. Almost.'
   itemType: 1
   category: 0
   source: 0

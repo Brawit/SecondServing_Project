@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Baozi
   nameTh: "\u0E0B\u0E32\u0E25\u0E32\u0E40\u0E1B\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Soft steamed buns with a savory pork heart. Best in two bites. Or
+    one.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lobster
   nameTh: "\u0E01\u0E38\u0E49\u0E07\u0E21\u0E31\u0E07\u0E01\u0E23"
   icon: {fileID: 0}
-  description: 
+  description: Fancy, armored and a little grumpy. Butter makes it forgive you.
   itemType: 0
   category: 19
   source: 1

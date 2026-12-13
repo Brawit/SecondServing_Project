@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Chicken
   nameTh: "\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E44\u0E01\u0E48"
   icon: {fileID: 0}
-  description: 
+  description: Tender and versatile. The star of more dinners than anyone can count.
   itemType: 0
   category: 7
   source: 7

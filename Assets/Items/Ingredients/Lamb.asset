@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lamb
   nameTh: "\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E41\u0E01\u0E30"
   icon: {fileID: 0}
-  description: 
+  description: Tender meat with a gentle gaminess. Loves cumin and a hot grill.
   itemType: 0
   category: 7
   source: 7

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c4c66e203a08da44a6b40e3eea5c549, type: 3}
+  m_Name: Stove
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureData
+  itemId: furn_stove
+  itemName: Stove
+  nameTh: 
+  icon: {fileID: 21300000, guid: 09a9da8d528b45543ab694d1e0e9649a, type: 3}
+  description: The heart of the kitchen. Gets a little dramatic with the flames.
+  itemType: 6
+  category: 0
+  source: 2
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
+  equipType: 0
+  sellPrice: 0
+  restoreHealth: 0
+  restoreStamina: 0
+  restoreMana: 0
+  restoreFever: 0
+  role: 2
+  size: {x: 1, y: 1}
+  blocksMovement: 1
+  rotatable: 0
+  rotationSprites:
+  - {fileID: 21300000, guid: 09a9da8d528b45543ab694d1e0e9649a, type: 3}
+  partSprites: []
+  pivotAtCenter: 1
+  prefab: {fileID: 0}
+  storedWarning: Place the Stove again to cook.

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Ginger Steamed Fish
   nameTh: "\u0E1B\u0E25\u0E32\u0E19\u0E36\u0E48\u0E07\u0E02\u0E34\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Gently steamed fish with ginger and a splash of soy. Clean and comforting.
   itemType: 1
   category: 0
   source: 0

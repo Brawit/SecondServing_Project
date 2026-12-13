@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Shrimp
   nameTh: "\u0E01\u0E38\u0E49\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Curls up when cooked, like it's embarrassed by how tasty it is.
   itemType: 0
   category: 19
   source: 1

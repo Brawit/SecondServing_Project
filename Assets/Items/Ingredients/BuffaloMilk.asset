@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Buffalo Milk
   nameTh: "\u0E19\u0E21\u0E04\u0E27\u0E32\u0E22"
   icon: {fileID: 0}
-  description: 
+  description: Rich, creamy milk from a very calm buffalo. Perfect for soft cheese.
   itemType: 0
   category: 10
   source: 6

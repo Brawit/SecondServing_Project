@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Miso Soup
   nameTh: "\u0E0B\u0E38\u0E1B\u0E21\u0E34\u0E42\u0E0B\u0E30"
   icon: {fileID: 0}
-  description: 
+  description: Savory, warm and gentle. Starts the day like a soft hello.
   itemType: 1
   category: 0
   source: 0

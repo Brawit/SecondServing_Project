@@ -116,6 +116,7 @@ public class CustomerManager : MonoBehaviour
 
     private float spawnTimer;
     private bool isSubscribed;
+    private bool isClockSubscribed; // [2.7 แก้บั๊ก] ผูกนาฬิกาแยก (ตอน OnEnable นาฬิกาอาจยังไม่พร้อม)
     private int spawnedCount;
 
     // ---------- สถิติของวัน (ใช้ในสรุปวัน 2.7 / เงินและชื่อเสียง 2.6) ----------
@@ -126,6 +127,10 @@ public class CustomerManager : MonoBehaviour
 
     // [2.6] ทิปรวมวันนี้ (รวมอยู่ใน EarnedToday แล้ว) / ชื่อเสียงที่ลูกค้าให้วันนี้ (นับเต็ม แม้หลอดเต็ม)
     public int TipsToday { get; private set; }
+
+    // [2.7] จานที่ขายในร้านวันนี้ทีละรายการ (ราคาจาน ไม่รวมทิป) ให้หน้าสรุปวันแยกหัวข้อ
+    private readonly List<SaleRecord> salesToday = new List<SaleRecord>();
+    public IReadOnlyList<SaleRecord> SalesToday => salesToday;
     public int ReputationToday { get; private set; }
 
     // [2.4b] จำนวนลูกค้าที่ได้กินเมนูนิยม / ที่ถามหาเมนูนิยมที่ไม่มี / ที่เปลี่ยนจานแล้วได้กิน
@@ -208,37 +213,36 @@ public class CustomerManager : MonoBehaviour
 
     private void Subscribe()
     {
-        if (isSubscribed || ShopManager.Instance == null)
+        if (!isSubscribed && ShopManager.Instance != null)
         {
-            return;
+            ShopManager.Instance.OnShopOpened += HandleShopOpened;
+            ShopManager.Instance.OnShopClosed += HandleShopClosed;
+            isSubscribed = true;
         }
 
-        ShopManager.Instance.OnShopOpened += HandleShopOpened;
-        ShopManager.Instance.OnShopClosed += HandleShopClosed;
-        if (GameClock.Instance != null)
+        // [2.7 แก้บั๊ก] เดิมผูกพร้อมร้าน ถ้าตอนนั้นนาฬิกายังไม่พร้อม จะไม่ผูกอีกเลย → ตัวนับรายวันไม่รีเซ็ต
+        // (ยอดร้าน/ชื่อเสียงของวันเก่าติดมาทุกวันบนหน้าสรุป) / ตอนนี้ผูกแยก ลองใหม่ทุกครั้งที่เรียก (Start ด้วย)
+        if (!isClockSubscribed && GameClock.Instance != null)
         {
             GameClock.Instance.OnDayStarted += HandleDayStarted;
+            isClockSubscribed = true;
         }
-        isSubscribed = true;
     }
 
     private void Unsubscribe()
     {
-        if (!isSubscribed)
-        {
-            return;
-        }
-
-        if (ShopManager.Instance != null)
+        if (isSubscribed && ShopManager.Instance != null)
         {
             ShopManager.Instance.OnShopOpened -= HandleShopOpened;
             ShopManager.Instance.OnShopClosed -= HandleShopClosed;
         }
-        if (GameClock.Instance != null)
+        isSubscribed = false;
+
+        if (isClockSubscribed && GameClock.Instance != null)
         {
             GameClock.Instance.OnDayStarted -= HandleDayStarted;
         }
-        isSubscribed = false;
+        isClockSubscribed = false;
     }
 
     private void Update()
@@ -305,6 +309,7 @@ public class CustomerManager : MonoBehaviour
         GoodToday = 0;
         MehToday = 0;
         SatisfactionTotalToday = 0f;
+        salesToday.Clear();
     }
 
     private void HandleShopOpened()
@@ -745,6 +750,17 @@ public class CustomerManager : MonoBehaviour
 
         EarnedToday += total;
         TipsToday += tip;
+
+        // [2.7] จดจานที่ขาย (จานแบบที่เสิร์ฟจริง ไม่มี = จานของสูตร)
+        ItemData soldDish = customer.ServedItem != null ? customer.ServedItem : (customer.Order != null ? customer.Order.dishItem : null);
+        if (soldDish != null)
+        {
+            DaySales.Add(salesToday, soldDish, customer.ServedQuality, price, 1, SaleChannel.Restaurant);
+        }
+        else
+        {
+            Debug.LogWarning($"CustomerManager: {customer.name} paid {price} but has no dish item. Not listed on the day summary.");
+        }
         if (PlayerWallet.Instance != null)
         {
             PlayerWallet.Instance.Add(total);

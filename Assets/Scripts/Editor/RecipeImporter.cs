@@ -10,7 +10,9 @@ using UnityEngine;
 // - อ่าน Assets/Data/Ingredients.csv แล้วสร้าง/อัปเดต ItemData (หาไฟล์เดิมจาก itemId ทั้งโปรเจกต์)
 // - อ่าน Assets/Data/Recipes.csv แล้วสร้าง/อัปเดต RecipeData ใน Assets/Recipes
 // - สร้าง/อัปเดตไอเทมจานอาหาร (ItemType.Dish) ของทุกสูตรใน Assets/Items/Dishes (itemId = recipe_id)
-// - ไม่เขียนทับ icon และ description ที่ใส่เอง
+// - ไม่เขียนทับ icon ที่ใส่เอง
+// - [description] คอลัมน์ Description (Ingredients / Recipes): ช่องมีข้อความ = ทับคำอธิบายของไอเทม/จาน
+//   ช่องว่าง หรือไม่มีคอลัมน์ = ไม่แตะคำอธิบายเดิม (ที่พิมพ์ใน Unity เองไม่หาย)
 // - อ่านค่าที่ฟื้นเมื่อกิน (Health / Stamina / Mana / Fever) ใส่ให้วัตถุดิบและจานอาหาร
 // - หาคอลัมน์จากชื่อหัวคอลัมน์ ไม่ใช่ลำดับ (ย้ายคอลัมน์ได้ แต่ห้ามเปลี่ยนชื่อหัว)
 // - [2.5b] อ่านความยาก (Difficulty 1–3) ช่องว่าง = 0 (คิดเอง) / ไม่มีคอลัมน์ทั้งคอลัมน์ = เตือน แล้วไม่แตะค่าเดิม
@@ -58,6 +60,9 @@ public static class RecipeImporter
     private static readonly string[] ColType = { "type" };
     private static readonly string[] ColSeason = { "season", "seasons" };
     private static readonly string[] ColBaseRecipe = { "base recipe", "base_recipe" };
+
+    // [description] คำอธิบายสั้นในกล่องตอนวางเมาส์ (ช่องว่าง = คงค่าเดิม)
+    private static readonly string[] ColDescription = { "description" };
 
     // [v2] Key ที่ขึ้นต้นด้วยคำนี้ = ช่องหมวด เช่น any_fish
     private const string AnyPrefix = "any_";
@@ -160,6 +165,7 @@ public static class RecipeImporter
         int colEarly = header.Find(ColEarly);
         int colType = header.Find(ColType);
         int colSeason = header.Find(ColSeason);
+        int colDescription = header.Find(ColDescription);
 
         EnsureFolder(NewItemFolder);
         HashSet<string> seenIds = new HashSet<string>();
@@ -197,7 +203,7 @@ public static class RecipeImporter
                 report.ItemsUpdated++;
             }
 
-            // อัปเดตค่า (ไม่แตะ icon และ description)
+            // อัปเดตค่า (ไม่แตะ icon / description แก้เฉพาะเมื่อช่องในชีตมีข้อความ)
             if (!string.IsNullOrEmpty(nameEn))
             {
                 item.itemName = nameEn;
@@ -265,6 +271,12 @@ public static class RecipeImporter
                         report.Warn($"Ingredients.csv row {r + 1} ({id}): Unknown season '{seasonText}'. Using All.");
                     }
                 }
+            }
+
+            // [description] ช่องมีข้อความ = ทับ / ช่องว่าง = คงค่าเดิม
+            if (ApplyDescription(item, Cell(row, colDescription)))
+            {
+                report.DescriptionsUpdated++;
             }
 
             report.CsvItemIds.Add(id);
@@ -428,6 +440,7 @@ public static class RecipeImporter
         }
 
         int colBaseRecipe = header.Find(ColBaseRecipe);
+        int colDescription = header.Find(ColDescription);
         Dictionary<RecipeData, string> pendingBase = new Dictionary<RecipeData, string>();
 
         int[] colKeys = new int[ColKeys.Length];
@@ -623,6 +636,12 @@ public static class RecipeImporter
             if (recipe.dishItem != null)
             {
                 foodCols.ApplyTo(recipe.dishItem, row);
+
+                // [description] คำอธิบายของจาน (ช่องว่าง = คงค่าเดิม)
+                if (ApplyDescription(recipe.dishItem, Cell(row, colDescription)))
+                {
+                    report.DescriptionsUpdated++;
+                }
             }
 
             EditorUtility.SetDirty(recipe);
@@ -750,7 +769,7 @@ public static class RecipeImporter
         return result;
     }
 
-    // สร้าง/อัปเดตไอเทมจานอาหารของสูตร (itemId = recipeId) ไม่แตะ icon และ description
+    // สร้าง/อัปเดตไอเทมจานอาหารของสูตร (itemId = recipeId) ไม่แตะ icon และ description (คำอธิบายใส่ทีหลังจากคอลัมน์ Description)
     private static ItemData CreateOrUpdateDish(RecipeData recipe, Dictionary<string, ItemData> items, ImportReport report)
     {
         string dishId = recipe.recipeId;
@@ -966,6 +985,18 @@ public static class RecipeImporter
     }
 
     // อ่านค่าในช่อง ถ้าไม่มีคอลัมน์หรือแถวสั้นกว่า คืนค่าว่าง
+    // [description] ใส่คำอธิบายเมื่อช่องมีข้อความและต่างจากเดิม คืนค่า true = เปลี่ยนจริง
+    private static bool ApplyDescription(ItemData item, string text)
+    {
+        if (item == null || string.IsNullOrEmpty(text) || item.description == text)
+        {
+            return false;
+        }
+
+        item.description = text;
+        return true;
+    }
+
     private static string Cell(List<string> row, int col)
     {
         if (col < 0 || col >= row.Count)
@@ -1154,6 +1185,7 @@ public static class RecipeImporter
         public int ChefsUpdated;
         public int DishesCreated;
         public int DishesUpdated;
+        public int DescriptionsUpdated; // [description] จำนวนคำอธิบายที่เปลี่ยน
         public int ItemDatabaseCount;
         public int RecipeDatabaseCount;
         public int ObsoleteCount;
@@ -1175,6 +1207,7 @@ public static class RecipeImporter
             sb.AppendLine($"Recipes: {RecipesCreated} created, {RecipesUpdated} updated (RecipeDatabase: {RecipeDatabaseCount}).");
             sb.AppendLine($"Dishes: {DishesCreated} created, {DishesUpdated} updated.");
             sb.AppendLine($"Chefs: {ChefsCreated} created, {ChefsUpdated} updated.");
+            sb.AppendLine($"Descriptions changed: {DescriptionsUpdated} (blank cells keep the old text).");
             if (ObsoleteCount > 0) sb.AppendLine($"Not in CSV anymore: {ObsoleteCount} asset(s) (not deleted, see Console).");
             sb.Append(warnings.Count == 0 ? "No warnings." : $"{warnings.Count} warning(s). See Console.");
             return sb.ToString();

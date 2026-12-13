@@ -1,0 +1,283 @@
+{
+ "id": "Cave",
+ "x": 71,
+ "y": 52,
+ "width": 28,
+ "height": 16,
+ "ground": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmlllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll",
+  "llllllllllllllllllllllllllll"
+ ],
+ "detail": [
+  "............................",
+  "............................",
+  "............................",
+  "............................",
+  "............................",
+  "............................",
+  "........ss..................",
+  "........ss.........xxxxxx...",
+  "..xxxxxx..xxxxxxxxx.........",
+  "............................",
+  "............................",
+  "............................",
+  "............................",
+  "............................",
+  "............................",
+  "............................"
+ ],
+ "solid": [
+  "cccccccccccccccccccccccccccc",
+  "ccccccc..ccccccccc..cccccccc",
+  "c.cc.........cc........cc..c",
+  "c..........................c",
+  "cc........................cc",
+  "cc.................uuuuuuuuu",
+  "uuuuuuuu..uuuuuuuuuuuuuuuuuu",
+  "uuuuuuuu..uuuuuuuuu......ccc",
+  "cc........................cc",
+  "c..................wwwww..cc",
+  "c.................wwwwwww..c",
+  "cc.................wwwww...c",
+  "cc........................cc",
+  "ccc......................ccc",
+  "ccccc...cccc....cccc....cccc",
+  "cccccccccccc....cccccccccccc"
+ ],
+ "objects": [
+  {
+   "name": "Crystal_Blue_1",
+   "sprite": "Crystal_Blue",
+   "x": 5.5,
+   "y": 6.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Crystal_Pink_1",
+   "sprite": "Crystal_Pink",
+   "x": 18.5,
+   "y": 12.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Crystal_Blue_2",
+   "sprite": "Crystal_Blue",
+   "x": 22.5,
+   "y": 12.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Crystal_Pink_2",
+   "sprite": "Crystal_Pink",
+   "x": 4.5,
+   "y": 11.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Stalagmite_1",
+   "sprite": "Stalagmite",
+   "x": 10.5,
+   "y": 6.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Stalagmite_2",
+   "sprite": "Stalagmite",
+   "x": 16.5,
+   "y": 5.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Stalagmite_3",
+   "sprite": "Stalagmite",
+   "x": 14.5,
+   "y": 12.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Rock_Large_1",
+   "sprite": "Rock_Large",
+   "x": 6.5,
+   "y": 4.0,
+   "w": 1,
+   "h": 1,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_1",
+   "sprite": "Decor_Pebbles",
+   "x": 25.5,
+   "y": 5.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_2",
+   "sprite": "Decor_Pebbles",
+   "x": 16.5,
+   "y": 13.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_3",
+   "sprite": "Decor_Pebbles",
+   "x": 11.5,
+   "y": 13.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_4",
+   "sprite": "Decor_Pebbles",
+   "x": 26.5,
+   "y": 4.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_5",
+   "sprite": "Decor_Pebbles",
+   "x": 22.5,
+   "y": 2.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_6",
+   "sprite": "Decor_Pebbles",
+   "x": 22.5,
+   "y": 13.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_7",
+   "sprite": "Decor_Pebbles",
+   "x": 14.5,
+   "y": 6.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_8",
+   "sprite": "Decor_Pebbles",
+   "x": 12.5,
+   "y": 13.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_9",
+   "sprite": "Decor_Pebbles",
+   "x": 26.5,
+   "y": 5.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_10",
+   "sprite": "Decor_Pebbles",
+   "x": 23.5,
+   "y": 2.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_11",
+   "sprite": "Decor_Pebbles",
+   "x": 14.5,
+   "y": 5.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_12",
+   "sprite": "Decor_Pebbles",
+   "x": 19.5,
+   "y": 2.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_13",
+   "sprite": "Decor_Pebbles",
+   "x": 17.5,
+   "y": 11.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  },
+  {
+   "name": "Decor_Pebbles_14",
+   "sprite": "Decor_Pebbles",
+   "x": 10.5,
+   "y": 12.0,
+   "w": 0,
+   "h": 0,
+   "label": "",
+   "labelY": 0
+  }
+ ]
+}

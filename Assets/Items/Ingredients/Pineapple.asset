@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pineapple
   nameTh: "\u0E2A\u0E31\u0E1A\u0E1B\u0E30\u0E23\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Spiky outside, sweet inside. A bit like the grumpy neighbor.
   itemType: 0
   category: 3
   source: 5

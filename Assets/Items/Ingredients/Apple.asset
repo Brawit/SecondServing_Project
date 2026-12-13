@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Apple
   nameTh: "\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25"
   icon: {fileID: 0}
-  description: 
+  description: Crisp, sweet and keeps the doctor guessing.
   itemType: 0
   category: 3
   source: 5

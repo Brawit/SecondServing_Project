@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Catfish
   nameTh: "\u0E1B\u0E25\u0E32\u0E14\u0E38\u0E01"
   icon: {fileID: 0}
-  description: 
+  description: Whiskers and all. Tastes better than it looks, and it knows it.
   itemType: 0
   category: 18
   source: 1

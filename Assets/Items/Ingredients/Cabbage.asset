@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Cabbage
   nameTh: "\u0E01\u0E30\u0E2B\u0E25\u0E48\u0E33\u0E1B\u0E25\u0E35"
   icon: {fileID: 0}
-  description: 
+  description: Layers upon layers, like a good story. Crunchy fresh, sweet when cooked.
   itemType: 0
   category: 2
   source: 5

@@ -1,7 +1,7 @@
-﻿#,ชื่อเมนู,Name (EN),Country,Course,Secret,Key 1,Key 2,Key 3,Key 4,Key 5,Vertical Slice,recipe_id,Sell Price,Health,Stamina,Mana,Fever,Difficulty,Obtain,Mail Shop Lv,Mail Reputation,Chef,Letter,Base Recipe
-1,ปลาเผา,Grilled Fish,Thailand,Main,FALSE,any_fish,,,,,TRUE,th_grilled_fish,250,32,74,24,0,1,Starter,,,,,
-2,น้ำตะไคร้,Lemongrass Tea,Thailand,Drink,FALSE,lemongrass,,,,,FALSE,th_lemongrass_tea,90,4,45,10,0,1,Food Truck,,,,,
-3,ส้มตำ,Som Tam,Thailand,Main,FALSE,green_papaya,chili,,,,TRUE,th_som_tam,270,19,64,37,5,2,Starter,,,,,
+﻿#,ชื่อเมนู,Name (EN),Country,Course,Secret,Key 1,Key 2,Key 3,Key 4,Key 5,Vertical Slice,recipe_id,Sell Price,Health,Stamina,Mana,Fever,Difficulty,Obtain,Mail Shop Lv,Mail Reputation,Chef,Letter,Base Recipe,Description
+1,ปลาเผา,Grilled Fish,Thailand,Main,FALSE,any_fish,,,,,TRUE,th_grilled_fish,250,32,74,24,0,1,Starter,,,,,,"Fish, fire, a pinch of salt. Some things don't need a plot twist."
+2,น้ำตะไคร้,Lemongrass Tea,Thailand,Drink,FALSE,lemongrass,,,,,FALSE,th_lemongrass_tea,90,4,45,10,0,1,Food Truck,,,,,,"Fragrant, warm and calming. Tastes like a nap in a hammock."
+3,ส้มตำ,Som Tam,Thailand,Main,FALSE,green_papaya,chili,,,,TRUE,th_som_tam,270,19,64,37,5,2,Starter,,,,,,"Sour, spicy, crunchy, loud. Pounded with love and a little aggression."
 4,ข้าวเหนียวมะม่วง,Mango Sticky Rice,Thailand,Dessert,FALSE,glutinous_rice,mango,,,,FALSE,th_mango_sticky_rice,270,34,109,48,0,2,Chef Mail,1,50,chef_th,"Dear young owner,
 
 My niece showed me the reviews of your little restaurant on her phone. A countryside shop serving food from six countries? I had to write.
@@ -10,9 +10,9 @@ I'm Malai. I've run a kitchen in Bangkok for thirty years, but I started at my m
 
 Steam the sticky rice until it shines, pour warm coconut cream over it, and let it rest. Slice the mango just before serving.
 
-Sweet things are a small kindness. Give them often.",
-5,ข้าวมันไก่,Hainanese Chicken Rice,Thailand,Main,FALSE,chicken,rice,,,,FALSE,th_chicken_rice,330,32,102,14,0,2,Shop Book,,,,,
-6,น้ำใบเตยกะทิสด,Pandan Coconut Drink,Thailand,Drink,TRUE,pandan,coconut,,,,FALSE,th_pandan_coconut,160,19,124,65,20,1,Event,,,,,
+Sweet things are a small kindness. Give them often.",,"Sweet mango, salty coconut cream, sticky rice. Perfect balance on a plate."
+5,ข้าวมันไก่,Hainanese Chicken Rice,Thailand,Main,FALSE,chicken,rice,,,,FALSE,th_chicken_rice,330,32,102,14,0,2,Shop Book,,,,,,"Silky chicken over rice cooked in its broth. Simple, comforting, never boring."
+6,น้ำใบเตยกะทิสด,Pandan Coconut Drink,Thailand,Drink,TRUE,pandan,coconut,,,,FALSE,th_pandan_coconut,160,19,124,65,20,1,Event,,,,,,"Cool, green and gently sweet. A grandmother's answer to hot afternoons."
 7,ต้มยำกุ้ง,Tom Yum Goong,Thailand,Main,FALSE,shrimp,lemongrass,lime,,,FALSE,th_tom_yum,360,37,102,10,0,2,Chef Mail,2,150,chef_th,"Dear owner,
 
 Malai again. I hear your mango sticky rice makes people smile. Good. Now something with a little fire.
@@ -21,10 +21,10 @@ Tom yum was my father's cure for everything. A cold, a bad day, a broken heart. 
 
 Lemongrass bruised so it gives everything, lime added at the very end, and shrimp that only just turn pink. Never let them boil too long.
 
-Sour, spicy, salty, a little sweet. Life is never only one taste.",
-8,ผัดกะเพรา,Pad Kra Pao,Thailand,Main,FALSE,pork,holy_basil,chili,,,TRUE,th_pad_kra_pao,420,46,134,64,5,2,Starter,,,,,
-9,ไข่เจียวปู,Crab Omelette,Thailand,Main,TRUE,crab,egg,rice,,,FALSE,th_crab_omelette,580,52,121,0,20,3,Festival,,,,,
-10,แกงเขียวหวาน,Green Curry,Thailand,Main,FALSE,chicken,curry_paste,coconut,any_vegetable,,FALSE,th_green_curry,1060,68,181,66,0,2,Request Board,,,,,
+Sour, spicy, salty, a little sweet. Life is never only one taste.",,"Hot, sour and fragrant. Clears your nose and fills your heart."
+8,ผัดกะเพรา,Pad Kra Pao,Thailand,Main,FALSE,pork,holy_basil,chili,,,TRUE,th_pad_kra_pao,420,46,134,64,5,2,Starter,,,,,,"Holy basil, chili and a fried egg on top. The lunch of champions."
+9,ไข่เจียวปู,Crab Omelette,Thailand,Main,TRUE,crab,egg,rice,,,FALSE,th_crab_omelette,580,52,121,0,20,3,Festival,,,,,,"A golden, puffy omelette stuffed with crab. Worth the queue."
+10,แกงเขียวหวาน,Green Curry,Thailand,Main,FALSE,chicken,curry_paste,coconut,any_vegetable,,FALSE,th_green_curry,1060,68,181,66,0,2,Request Board,,,,,,"Creamy, spicy and fragrant. Rice is mandatory, napkins recommended."
 11,ผัดไทย,Pad Thai,Thailand,Main,FALSE,noodles,shrimp,tofu,peanut,,FALSE,th_pad_thai,840,44,118,0,0,3,Chef Mail,3,500,chef_th,"Dear owner,
 
 It's Malai again. I hear the basil pork is doing well. Good!
@@ -33,14 +33,14 @@ Pad Thai is the dish every visitor asks me for, so you should have it too. When 
 
 Soak the noodles, don't boil them. Shrimp, tofu, egg, then the sauce: tamarind, fish sauce, palm sugar. Bean sprouts at the very end so they stay crisp.
 
-Don't let anyone tell you a small shop can't be a great one.",
-12,บัวลอยไข่หวาน,Bua Loy with Sweet Egg,Thailand,Dessert,TRUE,glutinous_rice,pumpkin,coconut,egg,,FALSE,th_bua_loy_egg,950,80,203,71,20,3,Story,,,,,
-13,โอนิกิริ,Onigiri,Japan,Main,FALSE,rice,,,,,TRUE,jp_onigiri,110,18,60,0,0,1,Starter,,,,,
-14,มันหวานเผา,Yaki Imo,Japan,Dessert,FALSE,sweet_potato,,,,,FALSE,jp_yaki_imo,220,26,58,17,0,1,Dig Box,,,,,
-15,ซูชิ,Sushi,Japan,Main,FALSE,rice,any_fish,,,,TRUE,jp_sushi,295,39,104,24,0,2,Starter,,,,,
-16,ซุปมิโซะ,Miso Soup,Japan,Main,FALSE,tofu,seaweed,,,,FALSE,jp_miso_soup,240,30,75,10,0,1,Shop Book,,,,,
-17,มัทฉะลาเต้,Matcha Latte,Japan,Drink,FALSE,matcha,milk,,,,FALSE,jp_matcha_latte,560,10,81,24,0,2,Shop Book,,,,,
-18,โมจิ,Mochi,Japan,Dessert,FALSE,glutinous_rice,red_bean_paste,,,,FALSE,jp_mochi,280,23,90,5,0,2,Monster Pages,,,,,
+Don't let anyone tell you a small shop can't be a great one.",,"Sweet, sour, nutty noodles. Everybody's first Thai dish, and nobody's last."
+12,บัวลอยไข่หวาน,Bua Loy with Sweet Egg,Thailand,Dessert,TRUE,glutinous_rice,pumpkin,coconut,egg,,FALSE,th_bua_loy_egg,950,80,203,71,20,3,Story,,,,,,"Chewy rice balls in warm coconut milk, with a sweet egg hiding inside."
+13,โอนิกิริ,Onigiri,Japan,Main,FALSE,rice,,,,,TRUE,jp_onigiri,110,18,60,0,0,1,Starter,,,,,,"A ball of rice you can take anywhere. Lunch, but portable."
+14,มันหวานเผา,Yaki Imo,Japan,Dessert,FALSE,sweet_potato,,,,,FALSE,jp_yaki_imo,220,26,58,17,0,1,Dig Box,,,,,,"A slow-roasted sweet potato. Warm your hands first, then your stomach."
+15,ซูชิ,Sushi,Japan,Main,FALSE,rice,any_fish,,,,TRUE,jp_sushi,295,39,104,24,0,2,Starter,,,,,,"Vinegared rice and fresh fish. Small bites, big respect."
+16,ซุปมิโซะ,Miso Soup,Japan,Main,FALSE,tofu,seaweed,,,,FALSE,jp_miso_soup,240,30,75,10,0,1,Shop Book,,,,,,"Savory, warm and gentle. Starts the day like a soft hello."
+17,มัทฉะลาเต้,Matcha Latte,Japan,Drink,FALSE,matcha,milk,,,,FALSE,jp_matcha_latte,560,10,81,24,0,2,Shop Book,,,,,,"Earthy green tea with steamed milk. Calm, in a cup."
+18,โมจิ,Mochi,Japan,Dessert,FALSE,glutinous_rice,red_bean_paste,,,,FALSE,jp_mochi,280,23,90,5,0,2,Monster Pages,,,,,,"Soft, chewy rice cake with sweet bean inside. Chew slowly."
 19,ทงคัตสึ,Tonkatsu,Japan,Main,FALSE,pork,bread,cabbage,,,FALSE,jp_tonkatsu,610,66,136,19,0,2,Chef Mail,2,450,chef_jp,"To the owner,
 
 Forgive the sudden letter. I read about your shop online, a place where one cook serves six countries. In Japan we say a person should master one thing. You seem to be trying six. I respect that.
@@ -49,15 +49,15 @@ I am Kenji Morita. I fry tonkatsu in a small shop near a train station in Osaka.
 
 Pound the pork, bread it carefully, fry it twice if you must. Shred the cabbage so fine it looks like snow.
 
-Simple food, done properly, is never simple.",
-20,โอโคโนมิยากิ,Okonomiyaki,Japan,Main,FALSE,cabbage,flour,egg,,,FALSE,jp_okonomiyaki,420,42,98,0,0,2,Food Truck,,,,,
-21,ทาโกะยากิ,Takoyaki,Japan,Main,FALSE,octopus,flour,egg,,,FALSE,jp_takoyaki,565,44,108,12,0,3,Fishing Bottle,,,,,
-22,โอมุไรซ์,Omurice,Japan,Main,TRUE,rice,egg,chicken,mushroom,,FALSE,jp_omurice,670,59,173,17,20,3,Story,,,,,
-23,ราเมง,Ramen,Japan,Main,FALSE,noodles,pork,egg,seaweed,,FALSE,jp_ramen,600,62,144,29,0,3,Boss,,,,,
-24,โดรายากิไส้มัทฉะ,Matcha Dorayaki,Japan,Dessert,TRUE,flour,egg,matcha,red_bean_paste,,FALSE,jp_matcha_dorayaki,1160,46,161,6,20,2,Festival,,,,,
-25,ผัดผักกระเทียม,Garlic Stir-fried Greens,China,Main,FALSE,any_vegetable,,,,,TRUE,cn_stir_fried_greens,210,22,51,7,0,1,Starter,,,,,
-26,นมถั่วเหลือง,Soy Milk,China,Drink,FALSE,soybean,,,,,FALSE,cn_soy_milk,90,3,28,10,0,1,Shop Book,,,,,
-27,ปลานึ่งขิง,Ginger Steamed Fish,China,Main,FALSE,any_fish,ginger,,,,TRUE,cn_steamed_fish,320,44,110,24,0,1,Starter,,,,,
+Simple food, done properly, is never simple.",,Crispy breaded pork with shredded cabbage. That crunch is the whole point.
+20,โอโคโนมิยากิ,Okonomiyaki,Japan,Main,FALSE,cabbage,flour,egg,,,FALSE,jp_okonomiyaki,420,42,98,0,0,2,Food Truck,,,,,,"A savory pancake of 'whatever you like.' Mostly cabbage, fully delicious."
+21,ทาโกะยากิ,Takoyaki,Japan,Main,FALSE,octopus,flour,egg,,,FALSE,jp_takoyaki,565,44,108,12,0,3,Fishing Bottle,,,,,,"Crispy balls with octopus inside. Lava-hot. Wait. No, really, wait."
+22,โอมุไรซ์,Omurice,Japan,Main,TRUE,rice,egg,chicken,mushroom,,FALSE,jp_omurice,670,59,173,17,20,3,Story,,,,,,Fried rice tucked under a soft omelette blanket. A hug you can eat.
+23,ราเมง,Ramen,Japan,Main,FALSE,noodles,pork,egg,seaweed,,FALSE,jp_ramen,600,62,144,29,0,3,Boss,,,,,,"Rich broth, springy noodles, a perfect egg. Slurping is polite here."
+24,โดรายากิไส้มัทฉะ,Matcha Dorayaki,Japan,Dessert,TRUE,flour,egg,matcha,red_bean_paste,,FALSE,jp_matcha_dorayaki,1160,46,161,6,20,2,Festival,,,,,,Two fluffy pancakes hugging matcha and red bean. A dessert sandwich.
+25,ผัดผักกระเทียม,Garlic Stir-fried Greens,China,Main,FALSE,any_vegetable,,,,,TRUE,cn_stir_fried_greens,210,22,51,7,0,1,Starter,,,,,,"Whatever greens you have, a hot wok and lots of garlic. Done in a minute."
+26,นมถั่วเหลือง,Soy Milk,China,Drink,FALSE,soybean,,,,,FALSE,cn_soy_milk,90,3,28,10,0,1,Shop Book,,,,,,"Warm, smooth and nutty. A morning classic."
+27,ปลานึ่งขิง,Ginger Steamed Fish,China,Main,FALSE,any_fish,ginger,,,,TRUE,cn_steamed_fish,320,44,110,24,0,1,Starter,,,,,,Gently steamed fish with ginger and a splash of soy. Clean and comforting.
 28,ข้าวผัดไข่,Egg Fried Rice,China,Main,FALSE,rice,egg,,,,FALSE,cn_egg_fried_rice,205,25,75,0,0,2,Chef Mail,1,150,chef_cn,"Hello,
 
 A traveler who ate at your shop left a long review online. He said the food tasted like someone cared. That is rare. I wanted to write to the person who cooks like that.
@@ -66,9 +66,9 @@ I am Lin Wei. Before I owned a restaurant, I washed dishes in one for six years.
 
 Cold rice, a very hot wok, egg first, then rice, and keep everything moving.
 
-Nothing in a kitchen should be wasted. Not rice, not people.",
-29,ผัดมะเขือเทศใส่ไข่,Tomato Egg Stir-fry,China,Main,FALSE,tomato,egg,,,,FALSE,cn_tomato_egg,300,28,63,19,0,1,Request Board,,,,,
-30,ซาลาเปา,Baozi,China,Main,FALSE,flour,pork,,,,FALSE,cn_baozi,395,44,110,19,0,2,Monster Pages,,,,,
+Nothing in a kitchen should be wasted. Not rice, not people.",,"Yesterday's rice, today's hero. Wok heat does the rest."
+29,ผัดมะเขือเทศใส่ไข่,Tomato Egg Stir-fry,China,Main,FALSE,tomato,egg,,,,FALSE,cn_tomato_egg,300,28,63,19,0,1,Request Board,,,,,,"Sweet tomato, fluffy egg. Every home has its own version."
+30,ซาลาเปา,Baozi,China,Main,FALSE,flour,pork,,,,FALSE,cn_baozi,395,44,110,19,0,2,Monster Pages,,,,,,Soft steamed buns with a savory pork heart. Best in two bites. Or one.
 31,ไก่ผัดกงเป่า,Kung Pao Chicken,China,Main,FALSE,chicken,peanut,chili,,,FALSE,cn_kung_pao,430,31,117,44,5,2,Chef Mail,2,600,chef_cn,"Hello, my friend,
 
 May I call you that now? Lin Wei here.
@@ -77,16 +77,16 @@ Kung pao chicken is loud food. Chili, peanuts, a hot wok shouting at you. My wif
 
 Cut the chicken small, toast the chilies until they darken but never burn, and add the peanuts last so they stay crisp.
 
-When your shop gets busy and noisy, do not be afraid of it. A loud kitchen is a living kitchen.",
-32,หมูเปรี้ยวหวาน,Sweet and Sour Pork,China,Main,FALSE,pork,pineapple,bell_pepper,,,FALSE,cn_sweet_sour_pork,685,60,138,59,0,2,Request Board,,,,,
-33,เต้าหู้หม่าโผว,Mapo Tofu,China,Main,FALSE,tofu,pork,chili,,,FALSE,cn_mapo_tofu,490,46,135,49,5,2,Monster Pages,,,,,
-34,สาคูมะม่วงส้มโอ,Mango Pomelo Sago,China,Dessert,TRUE,mango,pomelo,coconut,,,FALSE,cn_mango_pomelo_sago,655,80,237,150,20,1,Event,,,,,
-35,บะหมี่ตันตัน,Dan Dan Noodles,China,Main,FALSE,noodles,pork,any_vegetable,peanut,,FALSE,cn_dan_dan,655,62,145,26,0,2,Boss,,,,,
-36,เสี่ยวหลงเปา,Xiao Long Bao,China,Main,TRUE,flour,pork,ginger,crab,,FALSE,cn_xiao_long_bao,1080,80,205,23,20,3,Festival,,,,,
-37,เลมอนกรานิตา,Lemon Granita,Italy,Dessert,FALSE,lemon,,,,,TRUE,it_lemon_granita,120,16,52,17,0,1,Starter,,,,,
-38,เอสเปรสโซ,Espresso,Italy,Drink,FALSE,coffee,,,,,FALSE,it_espresso,400,4,45,10,0,2,Shop Book,,,,,
-39,บรูสเกตตา,Bruschetta,Italy,Main,FALSE,bread,tomato,,,,TRUE,it_bruschetta,350,32,82,19,0,1,Starter,,,,,
-40,ซุปมิเนสโตรเน,Minestrone,Italy,Main,FALSE,any_vegetable,beans,,,,FALSE,it_minestrone,270,28,69,7,0,1,Shop Book,,,,,
+When your shop gets busy and noisy, do not be afraid of it. A loud kitchen is a living kitchen.",,"Spicy, nutty, a little sweet. Chili and peanuts in perfect agreement."
+32,หมูเปรี้ยวหวาน,Sweet and Sour Pork,China,Main,FALSE,pork,pineapple,bell_pepper,,,FALSE,cn_sweet_sour_pork,685,60,138,59,0,2,Request Board,,,,,,"Crispy pork, pineapple and peppers in a glossy sauce. Irresistible."
+33,เต้าหู้หม่าโผว,Mapo Tofu,China,Main,FALSE,tofu,pork,chili,,,FALSE,cn_mapo_tofu,490,46,135,49,5,2,Monster Pages,,,,,,"Silky tofu in a fiery, tingly sauce. Brave spoons only."
+34,สาคูมะม่วงส้มโอ,Mango Pomelo Sago,China,Dessert,TRUE,mango,pomelo,coconut,,,FALSE,cn_mango_pomelo_sago,655,80,237,150,20,1,Event,,,,,,"Mango, pomelo and coconut in a chilled bowl. Summer's favorite dessert."
+35,บะหมี่ตันตัน,Dan Dan Noodles,China,Main,FALSE,noodles,pork,any_vegetable,peanut,,FALSE,cn_dan_dan,655,62,145,26,0,2,Boss,,,,,,"Noodles, spicy pork and peanut sauce. Stir it all up and dig in."
+36,เสี่ยวหลงเปา,Xiao Long Bao,China,Main,TRUE,flour,pork,ginger,crab,,FALSE,cn_xiao_long_bao,1080,80,205,23,20,3,Festival,,,,,,"Delicate dumplings filled with hot soup. Bite small, sip carefully."
+37,เลมอนกรานิตา,Lemon Granita,Italy,Dessert,FALSE,lemon,,,,,TRUE,it_lemon_granita,120,16,52,17,0,1,Starter,,,,,,Shaved lemon ice. Like a cold breeze in a glass.
+38,เอสเปรสโซ,Espresso,Italy,Drink,FALSE,coffee,,,,,FALSE,it_espresso,400,4,45,10,0,2,Shop Book,,,,,,"Small, strong and serious. Not a drink, a decision."
+39,บรูสเกตตา,Bruschetta,Italy,Main,FALSE,bread,tomato,,,,TRUE,it_bruschetta,350,32,82,19,0,1,Starter,,,,,,Toasted bread with fresh tomato. Simple Italian sunshine.
+40,ซุปมิเนสโตรเน,Minestrone,Italy,Main,FALSE,any_vegetable,beans,,,,FALSE,it_minestrone,270,28,69,7,0,1,Shop Book,,,,,,A thick vegetable and bean soup. Everything in the garden gets invited.
 41,สปาเกตตีอาลิโอโอลิโอ,Spaghetti Aglio e Olio,Italy,Main,FALSE,pasta,chili,,,,FALSE,it_aglio_olio,250,18,90,30,5,1,Chef Mail,1,250,chef_it,"Ciao!
 
 I am Giulia, from a small trattoria in Rome. A customer told me about your shop. ""Six countries in one kitchen,"" he said, shaking his head. Then he said the food was good. So, I write.
@@ -95,8 +95,8 @@ Aglio e olio is what Roman cooks eat at midnight, after service, when everyone i
 
 Cook the garlic slowly until it is golden, never brown. Save a little pasta water. It makes everything come together.
 
-The dishes with the fewest things have nowhere to hide.",
-42,พานาคอตตา,Panna Cotta,Italy,Dessert,FALSE,milk,any_fruit,,,,FALSE,it_panna_cotta,445,35,101,45,0,2,Food Truck,,,,,
+The dishes with the fewest things have nowhere to hide.",,"Pasta, garlic, oil and chili. Midnight cooking at its finest."
+42,พานาคอตตา,Panna Cotta,Italy,Dessert,FALSE,milk,any_fruit,,,,FALSE,it_panna_cotta,445,35,101,45,0,2,Food Truck,,,,,,Silky cream dessert with fruit on top. Wobbles with dignity.
 43,พิซซ่ามาร์เกริตา,Pizza Margherita,Italy,Main,FALSE,flour,tomato,any_cheese,basil,,FALSE,it_margherita,970,54,144,42,0,2,Chef Mail,3,1000,chef_it,"Ciao again!
 
 Your carbonara is getting good reviews. Brava! Now we go further.
@@ -105,9 +105,9 @@ Margherita was named after a queen, but I learned it from a very loud baker in N
 
 Flour, water, yeast, and time. Stretch by hand, never a rolling pin. Tomato, mozzarella, fresh basil, a very hot oven.
 
-Sometimes the people who push you hardest believe in you the most.",
-44,ริซอตโตเห็ด,Mushroom Risotto,Italy,Main,FALSE,rice,mushroom,parmesan,,,FALSE,it_risotto,830,41,125,0,0,3,Monster Pages,,,,,
-45,พาสต้าซีฟู้ด,Seafood Pasta,Italy,Main,FALSE,pasta,shrimp,clam,squid,,FALSE,it_seafood_pasta,710,54,123,0,0,2,Fishing Bottle,,,,,
+Sometimes the people who push you hardest believe in you the most.",,"Tomato, cheese and basil on a crisp crust. A classic for a reason."
+44,ริซอตโตเห็ด,Mushroom Risotto,Italy,Main,FALSE,rice,mushroom,parmesan,,,FALSE,it_risotto,830,41,125,0,0,3,Monster Pages,,,,,,Creamy rice with earthy mushrooms. Keep stirring; it's worth it.
+45,พาสต้าซีฟู้ด,Seafood Pasta,Italy,Main,FALSE,pasta,shrimp,clam,squid,,FALSE,it_seafood_pasta,710,54,123,0,0,2,Fishing Bottle,,,,,,"Pasta tossed with shrimp, clams and squid. The sea, on a fork."
 46,สปาเกตตีคาโบนารา,Spaghetti Carbonara,Italy,Main,FALSE,pasta,egg,parmesan,,,FALSE,it_carbonara,900,40,113,0,0,3,Chef Mail,2,750,chef_it,"Ciao again!
 
 Giulia here. Your garlic pasta has fans, I hear. Brava! Now a true Roman classic.
@@ -116,23 +116,23 @@ Carbonara has started more arguments in my family than politics. Cream or no cre
 
 Take the pan off the heat before the egg goes in. Toss fast, add pasta water, and let the hard cheese melt into a silky sauce. Too hot and you have scrambled eggs.
 
-Some rules are worth keeping. Most of them came from someone's nonna.",
-47,ลาซานญ่า,Lasagna,Italy,Main,FALSE,pasta,beef,tomato,,,FALSE,it_lasagna,685,58,134,41,0,2,Boss,,,,,
-48,ทีรามิสุ,Tiramisu,Italy,Dessert,FALSE,coffee,cheese,egg,,,FALSE,it_tiramisu,940,32,104,5,0,2,Dig Box,,,,,
-49,มันฝรั่งอบ,Baked Potato,USA,Main,FALSE,potato,,,,,TRUE,us_baked_potato,250,22,54,0,0,1,Starter,,,,,
-50,เลมอนเนด,Lemonade,USA,Drink,FALSE,lemon,,,,,TRUE,us_lemonade,110,5,42,22,0,1,Starter,,,,,
-51,ไก่ทอด,Fried Chicken,USA,Main,FALSE,chicken,flour,,,,FALSE,us_fried_chicken,370,32,102,14,0,2,Monster Pages,,,,,
-52,แมคแอนด์ชีส,Mac and Cheese,USA,Main,FALSE,pasta,any_cheese,,,,FALSE,us_mac_cheese,800,35,102,8,0,1,Request Board,,,,,
-53,แพนเค้ก,Pancakes,USA,Dessert,FALSE,flour,egg,maple_syrup,,,FALSE,us_pancakes,720,28,100,5,0,2,Shop Book,,,,,
-54,แซนด์วิชชีสย่าง,Grilled Cheese Sandwich,USA,Main,FALSE,bread,any_cheese,,,,FALSE,us_grilled_cheese,825,39,107,8,0,1,Food Truck,,,,,
+Some rules are worth keeping. Most of them came from someone's nonna.",,"Egg, cheese and pepper turned silky. No cream needed, ever."
+47,ลาซานญ่า,Lasagna,Italy,Main,FALSE,pasta,beef,tomato,,,FALSE,it_lasagna,685,58,134,41,0,2,Boss,,,,,,"Layers of pasta, meat sauce and cheese. Takes time, feeds a crowd."
+48,ทีรามิสุ,Tiramisu,Italy,Dessert,FALSE,coffee,cheese,egg,,,FALSE,it_tiramisu,940,32,104,5,0,2,Dig Box,,,,,,Coffee-soaked layers and sweet cream. Its name means 'pick me up.'
+49,มันฝรั่งอบ,Baked Potato,USA,Main,FALSE,potato,,,,,TRUE,us_baked_potato,250,22,54,0,0,1,Starter,,,,,,"One potato, an oven and patience. Fluffy inside, crispy outside."
+50,เลมอนเนด,Lemonade,USA,Drink,FALSE,lemon,,,,,TRUE,us_lemonade,110,5,42,22,0,1,Starter,,,,,,"Sour, sweet and ice-cold. The taste of a summer stand."
+51,ไก่ทอด,Fried Chicken,USA,Main,FALSE,chicken,flour,,,,FALSE,us_fried_chicken,370,32,102,14,0,2,Monster Pages,,,,,,"Crunchy outside, juicy inside. Loud enough to hear across the room."
+52,แมคแอนด์ชีส,Mac and Cheese,USA,Main,FALSE,pasta,any_cheese,,,,FALSE,us_mac_cheese,800,35,102,8,0,1,Request Board,,,,,,Pasta drowned in melted cheese. Comfort food with zero apologies.
+53,แพนเค้ก,Pancakes,USA,Dessert,FALSE,flour,egg,maple_syrup,,,FALSE,us_pancakes,720,28,100,5,0,2,Shop Book,,,,,,"A fluffy stack with maple syrup. Weekend mornings, any day of the week."
+54,แซนด์วิชชีสย่าง,Grilled Cheese Sandwich,USA,Main,FALSE,bread,any_cheese,,,,FALSE,us_grilled_cheese,825,39,107,8,0,1,Food Truck,,,,,,"Golden bread, melted cheese. Best eaten while it's still too hot."
 55,ชีสเบอร์เกอร์,Cheeseburger,USA,Main,FALSE,bread,beef,any_cheese,,,FALSE,us_cheeseburger,1185,69,162,30,0,2,Chef Mail,2,850,chef_us,"Hey there!
 
 Name's Dan. I run a diner off Route 9, been flipping burgers for twenty-two years. My daughter found your place online and said, ""Dad, this kid's doing what you did."" So here I am, writing a letter like it's 1985.
 
 Before the diner I drove trucks. Lonely work. The best part of any day was a cheeseburger at some roadside joint where nobody asked me questions.
 
-Smash the beef thin on a hot griddle, cheese on right after the flip, toast the bun. Lettuce, tomato, pickles. Don't overthink it.",
-56,คลัมเชาเดอร์,Clam Chowder,USA,Main,FALSE,clam,potato,milk,,,FALSE,us_clam_chowder,610,42,106,14,0,2,Fishing Bottle,,,,,
+Smash the beef thin on a hot griddle, cheese on right after the flip, toast the bun. Lettuce, tomato, pickles. Don't overthink it.",,"Beef, cheese and a soft bun. A handshake you can eat."
+56,คลัมเชาเดอร์,Clam Chowder,USA,Main,FALSE,clam,potato,milk,,,FALSE,us_clam_chowder,610,42,106,14,0,2,Fishing Bottle,,,,,,"Thick, creamy soup full of clams and potatoes. A warm coat in a bowl."
 57,แอปเปิลพาย,Apple Pie,USA,Dessert,FALSE,apple,flour,butter,,,FALSE,us_apple_pie,580,35,112,11,0,3,Chef Mail,2,1000,chef_us,"Hey again!
 
 Dan here. Heard your place is getting real busy. Proud of you, kid, and I don't even know you.
@@ -141,13 +141,13 @@ This pie is my late wife's. Mary baked it every Sunday for the diner, and folks 
 
 Cold butter in the crust, apples with sugar and cinnamon, bake till the juice bubbles.
 
-Some recipes are meant to keep going.",
-58,ซี่โครงหมูบาร์บีคิว,BBQ Ribs,USA,Main,FALSE,pork,honey,tomato,chili,,FALSE,us_bbq_ribs,755,62,168,90,5,3,Boss,,,,,
-59,ไก่ทอดกับวาฟเฟิล,Chicken and Waffles,USA,Main,TRUE,chicken,flour,egg,maple_syrup,,FALSE,us_chicken_waffles,1235,57,176,17,20,3,Event,,,,,
-60,พีแคนพาย,Pecan Pie,USA,Dessert,TRUE,pecan,flour,egg,butter,,FALSE,us_pecan_pie,1470,42,156,6,20,3,Story,,,,,
-61,เอโลเต้ (ข้าวโพดย่าง),Elote,Mexico,Main,FALSE,corn,,,,,TRUE,mx_elote,180,25,56,0,0,1,Starter,,,,,
-62,อากัวเฟรสกา,Agua Fresca,Mexico,Drink,FALSE,any_fruit,,,,,TRUE,mx_agua_fresca,195,9,55,36,0,1,Starter,,,,,
-63,กัวกาโมเล่,Guacamole,Mexico,Main,FALSE,avocado,lime,,,,FALSE,mx_guacamole,360,32,81,29,0,1,Dig Box,,,,,
+Some recipes are meant to keep going.",,Sweet apples under a golden crust. Smells like home before it's even done.
+58,ซี่โครงหมูบาร์บีคิว,BBQ Ribs,USA,Main,FALSE,pork,honey,tomato,chili,,FALSE,us_bbq_ribs,755,62,168,90,5,3,Boss,,,,,,"Sticky, smoky and fall-off-the-bone. Napkins won't save you."
+59,ไก่ทอดกับวาฟเฟิล,Chicken and Waffles,USA,Main,TRUE,chicken,flour,egg,maple_syrup,,FALSE,us_chicken_waffles,1235,57,176,17,20,3,Event,,,,,,Fried chicken on a waffle with syrup. Breakfast and dinner made friends.
+60,พีแคนพาย,Pecan Pie,USA,Dessert,TRUE,pecan,flour,egg,butter,,FALSE,us_pecan_pie,1470,42,156,6,20,3,Story,,,,,,"Toasty pecans in a sweet, gooey filling. A holiday in every slice."
+61,เอโลเต้ (ข้าวโพดย่าง),Elote,Mexico,Main,FALSE,corn,,,,,TRUE,mx_elote,180,25,56,0,0,1,Starter,,,,,,"Grilled corn on the cob, slathered and spiced. Street food royalty."
+62,อากัวเฟรสกา,Agua Fresca,Mexico,Drink,FALSE,any_fruit,,,,,TRUE,mx_agua_fresca,195,9,55,36,0,1,Starter,,,,,,"Fresh fruit blended with water and ice. Light, bright and refreshing."
+63,กัวกาโมเล่,Guacamole,Mexico,Main,FALSE,avocado,lime,,,,FALSE,mx_guacamole,360,32,81,29,0,1,Dig Box,,,,,,Mashed avocado with lime. Disappears faster than you can make it.
 64,ทาโก้ปลา,Fish Tacos,Mexico,Main,FALSE,tortilla,any_fish,,,,FALSE,mx_fish_tacos,340,41,93,24,0,2,Chef Mail,1,350,chef_mx,"Hola, amigo,
 
 My grandson reads restaurant reviews from all over the world, and yours made him laugh: ""Tacos in the countryside, made by someone who isn't even Mexican."" Then he said they were good. So now I must help you make them better.
@@ -156,9 +156,9 @@ I am Rosa Delgado, a cocinera from Oaxaca. When I was young, I sold fish tacos o
 
 Fry or grill the fish quickly, warm the tortillas until they puff, and finish with a squeeze of lime.
 
-Food is for sharing. Never forget it.",
-65,ออร์ชาตา,Horchata,Mexico,Drink,FALSE,rice,milk,,,,FALSE,mx_horchata,330,10,81,24,0,1,Request Board,,,,,
-66,เคซาดิยา,Quesadilla,Mexico,Main,FALSE,tortilla,any_cheese,,,,FALSE,mx_quesadilla,780,36,92,8,0,1,Shop Book,,,,,
+Food is for sharing. Never forget it.",,Crispy fish in a warm tortilla. Tastes like a day at the beach.
+65,ออร์ชาตา,Horchata,Mexico,Drink,FALSE,rice,milk,,,,FALSE,mx_horchata,330,10,81,24,0,1,Request Board,,,,,,"A sweet, creamy rice drink with cinnamon. Cool and soothing."
+66,เคซาดิยา,Quesadilla,Mexico,Main,FALSE,tortilla,any_cheese,,,,FALSE,mx_quesadilla,780,36,92,8,0,1,Shop Book,,,,,,A tortilla folded over melted cheese. The cheese pull is mandatory.
 67,ทามาเลส,Tamales,Mexico,Main,FALSE,corn,pork,chili,,,FALSE,mx_tamales,490,52,135,49,5,3,Chef Mail,2,1150,chef_mx,"Hola again,
 
 Rosa here. My grandson says your shop is busier now. Bueno! Then you are ready for tamales.
@@ -167,9 +167,9 @@ Tamales are never made alone. At Christmas my whole family sits around the table
 
 Spread the dough thin, fill with pork and chili, fold tight, and steam them standing up.
 
-If you ever make tamales alone, invite someone next time. They taste better that way.",
-68,ชูโรส,Churros,Mexico,Dessert,FALSE,flour,egg,chocolate,,,FALSE,mx_churros,675,38,114,29,0,2,Food Truck,,,,,
-69,เซวิเช่,Ceviche,Mexico,Main,FALSE,any_fish,lime,tomato,,,FALSE,mx_ceviche,450,50,116,53,0,2,Fishing Bottle,,,,,
+If you ever make tamales alone, invite someone next time. They taste better that way.",,Corn dough and spicy pork steamed in a husk. A gift you unwrap.
+68,ชูโรส,Churros,Mexico,Dessert,FALSE,flour,egg,chocolate,,,FALSE,mx_churros,675,38,114,29,0,2,Food Truck,,,,,,Crispy fried dough with chocolate for dipping. Dangerously snackable.
+69,เซวิเช่,Ceviche,Mexico,Main,FALSE,any_fish,lime,tomato,,,FALSE,mx_ceviche,450,50,116,53,0,2,Fishing Bottle,,,,,,"Fresh fish 'cooked' in lime juice. Bright, sharp and refreshing."
 70,เอนชิลาดา,Enchiladas,Mexico,Main,FALSE,tortilla,chicken,chili,,,FALSE,mx_enchiladas,445,34,122,44,5,2,Chef Mail,2,1300,chef_mx,"Hola again,
 
 Rosa here. My grandson says your little shop has many reviews now. Qué bien!
@@ -178,17 +178,17 @@ Enchiladas are what I cook for big family Sundays. Twenty people, three generati
 
 Roll chicken in warm tortillas, cover with red chili sauce and cheese, and bake until it bubbles.
 
-You don't have to love crowds. But leave a little room at your table, just in case.",
-71,เบอร์ริโต,Burrito,Mexico,Main,FALSE,tortilla,rice,beans,beef,,FALSE,mx_burrito,625,62,153,22,0,2,Dig Box,,,,,
-72,เบอร์เรียทาโก้,Birria Tacos,Mexico,Main,TRUE,tortilla,beef,chili,any_cheese,,FALSE,mx_birria_tacos,1570,79,213,72,25,3,Festival,,,,,
-73,พาร์เฟต์สวนสายรุ้ง,Rainbow Garden Parfait,House Special,Dessert,TRUE,yogurt,any_fruit,honey,chocolate,,FALSE,house_rainbow_parfait,1515,79,202,103,20,2,Story,,,,,
-74,ไก่ย่างสูตรลับของพ่อ,Father's Secret Grilled Chicken,House Special,Main,TRUE,chicken,glutinous_rice,,,,FALSE,house_fathers_chicken,1500,39,122,17,20,2,Story,,,,,
-75,ผัดผักบุ้งไฟแดง,Stir-fried Morning Glory,Thailand,Main,FALSE,morning_glory,chili,,,,FALSE,th_stir_fried_morning_glory,180,16,75,35,5,1,Food Truck,,,,,
-76,กล้วยบวชชี,Bananas in Coconut Milk,Thailand,Dessert,FALSE,banana,coconut,,,,FALSE,th_banana_coconut,290,44,121,61,0,1,Request Board,,,,,
-77,ผัดหอยแมลงภู่โหระพา,Stir-fried Mussels with Basil,Thailand,Main,FALSE,mussel,basil,chili,,,FALSE,th_mussel_basil,275,26,100,44,5,2,Fishing Bottle,,,,,
-78,ข้าวหน้าปลาไหล,Unadon,Japan,Main,FALSE,rice,eel,,,,FALSE,jp_unadon,370,44,112,30,0,3,Fishing Bottle,,,,,
-79,อุด้งเห็ดหอม,Shiitake Udon,Japan,Main,FALSE,noodles,shiitake,egg,,,FALSE,jp_shiitake_udon,420,37,105,0,0,2,Shop Book,,,,,
-80,หอยนางรมทอด,Kaki Fry,Japan,Main,FALSE,oyster,bread,,,,FALSE,jp_kaki_fry,370,31,82,12,0,2,Monster Pages,,,,,
+You don't have to love crowds. But leave a little room at your table, just in case.",,Rolled tortillas with chicken in chili sauce. Saucy in the best way.
+71,เบอร์ริโต,Burrito,Mexico,Main,FALSE,tortilla,rice,beans,beef,,FALSE,mx_burrito,625,62,153,22,0,2,Dig Box,,,,,,"Rice, beans and beef wrapped up tight. A whole meal you can hold."
+72,เบอร์เรียทาโก้,Birria Tacos,Mexico,Main,TRUE,tortilla,beef,chili,any_cheese,,FALSE,mx_birria_tacos,1570,79,213,72,25,3,Festival,,,,,,Slow-cooked beef with melted cheese. Dip it in the broth. Trust us.
+73,พาร์เฟต์สวนสายรุ้ง,Rainbow Garden Parfait,House Special,Dessert,TRUE,yogurt,any_fruit,honey,chocolate,,FALSE,house_rainbow_parfait,1515,79,202,103,20,2,Story,,,,,,"Layers of yogurt, fruit, honey and chocolate. A rainbow you can eat."
+74,ไก่ย่างสูตรลับของพ่อ,Father's Secret Grilled Chicken,House Special,Main,TRUE,chicken,glutinous_rice,,,,FALSE,house_fathers_chicken,1500,39,122,17,20,2,Story,,,,,,"Simple, smoky and unforgettable. Dad never wrote it down, but you remember."
+75,ผัดผักบุ้งไฟแดง,Stir-fried Morning Glory,Thailand,Main,FALSE,morning_glory,chili,,,,FALSE,th_stir_fried_morning_glory,180,16,75,35,5,1,Food Truck,,,,,,"Flash-fried over roaring flames. Watch the cook, not the fire."
+76,กล้วยบวชชี,Bananas in Coconut Milk,Thailand,Dessert,FALSE,banana,coconut,,,,FALSE,th_banana_coconut,290,44,121,61,0,1,Request Board,,,,,,"Soft bananas in warm, sweet coconut milk. A gentle little dessert."
+77,ผัดหอยแมลงภู่โหระพา,Stir-fried Mussels with Basil,Thailand,Main,FALSE,mussel,basil,chili,,,FALSE,th_mussel_basil,275,26,100,44,5,2,Fishing Bottle,,,,,,"Mussels, basil and chili tossed in a hot wok. Spicy, briny, wonderful."
+78,ข้าวหน้าปลาไหล,Unadon,Japan,Main,FALSE,rice,eel,,,,FALSE,jp_unadon,370,44,112,30,0,3,Fishing Bottle,,,,,,Glazed grilled eel over rice. Strength for hot summer days.
+79,อุด้งเห็ดหอม,Shiitake Udon,Japan,Main,FALSE,noodles,shiitake,egg,,,FALSE,jp_shiitake_udon,420,37,105,0,0,2,Shop Book,,,,,,"Thick, chewy noodles with shiitake and egg. Slow, warm comfort."
+80,หอยนางรมทอด,Kaki Fry,Japan,Main,FALSE,oyster,bread,,,,FALSE,jp_kaki_fry,370,31,82,12,0,2,Monster Pages,,,,,,Crispy fried oysters. Even oyster skeptics come back for seconds.
 81,เป็ดย่างน้ำผึ้ง,Honey Roast Duck,China,Main,FALSE,duck,honey,,,,FALSE,cn_roast_duck,590,49,118,38,0,3,Chef Mail,1,500,chef_cn,"Hello again,
 
 Lin Wei writing. I read that your shop has more regulars now. Regulars are the true reputation of a kitchen.
@@ -197,9 +197,9 @@ Roast duck was the dish my old chef never let me touch. For three years I only w
 
 Brush the skin with honey, let it dry, and roast until it crackles. Patience is the main ingredient.
 
-Some approval is quiet. Learn to hear it.",
-82,โจ๊กไข่เป็ด,Duck Egg Congee,China,Main,FALSE,rice,duck_egg,,,,FALSE,cn_duck_egg_congee,250,26,81,0,0,1,Dig Box,,,,,
-83,เกาลัดคั่วน้ำตาล,Candied Chestnuts,China,Dessert,FALSE,chestnut,,,,,FALSE,cn_candied_chestnut,170,17,55,5,0,1,Food Truck,,,,,
+Some approval is quiet. Learn to hear it.",,Duck roasted with honey until glossy and crisp. Sticky fingers guaranteed.
+82,โจ๊กไข่เป็ด,Duck Egg Congee,China,Main,FALSE,rice,duck_egg,,,,FALSE,cn_duck_egg_congee,250,26,81,0,0,1,Dig Box,,,,,,Silky rice porridge with a rich duck egg. Perfect for slow mornings.
+83,เกาลัดคั่วน้ำตาล,Candied Chestnuts,China,Dessert,FALSE,chestnut,,,,,FALSE,cn_candied_chestnut,170,17,55,5,0,1,Food Truck,,,,,,Chestnuts roasted with sugar. The village smells like this all winter.
 84,พาสต้าเพสโต้,Pesto Pasta,Italy,Main,FALSE,pasta,basil,any_cheese,,,FALSE,it_pesto_pasta,850,43,126,22,0,2,Chef Mail,2,1500,chef_it,"Cara amica,
 
 Giulia once more. My cousin from Genoa heard I was writing to you and insisted I send this one. She says I make pesto ""like a Roman,"" which is not a compliment.
@@ -208,10 +208,10 @@ Basil, a little cheese, good oil, crushed together until it turns bright green. 
 
 My cousin and I still argue about it every summer. We also eat it together every summer.
 
-Family is the people you argue with and still share a table with.",
-85,หอยแมลงภู่ซอสมะเขือเทศ,Mussels Marinara,Italy,Main,FALSE,mussel,tomato,,,,FALSE,it_mussels_marinara,300,28,64,19,0,1,Request Board,,,,,
-86,ขนมปังกล้วยหอม,Banana Bread,USA,Dessert,FALSE,banana,flour,egg,,,FALSE,us_banana_bread,340,35,108,17,0,2,Shop Book,,,,,
-87,ล็อบสเตอร์โรล,Lobster Roll,USA,Main,FALSE,lobster,bread,butter,,,FALSE,us_lobster_roll,1020,52,132,12,0,3,Fishing Bottle,,,,,
+Family is the people you argue with and still share a table with.",,"Basil, cheese and pasta in a bright green tangle. Tastes like a garden."
+85,หอยแมลงภู่ซอสมะเขือเทศ,Mussels Marinara,Italy,Main,FALSE,mussel,tomato,,,,FALSE,it_mussels_marinara,300,28,64,19,0,1,Request Board,,,,,,Mussels in tomato sauce. Save some bread for the bottom of the bowl.
+86,ขนมปังกล้วยหอม,Banana Bread,USA,Dessert,FALSE,banana,flour,egg,,,FALSE,us_banana_bread,340,35,108,17,0,2,Shop Book,,,,,,What happens to bananas that waited too long. A happy ending.
+87,ล็อบสเตอร์โรล,Lobster Roll,USA,Main,FALSE,lobster,bread,butter,,,FALSE,us_lobster_roll,1020,52,132,12,0,3,Fishing Bottle,,,,,,"Sweet lobster in a buttered bun. Fancy, but you eat it with your hands."
 88,พีชคอบเบลอร์,Peach Cobbler,USA,Dessert,FALSE,peach,flour,butter,,,FALSE,us_peach_cobbler,650,35,118,27,0,3,Chef Mail,2,1600,chef_us,"Hey again!
 
 Dan here. My waitress, Darlene, read about your place and asked me to send you her grandma's recipe. Darlene has worked at my diner for twenty-two years, so when she asks, I listen.
@@ -220,7 +220,7 @@ Peach cobbler isn't fancy. Ripe peaches, a buttery batter poured over the top, b
 
 Serve it warm. Ice cream if you've got it.
 
-The best recipes in my diner came from the people who work there. Remember to ask yours.",
+The best recipes in my diner came from the people who work there. Remember to ask yours.",,Warm peaches under a buttery crumble. Best with a big spoon.
 89,ไก่ซอสโมเล่,Chicken Mole,Mexico,Main,FALSE,chicken,chocolate,chili,,,FALSE,mx_mole,780,43,146,68,5,3,Chef Mail,2,1700,chef_mx,"My dear,
 
 Rosa here. You have come a long way, so I send you something from my heart: mole.
@@ -229,26 +229,26 @@ In Oaxaca, a family's mole is its signature. My grandmother's had more than twen
 
 Chili, chocolate, spices, toasted slowly, ground, and simmered for hours until dark and deep. Serve it over chicken.
 
-Some things can only be taught by standing beside someone. I hope these letters were a little like that.",
-90,กุ้งซอสเผ็ดเม็กซิกัน,Camarones a la Diabla,Mexico,Main,FALSE,shrimp,chili,,,,FALSE,mx_camarones_diabla,325,22,78,30,5,2,Monster Pages,,,,,
-91,ผัดกะเพราเป็ดไข่ดาวทรัฟเฟิล,Duck Kra Pao with Truffle Egg,Thailand,Main,FALSE,duck,holy_basil,chili,duck_egg,truffle,FALSE,fd_th_pad_kra_pao,3145,67,198,85,15,4,Mastery,,,chef_th,,th_pad_kra_pao
-92,บัวลอยไข่หวานสูตรชาววัง,Royal Bua Loy with Sweet Egg,Thailand,Dessert,TRUE,glutinous_rice,pumpkin,coconut,egg,pandan,FALSE,fd_th_bua_loy,2375,94,239,71,30,4,Mastery,,,,,th_bua_loy_egg
-93,โอมุไรซ์เห็ดมอเรล,Morel Omurice,Japan,Main,TRUE,rice,egg,chicken,morel,butter,FALSE,fd_jp_omurice,2780,75,221,32,30,4,Mastery,,,,,jp_omurice
-94,ซูชิไคเซกิ,Kaiseki Sushi,Japan,Main,FALSE,rice,salmon,tuna,sea_urchin,wasabi,FALSE,fd_jp_kaiseki_sushi,2900,97,232,106,10,4,Mastery,,,chef_jp,,jp_sushi
-95,เป็ดปักกิ่ง,Peking Duck,China,Main,FALSE,duck,honey,flour,cucumber,bok_choy,FALSE,fd_cn_peking_duck,1850,70,177,52,10,4,Mastery,,,chef_cn,,cn_roast_duck
-96,เสี่ยวหลงเปาปูทรัฟเฟิล,Truffle Crab Xiao Long Bao,China,Main,TRUE,flour,pork,crab,ginger,truffle,FALSE,fd_cn_truffle_xlb,4650,100,250,52,30,4,Mastery,,,,,cn_xiao_long_bao
-97,ริซอตโตกุ้งมังกรหญ้าฝรั่น,Lobster Saffron Risotto,Italy,Main,FALSE,rice,lobster,saffron,parmesan,butter,FALSE,fd_it_lobster_risotto,4545,70,195,12,10,4,Mastery,,,chef_it,,it_risotto
-98,คาโบนาราทรัฟเฟิล,Truffle Carbonara,Italy,Main,FALSE,pasta,egg,parmesan,pork,truffle,FALSE,fd_it_truffle_carbonara,4200,82,207,43,10,4,Mastery,,,chef_it,,it_carbonara
-99,พีแคนพายวานิลลา,Vanilla Bean Pecan Pie,USA,Dessert,TRUE,pecan,flour,egg,butter,vanilla,FALSE,fd_us_pecan_pie,4320,51,192,6,30,4,Mastery,,,,,us_pecan_pie
-100,แมคแอนด์ชีสกุ้งมังกร,Lobster Mac and Cheese,USA,Main,FALSE,pasta,any_cheese,lobster,butter,parmesan,FALSE,fd_us_lobster_mac,4475,79,208,20,10,4,Mastery,,,chef_us,,us_mac_cheese
-101,เบอร์เรียทาโก้เนื้อกวาง,Venison Birria Tacos,Mexico,Main,TRUE,tortilla,venison,chili,any_cheese,avocado,FALSE,fd_mx_birria,3945,97,250,98,35,4,Mastery,,,,,mx_birria_tacos
-102,เป็ดซอสโมเล่เนโกร,Duck Mole Negro,Mexico,Main,FALSE,duck,chocolate,chili,peanut,dates,FALSE,fd_mx_duck_mole,2595,73,212,89,15,4,Mastery,,,chef_mx,,mx_mole
-103,พาร์เฟต์สวนสายรุ้งฉบับเต็ม,Grand Rainbow Garden Parfait,House Special,Dessert,TRUE,yogurt,cherry,peach,honey,vanilla,FALSE,fd_house_parfait,3945,74,205,95,30,4,Mastery,,,,,house_rainbow_parfait
-104,ไก่ย่างของพ่อ ชุดเต็มโต๊ะ,"Father's Grilled Chicken, Full Table",House Special,Main,TRUE,chicken,glutinous_rice,green_papaya,chili,lime,FALSE,fd_house_fathers_chicken,3750,59,192,73,30,4,Mastery,,,,,house_fathers_chicken
-105,ไข่นกกระทาทอด,Fried Quail Eggs,Thailand,Main,FALSE,quail_egg,,,,,FALSE,th_fried_quail_egg,130,15,42,0,0,1,Food Truck,,,,,
-106,เนื้อแกะย่างยี่หร่า,Cumin Lamb Skewers,China,Main,FALSE,lamb,chili,,,,FALSE,cn_lamb_skewers,515,40,114,49,5,2,Monster Pages,,,,,
-107,ผัดเผ็ดหมูป่า,Spicy Stir-fried Wild Boar,Thailand,Main,FALSE,boar,curry_paste,holy_basil,,,FALSE,th_pad_ped_boar,635,60,141,36,5,2,Monster Pages,,,,,
-108,วุ้นกะทิสไลม์,Slime Coconut Jelly,House Special,Dessert,FALSE,slime_jelly,coconut,,,,FALSE,house_slime_coconut_jelly,340,35,106,85,0,1,Monster Pages,,,,,
+Some things can only be taught by standing beside someone. I hope these letters were a little like that.",,Chicken in a deep sauce of chili and chocolate. Mysterious and wonderful.
+90,กุ้งซอสเผ็ดเม็กซิกัน,Camarones a la Diabla,Mexico,Main,FALSE,shrimp,chili,,,,FALSE,mx_camarones_diabla,325,22,78,30,5,2,Monster Pages,,,,,,Shrimp in a devilishly spicy sauce. Keep a drink nearby.
+91,ผัดกะเพราเป็ดไข่ดาวทรัฟเฟิล,Duck Kra Pao with Truffle Egg,Thailand,Main,FALSE,duck,holy_basil,chili,duck_egg,truffle,FALSE,fd_th_pad_kra_pao,3145,67,198,85,15,4,Mastery,,,chef_th,,th_pad_kra_pao,"Street food in a tuxedo. Holy basil, duck and a truffle-kissed egg."
+92,บัวลอยไข่หวานสูตรชาววัง,Royal Bua Loy with Sweet Egg,Thailand,Dessert,TRUE,glutinous_rice,pumpkin,coconut,egg,pandan,FALSE,fd_th_bua_loy,2375,94,239,71,30,4,Mastery,,,,,th_bua_loy_egg,"Bua loy fit for a palace, scented with pandan. Every ball perfectly round."
+93,โอมุไรซ์เห็ดมอเรล,Morel Omurice,Japan,Main,TRUE,rice,egg,chicken,morel,butter,FALSE,fd_jp_omurice,2780,75,221,32,30,4,Mastery,,,,,jp_omurice,Omurice with butter and rare morels. The hug got an upgrade.
+94,ซูชิไคเซกิ,Kaiseki Sushi,Japan,Main,FALSE,rice,salmon,tuna,sea_urchin,wasabi,FALSE,fd_jp_kaiseki_sushi,2900,97,232,106,10,4,Mastery,,,chef_jp,,jp_sushi,"A careful parade of salmon, tuna and sea urchin. Eat slowly. Bowing optional."
+95,เป็ดปักกิ่ง,Peking Duck,China,Main,FALSE,duck,honey,flour,cucumber,bok_choy,FALSE,fd_cn_peking_duck,1850,70,177,52,10,4,Mastery,,,chef_cn,,cn_roast_duck,Lacquered crispy skin wrapped in thin pancakes. A dish for celebrations.
+96,เสี่ยวหลงเปาปูทรัฟเฟิล,Truffle Crab Xiao Long Bao,China,Main,TRUE,flour,pork,crab,ginger,truffle,FALSE,fd_cn_truffle_xlb,4650,100,250,52,30,4,Mastery,,,,,cn_xiao_long_bao,Soup dumplings with crab and truffle. Small enough to hide a fortune.
+97,ริซอตโตกุ้งมังกรหญ้าฝรั่น,Lobster Saffron Risotto,Italy,Main,FALSE,rice,lobster,saffron,parmesan,butter,FALSE,fd_it_lobster_risotto,4545,70,195,12,10,4,Mastery,,,chef_it,,it_risotto,"Golden saffron risotto crowned with lobster. Very fancy, very creamy."
+98,คาโบนาราทรัฟเฟิล,Truffle Carbonara,Italy,Main,FALSE,pasta,egg,parmesan,pork,truffle,FALSE,fd_it_truffle_carbonara,4200,82,207,43,10,4,Mastery,,,chef_it,,it_carbonara,Carbonara with crispy pork and shaved truffle. A midnight snack for royalty.
+99,พีแคนพายวานิลลา,Vanilla Bean Pecan Pie,USA,Dessert,TRUE,pecan,flour,egg,butter,vanilla,FALSE,fd_us_pecan_pie,4320,51,192,6,30,4,Mastery,,,,,us_pecan_pie,"Pecan pie with real vanilla bean. Grandma's recipe, dressed for a gala."
+100,แมคแอนด์ชีสกุ้งมังกร,Lobster Mac and Cheese,USA,Main,FALSE,pasta,any_cheese,lobster,butter,parmesan,FALSE,fd_us_lobster_mac,4475,79,208,20,10,4,Mastery,,,chef_us,,us_mac_cheese,Mac and cheese with lobster and butter. Comfort food that got a raise.
+101,เบอร์เรียทาโก้เนื้อกวาง,Venison Birria Tacos,Mexico,Main,TRUE,tortilla,venison,chili,any_cheese,avocado,FALSE,fd_mx_birria,3945,97,250,98,35,4,Mastery,,,,,mx_birria_tacos,"Birria made with venison, cheese and avocado. A hunter's feast."
+102,เป็ดซอสโมเล่เนโกร,Duck Mole Negro,Mexico,Main,FALSE,duck,chocolate,chili,peanut,dates,FALSE,fd_mx_duck_mole,2595,73,212,89,15,4,Mastery,,,chef_mx,,mx_mole,"Duck in a dark mole of chili, chocolate and dates. Worth every hour."
+103,พาร์เฟต์สวนสายรุ้งฉบับเต็ม,Grand Rainbow Garden Parfait,House Special,Dessert,TRUE,yogurt,cherry,peach,honey,vanilla,FALSE,fd_house_parfait,3945,74,205,95,30,4,Mastery,,,,,house_rainbow_parfait,"The full rainbow: cherries, peaches, vanilla and honey. Too pretty to eat. Almost."
+104,ไก่ย่างของพ่อ ชุดเต็มโต๊ะ,"Father's Grilled Chicken, Full Table",House Special,Main,TRUE,chicken,glutinous_rice,green_papaya,chili,lime,FALSE,fd_house_fathers_chicken,3750,59,192,73,30,4,Mastery,,,,,house_fathers_chicken,"Dad's chicken with sticky rice, papaya salad and lime. Everyone's at the table again."
+105,ไข่นกกระทาทอด,Fried Quail Eggs,Thailand,Main,FALSE,quail_egg,,,,,FALSE,th_fried_quail_egg,130,15,42,0,0,1,Food Truck,,,,,,Tiny fried eggs with crispy edges. Impossible to eat just one.
+106,เนื้อแกะย่างยี่หร่า,Cumin Lamb Skewers,China,Main,FALSE,lamb,chili,,,,FALSE,cn_lamb_skewers,515,40,114,49,5,2,Monster Pages,,,,,,Lamb grilled with cumin and chili. Night-market smoke on a stick.
+107,ผัดเผ็ดหมูป่า,Spicy Stir-fried Wild Boar,Thailand,Main,FALSE,boar,curry_paste,holy_basil,,,FALSE,th_pad_ped_boar,635,60,141,36,5,2,Monster Pages,,,,,,Wild boar with curry paste and holy basil. Fiery and fearless.
+108,วุ้นกะทิสไลม์,Slime Coconut Jelly,House Special,Dessert,FALSE,slime_jelly,coconut,,,,FALSE,house_slime_coconut_jelly,340,35,106,85,0,1,Monster Pages,,,,,,"Wobbly slime jelly in coconut milk. Delicious, if you don't think about it."
 109,คาเปรเซ่,Caprese Salad,Italy,Main,FALSE,buffalo_mozzarella,tomato,basil,,,FALSE,it_caprese,1030,50,120,46,0,2,Chef Mail,3,2200,chef_it,"Dear friend,
 
 Giulia here, from the coast this time. I am on holiday near Naples, and I ate a salad so simple it made me cry a little.
@@ -257,4 +257,4 @@ Caprese is only three things: buffalo mozzarella, ripe tomato, fresh basil. The 
 
 Use mozzarella from buffalo milk, as fresh as you can find. Slice, layer, a little salt and oil. Do not cook anything.
 
-When the ingredients are honest, the cook only has to step aside.",
+When the ingredients are honest, the cook only has to step aside.",,"Tomato, mozzarella and basil. Three ingredients, nowhere to hide."

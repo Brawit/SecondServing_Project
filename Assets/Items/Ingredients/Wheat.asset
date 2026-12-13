@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Wheat
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E2A\u0E32\u0E25\u0E35"
   icon: {fileID: 0}
-  description: 
+  description: Golden and patient. Someday it will be bread, and it knows it.
   itemType: 0
   category: 9
   source: 5

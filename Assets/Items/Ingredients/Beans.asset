@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Beans
   nameTh: "\u0E16\u0E31\u0E48\u0E27 (\u0E14\u0E33/\u0E41\u0E14\u0E07)"
   icon: {fileID: 0}
-  description: 
+  description: Black and red beans. Small, filling and great at soaking up flavor.
   itemType: 0
   category: 21
   source: 5

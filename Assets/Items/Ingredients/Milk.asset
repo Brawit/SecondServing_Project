@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Milk
   nameTh: "\u0E19\u0E21"
   icon: {fileID: 0}
-  description: 
+  description: Fresh and creamy. Somebody's cow worked hard for this.
   itemType: 0
   category: 10
   source: 6

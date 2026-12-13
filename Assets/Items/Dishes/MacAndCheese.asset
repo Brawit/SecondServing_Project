@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Mac and Cheese
   nameTh: "\u0E41\u0E21\u0E04\u0E41\u0E2D\u0E19\u0E14\u0E4C\u0E0A\u0E35\u0E2A"
   icon: {fileID: 0}
-  description: 
+  description: Pasta drowned in melted cheese. Comfort food with zero apologies.
   itemType: 1
   category: 0
   source: 0

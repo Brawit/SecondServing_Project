@@ -1,0 +1,224 @@
+{
+ "warps": [
+  {
+   "name": "Warp_Land_South",
+   "arriveName": "Arrive_Village_North",
+   "x": 150.0,
+   "y": 55.5,
+   "w": 4,
+   "h": 1,
+   "toX": 150.0,
+   "toY": 43.5,
+   "toArea": "Village"
+  },
+  {
+   "name": "Warp_Village_North",
+   "arriveName": "Arrive_Land_South",
+   "x": 150.0,
+   "y": 46.5,
+   "w": 4,
+   "h": 1,
+   "toX": 150.0,
+   "toY": 58.5,
+   "toArea": "Land"
+  },
+  {
+   "name": "Warp_Village_South",
+   "arriveName": "Arrive_Meadow_North",
+   "x": 150.0,
+   "y": -2.5,
+   "w": 4,
+   "h": 1,
+   "toX": 150.0,
+   "toY": -13.5,
+   "toArea": "Meadow"
+  },
+  {
+   "name": "Warp_Meadow_North",
+   "arriveName": "Arrive_Village_South",
+   "x": 150.0,
+   "y": -10.5,
+   "w": 4,
+   "h": 1,
+   "toX": 150.0,
+   "toY": 0.5,
+   "toArea": "Village"
+  },
+  {
+   "name": "Warp_Meadow_South",
+   "arriveName": "Arrive_Forest_North",
+   "x": 150.0,
+   "y": -29.5,
+   "w": 4,
+   "h": 1,
+   "toX": 150.0,
+   "toY": -43.5,
+   "toArea": "Forest"
+  },
+  {
+   "name": "Warp_Forest_North",
+   "arriveName": "Arrive_Meadow_South",
+   "x": 150.0,
+   "y": -40.5,
+   "w": 4,
+   "h": 1,
+   "toX": 150.0,
+   "toY": -26.5,
+   "toArea": "Meadow"
+  },
+  {
+   "name": "Warp_Village_West",
+   "arriveName": "Arrive_Mountains_East",
+   "x": 118.5,
+   "y": 23.0,
+   "w": 1,
+   "h": 4,
+   "toX": 106.5,
+   "toY": 23.0,
+   "toArea": "Mountains"
+  },
+  {
+   "name": "Warp_Mountains_East",
+   "arriveName": "Arrive_Village_West",
+   "x": 109.5,
+   "y": 23.0,
+   "w": 1,
+   "h": 4,
+   "toX": 121.5,
+   "toY": 23.0,
+   "toArea": "Village"
+  },
+  {
+   "name": "Warp_Village_East",
+   "arriveName": "Arrive_Beach_West",
+   "x": 182.5,
+   "y": 23.0,
+   "w": 1,
+   "h": 4,
+   "toX": 193.5,
+   "toY": 23.0,
+   "toArea": "Beach"
+  },
+  {
+   "name": "Warp_Beach_West",
+   "arriveName": "Arrive_Village_East",
+   "x": 190.5,
+   "y": 23.0,
+   "w": 1,
+   "h": 4,
+   "toX": 179.5,
+   "toY": 23.0,
+   "toArea": "Village"
+  },
+  {
+   "name": "Warp_Land_West",
+   "arriveName": "Arrive_Mountains_NorthEast",
+   "x": 130.5,
+   "y": 72.0,
+   "w": 1,
+   "h": 4,
+   "toX": 106.5,
+   "toY": 38.0,
+   "toArea": "Mountains"
+  },
+  {
+   "name": "Warp_Mountains_NorthEast",
+   "arriveName": "Arrive_Land_West",
+   "x": 109.5,
+   "y": 38.0,
+   "w": 1,
+   "h": 4,
+   "toX": 133.5,
+   "toY": 72.0,
+   "toArea": "Land"
+  },
+  {
+   "name": "Warp_Land_East",
+   "arriveName": "Arrive_Beach_North",
+   "x": 169.5,
+   "y": 72.0,
+   "w": 1,
+   "h": 4,
+   "toX": 205.0,
+   "toY": 41.5,
+   "toArea": "Beach"
+  },
+  {
+   "name": "Warp_Beach_North",
+   "arriveName": "Arrive_Land_East",
+   "x": 205.0,
+   "y": 44.5,
+   "w": 4,
+   "h": 1,
+   "toX": 166.5,
+   "toY": 72.0,
+   "toArea": "Land"
+  },
+  {
+   "name": "Warp_Beach_South",
+   "arriveName": "Arrive_Forest_East",
+   "x": 205.0,
+   "y": -4.5,
+   "w": 4,
+   "h": 1,
+   "toX": 171.5,
+   "toY": -58.0,
+   "toArea": "Forest"
+  },
+  {
+   "name": "Warp_Forest_East",
+   "arriveName": "Arrive_Beach_South",
+   "x": 174.5,
+   "y": -58.0,
+   "w": 1,
+   "h": 4,
+   "toX": 205.0,
+   "toY": -1.5,
+   "toArea": "Beach"
+  },
+  {
+   "name": "Warp_Forest_West",
+   "arriveName": "Arrive_DeepForest_East",
+   "x": 125.5,
+   "y": -58.0,
+   "w": 1,
+   "h": 4,
+   "toX": 111.5,
+   "toY": -58.0,
+   "toArea": "DeepForest"
+  },
+  {
+   "name": "Warp_DeepForest_East",
+   "arriveName": "Arrive_Forest_West",
+   "x": 114.5,
+   "y": -58.0,
+   "w": 1,
+   "h": 4,
+   "toX": 128.5,
+   "toY": -58.0,
+   "toArea": "Forest"
+  },
+  {
+   "name": "Warp_Mountains_Cave",
+   "arriveName": "Arrive_Cave_South",
+   "x": 85.0,
+   "y": 30.6,
+   "w": 2,
+   "h": 0.8,
+   "toX": 85.0,
+   "toY": 55.5,
+   "toArea": "Cave"
+  },
+  {
+   "name": "Warp_Cave_South",
+   "arriveName": "Arrive_Mountains_Cave",
+   "x": 85.0,
+   "y": 52.5,
+   "w": 4,
+   "h": 1,
+   "toX": 85.0,
+   "toY": 28.5,
+   "toArea": "Mountains"
+  }
+ ]
+}

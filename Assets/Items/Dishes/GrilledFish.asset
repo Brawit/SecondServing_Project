@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Grilled Fish
   nameTh: "\u0E1B\u0E25\u0E32\u0E40\u0E1C\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Fish, fire, a pinch of salt. Some things don't need a plot twist.
   itemType: 1
   category: 0
   source: 0

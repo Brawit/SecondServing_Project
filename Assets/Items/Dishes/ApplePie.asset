@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Apple Pie
   nameTh: "\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25\u0E1E\u0E32\u0E22"
   icon: {fileID: 0}
-  description: 
+  description: Sweet apples under a golden crust. Smells like home before it's even
+    done.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Pad Thai
   nameTh: "\u0E1C\u0E31\u0E14\u0E44\u0E17\u0E22"
   icon: {fileID: 0}
-  description: 
+  description: Sweet, sour, nutty noodles. Everybody's first Thai dish, and nobody's
+    last.
   itemType: 1
   category: 0
   source: 0

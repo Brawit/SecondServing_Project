@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Kaki Fry
   nameTh: "\u0E2B\u0E2D\u0E22\u0E19\u0E32\u0E07\u0E23\u0E21\u0E17\u0E2D\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Crispy fried oysters. Even oyster skeptics come back for seconds.
   itemType: 1
   category: 0
   source: 0

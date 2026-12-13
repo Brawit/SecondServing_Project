@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Stir-fried Morning Glory
   nameTh: "\u0E1C\u0E31\u0E14\u0E1C\u0E31\u0E01\u0E1A\u0E38\u0E49\u0E07\u0E44\u0E1F\u0E41\u0E14\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Flash-fried over roaring flames. Watch the cook, not the fire.
   itemType: 1
   category: 0
   source: 0

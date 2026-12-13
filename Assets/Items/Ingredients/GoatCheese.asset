@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Goat Cheese
   nameTh: "\u0E0A\u0E35\u0E2A\u0E19\u0E21\u0E41\u0E1E\u0E30"
   icon: {fileID: 0}
-  description: 
+  description: Soft, tangy and crumbly. The goats are very proud.
   itemType: 0
   category: 26
   source: 8

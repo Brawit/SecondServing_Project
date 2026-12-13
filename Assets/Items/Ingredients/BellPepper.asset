@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Bell Pepper
   nameTh: "\u0E1E\u0E23\u0E34\u0E01\u0E2B\u0E27\u0E32\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: All the color of a chili with none of the attitude.
   itemType: 0
   category: 2
   source: 5

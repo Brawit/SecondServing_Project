@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Tofu
   nameTh: "\u0E40\u0E15\u0E49\u0E32\u0E2B\u0E39\u0E49"
   icon: {fileID: 0}
-  description: 
+  description: Soft bean curd that soaks up any flavor you give it. Very agreeable.
   itemType: 0
   category: 23
   source: 8

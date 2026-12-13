@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pandan Coconut Drink
   nameTh: "\u0E19\u0E49\u0E33\u0E43\u0E1A\u0E40\u0E15\u0E22\u0E01\u0E30\u0E17\u0E34\u0E2A\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Cool, green and gently sweet. A grandmother's answer to hot afternoons.
   itemType: 1
   category: 0
   source: 0

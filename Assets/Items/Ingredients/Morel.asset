@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Morel
   nameTh: "\u0E40\u0E2B\u0E47\u0E14\u0E21\u0E2D\u0E40\u0E23\u0E25"
   icon: {fileID: 0}
-  description: 
+  description: A rare honeycomb mushroom. Finding one makes your whole week.
   itemType: 0
   category: 17
   source: 0

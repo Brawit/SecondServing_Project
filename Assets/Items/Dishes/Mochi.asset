@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Mochi
   nameTh: "\u0E42\u0E21\u0E08\u0E34"
   icon: {fileID: 0}
-  description: 
+  description: Soft, chewy rice cake with sweet bean inside. Chew slowly.
   itemType: 1
   category: 0
   source: 0

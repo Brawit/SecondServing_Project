@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Egg
   nameTh: "\u0E44\u0E02\u0E48\u0E44\u0E01\u0E48"
   icon: {fileID: 0}
-  description: 
+  description: Fresh from the coop. Handle gently, it's had a big morning.
   itemType: 0
   category: 20
   source: 6

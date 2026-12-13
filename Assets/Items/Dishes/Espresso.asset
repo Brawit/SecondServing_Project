@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Espresso
   nameTh: "\u0E40\u0E2D\u0E2A\u0E40\u0E1B\u0E23\u0E2A\u0E42\u0E0B"
   icon: {fileID: 0}
-  description: 
+  description: Small, strong and serious. Not a drink, a decision.
   itemType: 1
   category: 0
   source: 0

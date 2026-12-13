@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Slime Coconut Jelly
   nameTh: "\u0E27\u0E38\u0E49\u0E19\u0E01\u0E30\u0E17\u0E34\u0E2A\u0E44\u0E25\u0E21\u0E4C"
   icon: {fileID: 0}
-  description: 
+  description: Wobbly slime jelly in coconut milk. Delicious, if you don't think
+    about it.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Matcha Latte
   nameTh: "\u0E21\u0E31\u0E17\u0E09\u0E30\u0E25\u0E32\u0E40\u0E15\u0E49"
   icon: {fileID: 0}
-  description: 
+  description: Earthy green tea with steamed milk. Calm, in a cup.
   itemType: 1
   category: 0
   source: 0

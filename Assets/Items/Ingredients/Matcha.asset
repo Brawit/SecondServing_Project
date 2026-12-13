@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Matcha
   nameTh: "\u0E21\u0E31\u0E17\u0E09\u0E30"
   icon: {fileID: 0}
-  description: 
+  description: Bright green tea powder. Whisk it until you feel calm.
   itemType: 0
   category: 24
   source: 9

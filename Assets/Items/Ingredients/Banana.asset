@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Banana
   nameTh: "\u0E01\u0E25\u0E49\u0E27\u0E22"
   icon: {fileID: 0}
-  description: 
+  description: Comes in its own wrapper. Nature's most convenient snack.
   itemType: 0
   category: 3
   source: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Tuna
   nameTh: "\u0E1B\u0E25\u0E32\u0E17\u0E39\u0E19\u0E48\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Big fish, big flavor. Best handled by someone who respects it.
   itemType: 0
   category: 18
   source: 1

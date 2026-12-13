@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Curry Paste
   nameTh: "\u0E1E\u0E23\u0E34\u0E01\u0E41\u0E01\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Pounded chili, herbs and spice. One spoon and the kitchen smells like
+    home.
   itemType: 0
   category: 23
   source: 8

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Peanut
   nameTh: "\u0E16\u0E31\u0E48\u0E27\u0E25\u0E34\u0E2A\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Not actually a nut, but nobody tells it. Roast for extra crunch.
   itemType: 0
   category: 5
   source: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Peach
   nameTh: "\u0E1E\u0E35\u0E0A"
   icon: {fileID: 0}
-  description: 
+  description: Soft, fuzzy and juicy. Smells like a summer afternoon.
   itemType: 0
   category: 3
   source: 5

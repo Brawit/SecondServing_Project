@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Candied Chestnuts
   nameTh: "\u0E40\u0E01\u0E32\u0E25\u0E31\u0E14\u0E04\u0E31\u0E48\u0E27\u0E19\u0E49\u0E33\u0E15\u0E32\u0E25"
   icon: {fileID: 0}
-  description: 
+  description: Chestnuts roasted with sugar. The village smells like this all winter.
   itemType: 1
   category: 0
   source: 0

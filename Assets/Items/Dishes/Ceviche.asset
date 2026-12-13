@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Ceviche
   nameTh: "\u0E40\u0E0B\u0E27\u0E34\u0E40\u0E0A\u0E48"
   icon: {fileID: 0}
-  description: 
+  description: Fresh fish 'cooked' in lime juice. Bright, sharp and refreshing.
   itemType: 1
   category: 0
   source: 0

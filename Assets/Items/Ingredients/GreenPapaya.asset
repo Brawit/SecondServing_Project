@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Green Papaya
   nameTh: "\u0E21\u0E30\u0E25\u0E30\u0E01\u0E2D\u0E14\u0E34\u0E1A"
   icon: {fileID: 0}
-  description: 
+  description: Unripe on purpose. Shred it, pound it, and it becomes something wonderful.
   itemType: 0
   category: 2
   source: 5

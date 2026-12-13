@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Spaghetti Aglio e Olio
   nameTh: "\u0E2A\u0E1B\u0E32\u0E40\u0E01\u0E15\u0E15\u0E35\u0E2D\u0E32\u0E25\u0E34\u0E42\u0E2D\u0E42\u0E2D\u0E25\u0E34\u0E42\u0E2D"
   icon: {fileID: 0}
-  description: 
+  description: Pasta, garlic, oil and chili. Midnight cooking at its finest.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Basil
   nameTh: "\u0E43\u0E1A\u0E42\u0E2B\u0E23\u0E30\u0E1E\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Sweet, peppery and very proud of it. Rub a leaf and the whole kitchen
+    notices.
   itemType: 0
   category: 1
   source: 0

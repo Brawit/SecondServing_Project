@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Rice
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E2A\u0E32\u0E23"
   icon: {fileID: 0}
-  description: 
+  description: The quiet hero of half the world's dinners. Never complains.
   itemType: 0
   category: 9
   source: 5

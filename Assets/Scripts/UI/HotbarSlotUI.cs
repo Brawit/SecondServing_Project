@@ -3,6 +3,7 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // ช่อง 1 ช่องของ Hotbar: ไอคอน จำนวน เลขปุ่ม และกรอบตอนถูกเลือก
@@ -56,6 +57,9 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
 
     [Tooltip("ขนาดตัวอักษรในกล่อง")]
     [Min(8f)] [SerializeField] private float tooltipFontSize = 22f;
+
+    [Tooltip("[description] ความกว้างสูงสุดของข้อความในกล่อง (หน่วยตาม Canvas) ยาวกว่านี้ = ขึ้นบรรทัดใหม่ / 0 = ไม่จำกัด")]
+    [Min(0f)] [SerializeField] private float tooltipMaxWidth = 420f;
 
     [Tooltip("ข้อความในกล่อง เมื่อวัตถุดิบนี้กินดิบไม่ได้")]
     [SerializeField] private string notEdibleRawText = "Can't be eaten raw.";
@@ -220,7 +224,7 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
         }
 
         lastTooltipText = content;
-        FloatingTooltip.Show(this, content, this, new Vector2(0f, 0f), tooltipOffset, tooltipFontSize);
+        FloatingTooltip.Show(this, content, this, new Vector2(0f, 0f), tooltipOffset, tooltipFontSize, tooltipMaxWidth);
     }
 
     private void HideTooltip()
@@ -271,12 +275,35 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
 
     // ---------- คลิก ----------
 
+    // [12 ธ.ค.] กระเป๋าที่เปิดอยู่ (หาครั้งเดียว)
+    private static InventoryUI cachedInventoryUI;
+
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Left)
+        if (eventData.button != PointerEventData.InputButton.Left)
         {
-            OnClicked?.Invoke(this);
+            return;
         }
+
+        // [12 ธ.ค.] เปิดกระเป๋าอยู่ + Shift + คลิกซ้าย = เอาของออกจากช่องนี้ (คู่กับ Shift + คลิกในกระเป๋า = ใส่)
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.shiftKey.isPressed && CurrentItem != null && hotbar != null && !IsLocked() && IsBagOpen())
+        {
+            Debug.Log($"Hotbar: Shift-click removed {CurrentItem.itemName} from slot {Index + 1}.");
+            hotbar.ClearSlot(Index);
+            return;
+        }
+
+        OnClicked?.Invoke(this);
+    }
+
+    private static bool IsBagOpen()
+    {
+        if (cachedInventoryUI == null)
+        {
+            cachedInventoryUI = FindFirstObjectByType<InventoryUI>(FindObjectsInactive.Include);
+        }
+        return cachedInventoryUI != null && cachedInventoryUI.IsOpen;
     }
 
     // ---------- ลากออกจากช่องนี้ ----------

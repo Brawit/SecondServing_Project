@@ -1,23 +1,37 @@
-﻿using System;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// [v2] แถว 1 แถวในแผงรายละเอียดของกระเป๋า = จาน 1 แบบ × 1 คุณภาพ เช่น "Salmon · Perfect x1"
-// - ปุ่ม Eat = กินจานแบบนี้ คุณภาพนี้ (InventoryUI เป็นคนเรียก PlayerStats.TryEat)
+// [v2] แถว 1 แถวในแผงรายละเอียดของกระเป๋า
+// [12 ธ.ค. รอบ 4 ผู้ใช้] แถวจาน = จาน 1 แบบ (เช่น "Salmon") มีปุ่มคุณภาพ 3 ปุ่ม Perfect / Good / OK พร้อมจำนวน (เดิม 1 แถวต่อแบบ × คุณภาพ ยาวจนทับคำอธิบาย)
+//   - แถวมี 2 บรรทัด: บรรทัดบน = ไอคอน + ชื่อแบบ + ปุ่ม Eat / บรรทัดล่าง = ปุ่มคุณภาพ 3 ปุ่ม
+//   - คลิกปุ่มคุณภาพ = เลือกคุณภาพนั้น (ปุ่ม Eat / การลาก ใช้คุณภาพที่เลือก) / ตอนเริ่ม = คุณภาพต่ำสุดที่มี (กินต่ำก่อน)
+//   - Shift + คลิกปุ่มคุณภาพ = เลือก + ใส่จานแบบนี้คุณภาพนี้ลง Hotbar
+//   - ลากจากปุ่มคุณภาพ = ลากคุณภาพนั้น / ลากจากที่อื่นของแถว = ลากคุณภาพที่เลือก
+//   - ปุ่มคุณภาพที่ไม่มีของ = จางและกดไม่ได้
+// แถววัตถุดิบ (Set) = บรรทัดเดียวแบบเดิม ไม่มีปุ่มคุณภาพ
+// - ปุ่ม Eat = กินจานแบบนี้ คุณภาพที่เลือก (InventoryUI เป็นคนเรียก PlayerStats.TryEat)
 // - ลากแถวไปวางที่ Hotbar ได้ (HotbarSlotUI.OnDrop อ่าน Item / Quality จากแถวนี้)
 // - ลากแถวที่ลากไม่ได้ = ส่งการลากต่อให้ Scroll View (เลื่อนรายการได้ตามเดิม)
-// - เอาเมาส์วางบนแถว = ส่ง OnHoverEnter / OnHoverExit (InventoryUI ใช้แสดงกล่องค่าฟื้นพลัง)
+// - เอาเมาส์วางบนแถว = ส่ง OnHoverEnter / OnHoverExit (InventoryUI ใช้แสดงกล่องค่าฟื้นพลัง ตามคุณภาพของปุ่มที่เมาส์ชี้ / ที่เลือก)
 // สร้างด้วยโค้ดทั้งหมด (Create) ไม่ต้องมี prefab
 public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
-    IPointerEnterHandler, IPointerExitHandler
+    IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     // จานที่แถวนี้แสดง (จานแม่หรือจานแบบ)
     public ItemData Item { get; private set; }
 
-    // คุณภาพของแถวนี้
+    // คุณภาพที่เลือกอยู่ (ใช้กับปุ่ม Eat / ลาก / Shift + คลิก)
     public DishQuality Quality { get; private set; }
+
+    // [12 ธ.ค. รอบ 4] คุณภาพสำหรับกล่องค่าฟื้นพลัง: เมาส์ชี้ปุ่มคุณภาพไหน = ปุ่มนั้น / ไม่ได้ชี้ = ที่เลือก
+    public DishQuality TooltipQuality => hoveredChip >= 0 ? ChipQualities[hoveredChip] : Quality;
+
+    // [12 ธ.ค. รอบ 4] ความสูงที่แถวนี้ใช้ (InventoryUI ใช้คิดความสูงของรายการ)
+    public float RowHeight => rowLayout != null ? rowLayout.preferredHeight : 0f;
 
     // ส่งสัญญาณเมื่อกดปุ่ม Eat
     public event Action<DishVariantRowUI> OnEatClicked;
@@ -26,12 +40,25 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     public event Action<DishVariantRowUI> OnHoverEnter;
     public event Action<DishVariantRowUI> OnHoverExit;
 
-    private bool isHovered;
+    // [12 ธ.ค.] ส่งสัญญาณเมื่อกด Shift ค้างแล้วคลิกซ้ายที่แถวหรือปุ่มคุณภาพ (InventoryUI ใส่ Item + Quality ลง Hotbar)
+    public event Action<DishVariantRowUI> OnShiftClicked;
 
+    // ลำดับปุ่มคุณภาพ ซ้ายไปขวา (ดีสุดก่อน เหมือนส่วนอื่นของเกม)
+    private static readonly DishQuality[] ChipQualities = DishQualityUtil.BestFirst;
+
+    private bool isHovered;
     private Image background;
     private Image iconImage;
     private TMP_Text labelText;
     private Button eatButton;
+    private LayoutElement rowLayout;
+    private GameObject chipRow;
+    private Button[] chipButtons;
+    private Image[] chipImages;
+    private TMP_Text[] chipTexts;
+    private readonly int[] chipCounts = new int[DishQualityUtil.Count];
+    private int hoveredChip = -1;
+    private float singleHeight;
 
     // กรอบไฮไลท์ตอนเมาส์วาง (ใส่ด้วยโค้ด)
     private HoverHighlight hover;
@@ -39,6 +66,12 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     private static readonly Color PlaceholderColor = new Color(0.6f, 0.6f, 0.6f, 1f);
     private static readonly Color RowColor = new Color(1f, 1f, 1f, 0.06f);
     private static readonly Color ButtonColor = new Color(0.32f, 0.55f, 0.35f, 1f);
+    private static readonly Color ChipColor = new Color(1f, 1f, 1f, 0.08f);
+    private static readonly Color ChipSelectedColor = new Color(1f, 1f, 1f, 0.32f);
+    private static readonly Color ChipEmptyTextColor = new Color(1f, 1f, 1f, 0.35f);
+
+    // ความสูงแถวจาน (2 บรรทัด) เทียบกับแถวบรรทัดเดียว
+    private const float VariantHeightFactor = 1.75f;
 
     // การลากครั้งนี้เป็นการลากจาน (true) หรือส่งต่อให้ Scroll View (false)
     private bool isDraggingItem;
@@ -49,7 +82,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
     // ---------- สร้าง ----------
 
-    // สร้างแถวใหม่ใต้ parent (font null = ฟอนต์ตั้งต้นของ TMP)
+    // สร้างแถวใหม่ใต้ parent (font null = ฟอนต์ตั้งต้นของ TMP) / height = ความสูงแถวบรรทัดเดียว
     public static DishVariantRowUI Create(Transform parent, TMP_FontAsset font, float height, float fontSize, string eatLabel)
     {
         GameObject go = new GameObject("DishVariantRow", typeof(RectTransform));
@@ -65,20 +98,36 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         rowLayout.minHeight = height;
         rowLayout.preferredHeight = height;
 
-        HorizontalLayoutGroup h = go.AddComponent<HorizontalLayoutGroup>();
-        h.padding = new RectOffset(6, 6, 4, 4);
+        // แถว = บรรทัดบน (ไอคอน + ชื่อ + Eat) และบรรทัดล่าง (ปุ่มคุณภาพ) เรียงลง
+        VerticalLayoutGroup v = go.AddComponent<VerticalLayoutGroup>();
+        v.padding = new RectOffset(6, 6, 4, 4);
+        v.spacing = 4f;
+        v.childAlignment = TextAnchor.UpperLeft;
+        v.childControlWidth = true;
+        v.childControlHeight = true;
+        v.childForceExpandWidth = true;
+        v.childForceExpandHeight = false;
+
+        float iconSize = Mathf.Max(16f, height - 10f);
+
+        // ---- บรรทัดบน ----
+        GameObject topGo = new GameObject("Top", typeof(RectTransform));
+        topGo.transform.SetParent(go.transform, false);
+        topGo.layer = go.layer;
+        HorizontalLayoutGroup h = topGo.AddComponent<HorizontalLayoutGroup>();
         h.spacing = 8f;
         h.childAlignment = TextAnchor.MiddleLeft;
         h.childControlWidth = true;
         h.childControlHeight = true;
         h.childForceExpandWidth = false;
         h.childForceExpandHeight = false;
-
-        float iconSize = Mathf.Max(16f, height - 10f);
+        LayoutElement topLayout = topGo.AddComponent<LayoutElement>();
+        topLayout.minHeight = iconSize;
+        topLayout.preferredHeight = iconSize;
 
         // ไอคอนจาน
         GameObject iconGo = new GameObject("Icon", typeof(RectTransform));
-        iconGo.transform.SetParent(go.transform, false);
+        iconGo.transform.SetParent(topGo.transform, false);
         iconGo.layer = go.layer;
         Image icon = iconGo.AddComponent<Image>();
         icon.raycastTarget = false;
@@ -88,9 +137,9 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         iconLayout.minHeight = iconSize;
         iconLayout.preferredHeight = iconSize;
 
-        // ข้อความ "Salmon · Perfect x1"
+        // ชื่อ เช่น "Salmon" (แถววัตถุดิบ = "Tomato x3")
         GameObject labelGo = new GameObject("Label", typeof(RectTransform));
-        labelGo.transform.SetParent(go.transform, false);
+        labelGo.transform.SetParent(topGo.transform, false);
         labelGo.layer = go.layer;
         TextMeshProUGUI label = labelGo.AddComponent<TextMeshProUGUI>();
         if (font != null) label.font = font;
@@ -106,7 +155,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
         // ปุ่ม Eat
         GameObject buttonGo = new GameObject("EatButton", typeof(RectTransform));
-        buttonGo.transform.SetParent(go.transform, false);
+        buttonGo.transform.SetParent(topGo.transform, false);
         buttonGo.layer = go.layer;
         Image buttonImage = buttonGo.AddComponent<Image>();
         buttonImage.color = ButtonColor;
@@ -117,39 +166,131 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         buttonLayout.preferredWidth = 72f;
         buttonLayout.minHeight = iconSize;
         buttonLayout.preferredHeight = iconSize;
+        CreateFillText(buttonGo.transform, font, fontSize, eatLabel);
 
-        GameObject buttonTextGo = new GameObject("Text", typeof(RectTransform));
-        buttonTextGo.transform.SetParent(buttonGo.transform, false);
-        buttonTextGo.layer = go.layer;
-        TextMeshProUGUI buttonText = buttonTextGo.AddComponent<TextMeshProUGUI>();
-        if (font != null) buttonText.font = font;
-        buttonText.fontSize = fontSize;
-        buttonText.alignment = TextAlignmentOptions.Center;
-        buttonText.raycastTarget = false;
-        buttonText.text = eatLabel;
-        RectTransform btrt = buttonText.rectTransform;
-        btrt.anchorMin = Vector2.zero;
-        btrt.anchorMax = Vector2.one;
-        btrt.offsetMin = Vector2.zero;
-        btrt.offsetMax = Vector2.zero;
+        // ---- บรรทัดล่าง: ปุ่มคุณภาพ ----
+        float chipHeight = Mathf.Max(16f, height * (VariantHeightFactor - 1f) - 4f);
+        GameObject chipRowGo = new GameObject("Qualities", typeof(RectTransform));
+        chipRowGo.transform.SetParent(go.transform, false);
+        chipRowGo.layer = go.layer;
+        HorizontalLayoutGroup ch = chipRowGo.AddComponent<HorizontalLayoutGroup>();
+        ch.spacing = 6f;
+        ch.childAlignment = TextAnchor.MiddleLeft;
+        ch.childControlWidth = true;
+        ch.childControlHeight = true;
+        ch.childForceExpandWidth = true;
+        ch.childForceExpandHeight = true;
+        LayoutElement chipRowLayout = chipRowGo.AddComponent<LayoutElement>();
+        chipRowLayout.minHeight = chipHeight;
+        chipRowLayout.preferredHeight = chipHeight;
 
         DishVariantRowUI row = go.AddComponent<DishVariantRowUI>();
+        row.chipButtons = new Button[ChipQualities.Length];
+        row.chipImages = new Image[ChipQualities.Length];
+        row.chipTexts = new TMP_Text[ChipQualities.Length];
+
+        for (int i = 0; i < ChipQualities.Length; i++)
+        {
+            GameObject chipGo = new GameObject($"Quality_{DishQualityUtil.Label(ChipQualities[i])}", typeof(RectTransform));
+            chipGo.transform.SetParent(chipRowGo.transform, false);
+            chipGo.layer = go.layer;
+            Image chipImage = chipGo.AddComponent<Image>();
+            chipImage.color = ChipColor;
+            Button chipButton = chipGo.AddComponent<Button>();
+            chipButton.targetGraphic = chipImage;
+            chipButton.transition = Selectable.Transition.None;
+            LayoutElement chipLayout = chipGo.AddComponent<LayoutElement>();
+            chipLayout.flexibleWidth = 1f;
+            chipLayout.minHeight = chipHeight;
+
+            TMP_Text chipText = CreateFillText(chipGo.transform, font, fontSize * 0.8f, "");
+
+            int index = i;
+            chipButton.onClick.AddListener(() => row.HandleChipClicked(index));
+            ChipHover chipHover = chipGo.AddComponent<ChipHover>();
+            chipHover.Setup(row, index);
+
+            row.chipButtons[i] = chipButton;
+            row.chipImages[i] = chipImage;
+            row.chipTexts[i] = chipText;
+        }
+
         row.background = bg;
         row.iconImage = icon;
         row.labelText = label;
         row.eatButton = button;
+        row.rowLayout = rowLayout;
+        row.chipRow = chipRowGo;
+        row.singleHeight = height;
         button.onClick.AddListener(row.HandleEatClicked);
         row.hover = HoverHighlight.Ensure(go);
         return row;
     }
 
+    // ข้อความเต็มพื้นที่ของปุ่ม
+    private static TMP_Text CreateFillText(Transform parent, TMP_FontAsset font, float fontSize, string text)
+    {
+        GameObject textGo = new GameObject("Text", typeof(RectTransform));
+        textGo.transform.SetParent(parent, false);
+        textGo.layer = parent.gameObject.layer;
+        TextMeshProUGUI tmp = textGo.AddComponent<TextMeshProUGUI>();
+        if (font != null) tmp.font = font;
+        tmp.fontSize = fontSize;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.overflowMode = TextOverflowModes.Ellipsis;
+        tmp.richText = true;
+        tmp.raycastTarget = false;
+        tmp.text = text;
+        RectTransform rt = tmp.rectTransform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        return tmp;
+    }
+
     // ---------- ตั้งค่าการแสดงผล ----------
 
+    // แถวบรรทัดเดียว (วัตถุดิบ) ไม่มีปุ่มคุณภาพ
     public void Set(ItemData item, DishQuality quality, string text)
     {
         Item = item;
         Quality = quality;
+        hoveredChip = -1;
+        SetHeight(singleHeight);
+        if (chipRow != null) chipRow.SetActive(false);
 
+        ApplyCommon(item, text);
+    }
+
+    // [12 ธ.ค. รอบ 4] แถวจาน 1 แบบ: counts[q] = จำนวนของคุณภาพ q (ใช้เลขของ DishQuality เป็นตำแหน่ง)
+    // จานเดิม + คุณภาพที่เลือกไว้ยังมีของ = เลือกเหมือนเดิม / ไม่งั้น = คุณภาพต่ำสุดที่มี
+    public void SetVariant(ItemData item, string label, int[] counts)
+    {
+        bool keepSelection = item == Item && chipRow != null && chipRow.activeSelf &&
+                             counts != null && counts[(int)Quality] > 0;
+
+        Item = item;
+        for (int q = 0; q < chipCounts.Length; q++)
+        {
+            chipCounts[q] = counts != null && q < counts.Length ? counts[q] : 0;
+        }
+
+        if (!keepSelection)
+        {
+            Quality = LowestOwnedQuality();
+        }
+
+        SetHeight(singleHeight * VariantHeightFactor);
+        if (chipRow != null) chipRow.SetActive(true);
+        RefreshChips();
+
+        ApplyCommon(item, label);
+    }
+
+    private void ApplyCommon(ItemData item, string text)
+    {
         if (iconImage != null)
         {
             Sprite icon = item != null ? item.icon : null;
@@ -174,11 +315,92 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         hover.Interactable = item != null;
     }
 
+    private void SetHeight(float height)
+    {
+        if (rowLayout == null) return;
+        rowLayout.minHeight = height;
+        rowLayout.preferredHeight = height;
+    }
+
+    // คุณภาพต่ำสุดที่มีของ (ไม่มีเลย = Good)
+    private DishQuality LowestOwnedQuality()
+    {
+        for (int q = 0; q < chipCounts.Length; q++)
+        {
+            if (chipCounts[q] > 0) return (DishQuality)q;
+        }
+        return DishQuality.Good;
+    }
+
+    // ข้อความ / สี / กดได้ ของปุ่มคุณภาพทุกปุ่ม
+    private void RefreshChips()
+    {
+        if (chipButtons == null) return;
+
+        for (int i = 0; i < chipButtons.Length; i++)
+        {
+            DishQuality q = ChipQualities[i];
+            int n = chipCounts[(int)q];
+            bool has = n > 0;
+
+            chipButtons[i].interactable = has;
+            chipImages[i].color = has && q == Quality ? ChipSelectedColor : ChipColor;
+            chipTexts[i].text = has ? $"{DishQualityUtil.ColoredLabel(q)} x{n}" : $"{DishQualityUtil.Label(q)} x0";
+            chipTexts[i].color = has ? Color.white : ChipEmptyTextColor;
+        }
+    }
+
+    // เลือกคุณภาพจากปุ่มที่ i (ไม่มีของ = ไม่ทำอะไร) คืน true ถ้าเลือกได้
+    private bool SelectChip(int index)
+    {
+        if (chipButtons == null || index < 0 || index >= ChipQualities.Length)
+        {
+            return false;
+        }
+
+        DishQuality q = ChipQualities[index];
+        if (chipCounts[(int)q] <= 0)
+        {
+            return false;
+        }
+
+        Quality = q;
+        RefreshChips();
+        return true;
+    }
+
+    private void HandleChipClicked(int index)
+    {
+        if (Item == null || !SelectChip(index))
+        {
+            return;
+        }
+
+        // Shift + คลิกปุ่มคุณภาพ = ใส่ Hotbar ด้วย
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.shiftKey.isPressed && CanDragToHotbar)
+        {
+            OnShiftClicked?.Invoke(this);
+        }
+    }
+
     private void HandleEatClicked()
     {
         if (Item != null)
         {
             OnEatClicked?.Invoke(this);
+        }
+    }
+
+    // ---------- คลิกแถว ----------
+
+    // Shift + คลิกซ้ายที่แถว (นอกปุ่ม) = ใส่คุณภาพที่เลือกอยู่ลง Hotbar
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (eventData.button == PointerEventData.InputButton.Left && keyboard != null && keyboard.shiftKey.isPressed && CanDragToHotbar)
+        {
+            OnShiftClicked?.Invoke(this);
         }
     }
 
@@ -198,7 +420,21 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         }
 
         isHovered = false;
+        hoveredChip = -1;
         OnHoverExit?.Invoke(this);
+    }
+
+    // ปุ่มคุณภาพบอกว่าเมาส์เข้า / ออก (-1 = ไม่ได้ชี้ปุ่มไหน)
+    private void SetHoveredChip(int index, bool entered)
+    {
+        if (entered)
+        {
+            hoveredChip = index;
+        }
+        else if (hoveredChip == index)
+        {
+            hoveredChip = -1;
+        }
     }
 
     // ---------- ลากไป Hotbar ----------
@@ -209,6 +445,13 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
         if (isDraggingItem)
         {
+            // เริ่มลากบนปุ่มคุณภาพ = ลากคุณภาพนั้น (ปุ่มที่ไม่มีของ = ใช้คุณภาพที่เลือกอยู่)
+            int chip = ChipAt(eventData.pressPosition, eventData.pressEventCamera);
+            if (chip >= 0)
+            {
+                SelectChip(chip);
+            }
+
             DragIconUI.Begin(this, Item, eventData.position);
             return;
         }
@@ -256,6 +499,25 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         }
     }
 
+    // ปุ่มคุณภาพที่อยู่ใต้จุดบนจอ (-1 = ไม่มี / แถวบรรทัดเดียว)
+    private int ChipAt(Vector2 screenPoint, Camera eventCamera)
+    {
+        if (chipButtons == null || chipRow == null || !chipRow.activeSelf)
+        {
+            return -1;
+        }
+
+        for (int i = 0; i < chipButtons.Length; i++)
+        {
+            RectTransform rt = (RectTransform)chipButtons[i].transform;
+            if (RectTransformUtility.RectangleContainsScreenPoint(rt, screenPoint, eventCamera))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     // ถ้าแถวถูกซ่อนระหว่างลาก (เช่น กินจนหมด / ปิดกระเป๋า) ให้ซ่อนไอคอนที่ลอยอยู่
     private void OnDisable()
     {
@@ -265,11 +527,37 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             DragIconUI.End();
         }
 
+        hoveredChip = -1;
+
         // แถวถูกซ่อนตอนเมาส์ยังวางอยู่ (เช่น กินจนหมด / เปลี่ยนจาน) = ถือว่าเมาส์ออกแล้ว
         if (isHovered)
         {
             isHovered = false;
             OnHoverExit?.Invoke(this);
+        }
+    }
+
+    // ---------- ตัวช่วย: ปุ่มคุณภาพบอกแถวว่าเมาส์ชี้อยู่ ----------
+
+    private class ChipHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        private DishVariantRowUI owner;
+        private int index;
+
+        public void Setup(DishVariantRowUI row, int chipIndex)
+        {
+            owner = row;
+            index = chipIndex;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (owner != null) owner.SetHoveredChip(index, true);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (owner != null) owner.SetHoveredChip(index, false);
         }
     }
 }

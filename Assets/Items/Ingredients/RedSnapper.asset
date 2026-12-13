@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Red Snapper
   nameTh: "\u0E1B\u0E25\u0E32\u0E01\u0E30\u0E1E\u0E07\u0E41\u0E14\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: A handsome red fish with sweet, firm meat. Very photogenic.
   itemType: 0
   category: 18
   source: 1

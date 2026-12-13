@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Tilapia
   nameTh: "\u0E1B\u0E25\u0E32\u0E19\u0E34\u0E25"
   icon: {fileID: 0}
-  description: 
+  description: A gentle freshwater fish that tastes good in almost anything.
   itemType: 0
   category: 18
   source: 1

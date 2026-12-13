@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Mango Pomelo Sago
   nameTh: "\u0E2A\u0E32\u0E04\u0E39\u0E21\u0E30\u0E21\u0E48\u0E27\u0E07\u0E2A\u0E49\u0E21\u0E42\u0E2D"
   icon: {fileID: 0}
-  description: 
+  description: Mango, pomelo and coconut in a chilled bowl. Summer's favorite dessert.
   itemType: 1
   category: 0
   source: 0

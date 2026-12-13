@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Egg Fried Rice
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E1C\u0E31\u0E14\u0E44\u0E02\u0E48"
   icon: {fileID: 0}
-  description: 
+  description: Yesterday's rice, today's hero. Wok heat does the rest.
   itemType: 1
   category: 0
   source: 0

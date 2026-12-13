@@ -69,6 +69,13 @@ public class ForageItem : MonoBehaviour, IInteractable
 
         Debug.Log($"Collected: {itemData.itemName} x{amount}");
 
+        // [12 ธ.ค. รอบ 4] ใส่ Hotbar ให้ด้วย (มีอยู่แล้ว = ช่องเดิม / ใหม่ = ช่องว่างถัดไป)
+        Hotbar hotbar = inventory.GetComponent<Hotbar>();
+        if (hotbar != null)
+        {
+            hotbar.AddPickedUp(itemData);
+        }
+
         // [เก็บของ] แอนิเมชันแบบ Stardew: คัดลอกภาพไปเล่นก่อน แล้วค่อยลบของจริง
         // (กระเป๋าเต็ม = ออกไปก่อนถึงตรงนี้ → ไม่มีแอนิเมชัน ไม่หยุดเดิน)
         PickupAnimator animator = inventory.GetComponent<PickupAnimator>();

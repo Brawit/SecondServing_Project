@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Xiao Long Bao
   nameTh: "\u0E40\u0E2A\u0E35\u0E48\u0E22\u0E27\u0E2B\u0E25\u0E07\u0E40\u0E1B\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Delicate dumplings filled with hot soup. Bite small, sip carefully.
   itemType: 1
   category: 0
   source: 0

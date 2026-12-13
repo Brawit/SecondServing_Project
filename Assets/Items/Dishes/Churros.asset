@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Churros
   nameTh: "\u0E0A\u0E39\u0E42\u0E23\u0E2A"
   icon: {fileID: 0}
-  description: 
+  description: Crispy fried dough with chocolate for dipping. Dangerously snackable.
   itemType: 1
   category: 0
   source: 0

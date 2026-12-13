@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Mango
   nameTh: "\u0E21\u0E30\u0E21\u0E48\u0E27\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Sticky hands are a fair price. Ask anyone in Lanternrest.
   itemType: 0
   category: 3
   source: 0

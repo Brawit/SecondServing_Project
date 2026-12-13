@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lemon
   nameTh: "\u0E40\u0E25\u0E21\u0E2D\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: When life gives you these, you already know what to do.
   itemType: 0
   category: 3
   source: 0

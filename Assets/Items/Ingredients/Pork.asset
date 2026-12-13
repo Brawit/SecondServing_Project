@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pork
   nameTh: "\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E2B\u0E21\u0E39"
   icon: {fileID: 0}
-  description: 
+  description: Rich and savory. A good cut makes even a simple stir-fry feel special.
   itemType: 0
   category: 7
   source: 7

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Bananas in Coconut Milk
   nameTh: "\u0E01\u0E25\u0E49\u0E27\u0E22\u0E1A\u0E27\u0E0A\u0E0A\u0E35"
   icon: {fileID: 0}
-  description: 
+  description: Soft bananas in warm, sweet coconut milk. A gentle little dessert.
   itemType: 1
   category: 0
   source: 0

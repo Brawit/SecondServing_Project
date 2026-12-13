@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Fried Quail Eggs
   nameTh: "\u0E44\u0E02\u0E48\u0E19\u0E01\u0E01\u0E23\u0E30\u0E17\u0E32\u0E17\u0E2D\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Tiny fried eggs with crispy edges. Impossible to eat just one.
   itemType: 1
   category: 0
   source: 0

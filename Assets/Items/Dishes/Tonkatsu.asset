@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Tonkatsu
   nameTh: "\u0E17\u0E07\u0E04\u0E31\u0E15\u0E2A\u0E36"
   icon: {fileID: 0}
-  description: 
+  description: Crispy breaded pork with shredded cabbage. That crunch is the whole
+    point.
   itemType: 1
   category: 0
   source: 0

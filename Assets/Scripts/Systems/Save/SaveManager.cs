@@ -307,6 +307,12 @@ public class SaveManager : MonoBehaviour
             PopularDishes.Instance.CaptureState(data, data.day);
         }
 
+        // [เฟอร์นิเจอร์] ตำแหน่ง ทิศ และชิ้นที่เก็บอยู่
+        if (FurnitureManager.Instance != null)
+        {
+            FurnitureManager.Instance.CaptureState(data);
+        }
+
         // [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร
         if (playerHotbar != null)
         {
@@ -566,6 +572,12 @@ public class SaveManager : MonoBehaviour
         if (PopularDishes.Instance != null)
         {
             PopularDishes.Instance.RestoreState(data);
+        }
+
+        // 4.8) [เฟอร์นิเจอร์] ตำแหน่งเฟอร์นิเจอร์ (เซฟเก่าไม่มีรายการ = ใช้ตำแหน่งในฉาก)
+        if (FurnitureManager.Instance != null)
+        {
+            FurnitureManager.Instance.RestoreState(data);
         }
 
         // 5) [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร

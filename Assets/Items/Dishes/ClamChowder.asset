@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Clam Chowder
   nameTh: "\u0E04\u0E25\u0E31\u0E21\u0E40\u0E0A\u0E32\u0E40\u0E14\u0E2D\u0E23\u0E4C"
   icon: {fileID: 0}
-  description: 
+  description: Thick, creamy soup full of clams and potatoes. A warm coat in a bowl.
   itemType: 1
   category: 0
   source: 0

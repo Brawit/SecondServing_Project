@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lobster Mac and Cheese
   nameTh: "\u0E41\u0E21\u0E04\u0E41\u0E2D\u0E19\u0E14\u0E4C\u0E0A\u0E35\u0E2A\u0E01\u0E38\u0E49\u0E07\u0E21\u0E31\u0E07\u0E01\u0E23"
   icon: {fileID: 0}
-  description: 
+  description: Mac and cheese with lobster and butter. Comfort food that got a raise.
   itemType: 1
   category: 0
   source: 0

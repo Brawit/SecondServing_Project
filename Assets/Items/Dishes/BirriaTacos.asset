@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Birria Tacos
   nameTh: "\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E40\u0E23\u0E35\u0E22\u0E17\u0E32\u0E42\u0E01\u0E49"
   icon: {fileID: 0}
-  description: 
+  description: Slow-cooked beef with melted cheese. Dip it in the broth. Trust us.
   itemType: 1
   category: 0
   source: 0

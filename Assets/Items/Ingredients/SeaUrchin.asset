@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Sea Urchin
   nameTh: "\u0E2B\u0E2D\u0E22\u0E40\u0E21\u0E48\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: A spiky ball hiding golden treasure. Sweet, creamy and rare.
   itemType: 0
   category: 19
   source: 1

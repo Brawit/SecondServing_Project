@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Morel Omurice
   nameTh: "\u0E42\u0E2D\u0E21\u0E38\u0E44\u0E23\u0E0B\u0E4C\u0E40\u0E2B\u0E47\u0E14\u0E21\u0E2D\u0E40\u0E23\u0E25"
   icon: {fileID: 0}
-  description: 
+  description: Omurice with butter and rare morels. The hug got an upgrade.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pumpkin
   nameTh: "\u0E1F\u0E31\u0E01\u0E17\u0E2D\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Heavy, round and full of autumn. Carrying one home counts as exercise.
   itemType: 0
   category: 2
   source: 5

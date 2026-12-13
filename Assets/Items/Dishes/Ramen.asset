@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Ramen
   nameTh: "\u0E23\u0E32\u0E40\u0E21\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Rich broth, springy noodles, a perfect egg. Slurping is polite here.
   itemType: 1
   category: 0
   source: 0

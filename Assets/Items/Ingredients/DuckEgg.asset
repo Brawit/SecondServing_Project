@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Duck Egg
   nameTh: "\u0E44\u0E02\u0E48\u0E40\u0E1B\u0E47\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Bigger and richer than a chicken egg. Great for congee and desserts.
   itemType: 0
   category: 20
   source: 6

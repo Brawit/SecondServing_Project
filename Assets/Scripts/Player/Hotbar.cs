@@ -136,9 +136,96 @@ public class Hotbar : MonoBehaviour
             return false;
         }
 
-        return item.itemType == ItemType.Weapon ||
-               item.itemType == ItemType.Tool ||
-               item.IsEdible;
+        // [12 ธ.ค. รอบ 4 ผู้ใช้] ใส่ได้ทุกชนิด (รวมวัตถุดิบที่กินไม่ได้ ไว้ถือไปให้ของขวัญ / ส่งเควสให้ NPC)
+        return true;
+    }
+
+    // [13 ธ.ค. รอบ 4 งาน 4 ผู้ใช้] ช่องจานหมวด: สลับไปจานแบบถัดไป (direction +1 / -1) ของสูตรเดียวกัน ในคุณภาพเดียวกับช่อง
+    // - เรียงตามชื่อวัตถุดิบของแบบ (A → Z) วนรอบ
+    // - นับเฉพาะแบบที่มีของในคุณภาพนั้น (ช่องไม่ระบุคุณภาพ = คุณภาพใดก็ได้) และไม่ได้อยู่ช่องอื่นด้วยคุณภาพเดียวกัน
+    // - คืน false = ช่องนี้ไม่ใช่จานหมวด (ผู้เรียกใช้การเลื่อนแบบปกติแทน) / true = จัดการแล้ว (newItem = null ถ้าไม่มีแบบอื่นให้สลับ)
+    public bool CycleDishVariant(int index, int direction, out ItemData newItem)
+    {
+        newItem = null;
+        ItemData item = GetSlot(index);
+        if (item == null || item.itemType != ItemType.Dish || inventory == null)
+        {
+            return false;
+        }
+
+        RecipeData recipe = DishPricing.RecipeOf(item);
+        if (recipe == null || !recipe.HasCategorySlot)
+        {
+            return false;
+        }
+
+        DishQuality? quality = qualities[index];
+        List<ItemData> candidates = new List<ItemData>();
+        foreach (ItemData variant in DishVariantRegistry.DishItemsIn(recipe, inventory))
+        {
+            if (variant == item)
+            {
+                continue;
+            }
+
+            int count = quality.HasValue ? inventory.GetCount(variant, quality.Value) : inventory.GetCount(variant);
+            if (count > 0 && IndexOf(variant, quality) < 0)
+            {
+                candidates.Add(variant);
+            }
+        }
+
+        if (candidates.Count == 0)
+        {
+            return true;
+        }
+
+        // แบบปัจจุบันอยู่ในรายการด้วย (ถึงจะหมดแล้วก็ตาม) เพื่อหาตำแหน่งถัดไป
+        candidates.Add(item);
+        candidates.Sort((a, b) => string.Compare(VariantSortName(a), VariantSortName(b), System.StringComparison.OrdinalIgnoreCase));
+
+        int current = candidates.IndexOf(item);
+        int next = ((current + direction) % candidates.Count + candidates.Count) % candidates.Count;
+        newItem = candidates[next];
+
+        slots[index] = newItem;
+        qualities[index] = quality;
+        OnSlotsChanged?.Invoke();
+        return true;
+    }
+
+    // ชื่อที่ใช้เรียง: ชื่อวัตถุดิบของแบบ / จานแม่ = ชื่อจาน
+    private static string VariantSortName(ItemData dish)
+    {
+        return dish.variantIngredient != null ? dish.variantIngredient.itemName : dish.itemName;
+    }
+
+    // [12 ธ.ค. รอบ 4 ผู้ใช้] เก็บของจากโลกแล้ว: ชนิดนี้อยู่ใน Hotbar แล้ว (คุณภาพใดก็ได้) = นับรวมช่องเดิม / ยังไม่อยู่ = ใส่ช่องว่างช่องแรก
+    // Hotbar เต็ม = อยู่ในกระเป๋าอย่างเดียว / คืนเลขช่อง (-1 = ไม่ได้ใส่)
+    public int AddPickedUp(ItemData item)
+    {
+        if (item == null || !CanAssign(item))
+        {
+            return -1;
+        }
+
+        int existing = IndexOf(item);
+        if (existing >= 0)
+        {
+            return existing;
+        }
+
+        for (int i = 0; i < SlotCount; i++)
+        {
+            if (slots[i] == null)
+            {
+                SetSlot(i, item);
+                Debug.Log($"Hotbar: Picked up {item.itemName}, added to slot {i + 1}.");
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     // ใส่ไอเทมลงช่อง ถ้าไอเทมนี้อยู่ช่องอื่นอยู่แล้ว จะย้ายมา (ช่องเดิมว่าง) / คุณภาพ = ไม่ระบุ

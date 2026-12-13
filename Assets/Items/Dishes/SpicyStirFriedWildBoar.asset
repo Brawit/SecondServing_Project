@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Spicy Stir-fried Wild Boar
   nameTh: "\u0E1C\u0E31\u0E14\u0E40\u0E1C\u0E47\u0E14\u0E2B\u0E21\u0E39\u0E1B\u0E48\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Wild boar with curry paste and holy basil. Fiery and fearless.
   itemType: 1
   category: 0
   source: 0

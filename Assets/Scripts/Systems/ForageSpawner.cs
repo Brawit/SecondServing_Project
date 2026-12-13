@@ -14,6 +14,12 @@ public class ForageSpawner : MonoBehaviour
     [Tooltip("Tilemap สิ่งกีดขวาง ของจะไม่เกิดบนช่องที่มี Tile ในนี้")]
     [SerializeField] private Tilemap obstaclesTilemap;
 
+    [Tooltip("[V3] Tilemap รายละเอียดพื้น (World_Detail) ใช้กันของงอกบนถนน บันได สะพาน (เว้นว่างได้)")]
+    [SerializeField] private Tilemap detailTilemap;
+
+    [Tooltip("[V3] Tile บน Detail Tilemap ที่ของห้ามงอกทับ (เช่น ถนน บันได สะพาน)")]
+    [SerializeField] private TileBase[] noSpawnTiles;
+
     [Header("References")]
     [Tooltip("ตัวผู้เล่น ใช้กันไม่ให้ของเกิดทับช่องที่ผู้เล่นยืน (เว้นว่างได้)")]
     [SerializeField] private Transform player;
@@ -24,6 +30,9 @@ public class ForageSpawner : MonoBehaviour
     [Header("Placement")]
     [Tooltip("จำนวนครั้งสูงสุดที่ลองสุ่มตำแหน่งต่อของหนึ่งชิ้น")]
     [SerializeField] private int maxAttemptsPerItem = 30;
+
+    [Tooltip("[V3] ไม่งอกทับหรือหลังต้นไม้ บ้าน หิน (วัตถุที่มี Collider ทึบ) ภายในกี่ช่องเหนือวัตถุ เพราะภาพวัตถุจะบังของ (0 = กันแค่ช่องที่ทับ)")]
+    [Min(0f)] [SerializeField] private float hiddenBehindCells = 3f;
 
     [Header("Debug")]
     [Tooltip("พิมพ์สรุปจำนวนของที่เกิดในแต่ละโซนลง Console")]
@@ -37,6 +46,9 @@ public class ForageSpawner : MonoBehaviour
 
     // ช่องที่มีของวางอยู่แล้ว ใช้กันไม่ให้ของซ้อนกันในช่องเดียว
     private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>();
+
+    // ผลการตรวจวัตถุทึบ (ใช้ซ้ำ ไม่สร้างใหม่ทุกครั้ง)
+    private readonly List<Collider2D> objectHits = new List<Collider2D>();
 
     // วันล่าสุดที่ประมวลผลไปแล้ว (0 = ยังไม่เคย) ใช้กันไม่ให้งอกซ้ำในวันเดียวกัน
     private int lastProcessedDay = 0;
@@ -297,6 +309,22 @@ public class ForageSpawner : MonoBehaviour
             return false;
         }
 
+        // [V3] ต้องไม่ใช่ถนน บันได สะพาน
+        if (detailTilemap != null && noSpawnTiles != null && noSpawnTiles.Length > 0)
+        {
+            TileBase detail = detailTilemap.GetTile(cell);
+            if (detail != null && System.Array.IndexOf(noSpawnTiles, detail) >= 0)
+            {
+                return false;
+            }
+        }
+
+        // [V3] ต้องไม่ทับหรืออยู่หลังต้นไม้ บ้าน หิน
+        if (IsBlockedByObject(cell))
+        {
+            return false;
+        }
+
         // ต้องยังไม่มีของวางอยู่
         if (occupiedCells.Contains(cell))
         {
@@ -310,6 +338,36 @@ public class ForageSpawner : MonoBehaviour
         }
 
         return true;
+    }
+
+    // [V3] มีวัตถุทึบ (ต้นไม้ บ้าน หิน) ในช่องนี้หรือใต้ช่องนี้ลงไปไม่เกิน hiddenBehindCells ช่องไหม
+    // ไม่นับ: Trigger, Tilemap (ตรวจจาก tile แล้ว), ของป่าด้วยกัน, ตัวละครที่เคลื่อนที่ได้ (ผู้เล่น)
+    private bool IsBlockedByObject(Vector3Int cell)
+    {
+        Vector2 center = groundTilemap.GetCellCenterWorld(cell);
+        Vector2 boxSize = new Vector2(0.8f, 0.8f + hiddenBehindCells);
+        Vector2 boxCenter = new Vector2(center.x, center.y - hiddenBehindCells * 0.5f);
+
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.useTriggers = false;
+        Physics2D.OverlapBox(boxCenter, boxSize, 0f, filter, objectHits);
+
+        foreach (Collider2D hit in objectHits)
+        {
+            if (hit == null || hit.GetComponent<Tilemap>() != null || hit.GetComponent<ForageItem>() != null)
+            {
+                continue;
+            }
+
+            if (hit.attachedRigidbody != null && hit.attachedRigidbody.bodyType == RigidbodyType2D.Dynamic)
+            {
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     // แปลงตำแหน่งในโลกเป็นพิกัดช่องของ Tilemap พื้น (บังคับ z = 0 เพราะ Tile ถูกวาดที่ชั้น 0)
@@ -386,6 +444,7 @@ public class ForageSpawner : MonoBehaviour
         RebuildOccupiedCells();
 
         int restored = 0;
+        int skippedOutsideZone = 0;
 
         foreach (GroundItemSave save in savedItems)
         {
@@ -409,6 +468,13 @@ public class ForageSpawner : MonoBehaviour
 
             Vector3Int cell = new Vector3Int(save.cellX, save.cellY, 0);
 
+            // [V3] เซฟก่อนย้ายโซนมาแผนที่ใหม่: ของอยู่นอกโซนแล้ว ให้ข้าม (โซนจะงอกของใหม่เองทุกเช้า)
+            if (!zone.ContainsPoint(groundTilemap.GetCellCenterWorld(cell)))
+            {
+                skippedOutsideZone++;
+                continue;
+            }
+
             // ถ้าแผนที่เปลี่ยนไปจนช่องนี้วางไม่ได้แล้ว ให้ข้าม (ไม่เช็กผู้เล่น เพราะผู้เล่นยังไม่ได้เดิน)
             if (!IsCellValid(cell, false))
             {
@@ -422,7 +488,7 @@ public class ForageSpawner : MonoBehaviour
 
         if (logSpawns)
         {
-            Debug.Log($"ForageSpawner: Restored {restored}/{savedItems.Count} ground items from save.");
+            Debug.Log($"ForageSpawner: Restored {restored}/{savedItems.Count} ground items from save ({skippedOutsideZone} skipped: zone was moved).");
         }
     }
 

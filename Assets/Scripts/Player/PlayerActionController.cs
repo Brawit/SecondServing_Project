@@ -63,6 +63,12 @@ public class PlayerActionController : MonoBehaviour
     [Tooltip("กลับทิศลูกกลิ้งเมาส์ (เลื่อนลง = ช่องซ้าย)")]
     [SerializeField] private bool invertScroll = false;
 
+    [Tooltip("[13 ธ.ค.] ข้อความตอน Shift + ลูกล้อ สลับแบบจานหมวดใน Hotbar ({0} = ชื่อจาน, {1} = คุณภาพ / ไม่ระบุ = ว่าง)")]
+    [SerializeField] private string variantSwitchedFormat = "{0}{1}";
+
+    [Tooltip("[13 ธ.ค.] ข้อความตอนไม่มีแบบอื่นให้สลับ ({0} = ชื่อจาน)")]
+    [SerializeField] private string noOtherVariantFormat = "No other kind of {0} to switch to.";
+
     [Header("Messages")]
     [Tooltip("ข้อความตอนกดใช้ของระหว่างเปิดร้าน")]
     [SerializeField] private string lockedMessage = "Hotbar is locked while the shop is open.";
@@ -74,6 +80,7 @@ public class PlayerActionController : MonoBehaviour
     [SerializeField] private string noItemLeftFormat = "No {0} left.";
 
     private Hotbar hotbar;
+    private PlayerController playerController;
     private PlayerStats stats;
     private InventoryUI inventoryUI;
     private PlayerInteractor interactor; // [A2] ถามว่าคลิกขวาถูกใช้กับของแล้วหรือยัง
@@ -107,6 +114,7 @@ public class PlayerActionController : MonoBehaviour
     {
         hotbar = GetComponent<Hotbar>();
         stats = GetComponent<PlayerStats>();
+        playerController = GetComponent<PlayerController>();
         interactor = GetComponent<PlayerInteractor>();
     }
 
@@ -167,9 +175,45 @@ public class PlayerActionController : MonoBehaviour
                 // เลื่อนขึ้น = ช่องขวา (ปรับกลับทิศได้ใน Inspector)
                 int direction = scroll > 0f ? 1 : -1;
                 if (invertScroll) direction = -direction;
+
+                // [13 ธ.ค. รอบ 4 งาน 4] Shift + ลูกล้อ ที่ช่องจานหมวด = สลับแบบ (วัตถุดิบ) ในคุณภาพเดียวกัน ไม่เปลี่ยนช่อง
+                bool shift = keyboard != null && keyboard.shiftKey.isPressed;
+                if (shift && TryCycleSelectedVariant(direction))
+                {
+                    return;
+                }
+
                 hotbar.SelectOffset(direction);
             }
         }
+    }
+
+    // [13 ธ.ค.] สลับแบบจานหมวดในช่องที่เลือก คืน false = ช่องนี้ไม่ใช่จานหมวด
+    private bool TryCycleSelectedVariant(int direction)
+    {
+        ItemData before = hotbar.SelectedItem;
+        if (!hotbar.CycleDishVariant(hotbar.SelectedIndex, direction, out ItemData newItem))
+        {
+            return false;
+        }
+
+        // Shift ครั้งนี้ใช้สลับแบบแล้ว ไม่ต้องสลับเดิน/วิ่ง
+        if (playerController != null)
+        {
+            playerController.CancelShiftRunToggle();
+        }
+
+        if (newItem == null)
+        {
+            NotificationUI.Post(string.Format(noOtherVariantFormat, before != null ? before.itemName : ""));
+            return true;
+        }
+
+        DishQuality? quality = hotbar.SelectedQuality;
+        string qualityText = quality.HasValue ? $" · {DishQualityUtil.ColoredLabel(quality.Value)}" : "";
+        NotificationUI.Post(string.Format(variantSwitchedFormat, newItem.itemName, qualityText));
+        Debug.Log($"PlayerAction: Hotbar slot {hotbar.SelectedIndex + 1} switched to {newItem.itemName}.");
+        return true;
     }
 
     // ---------- ใช้ของ ----------

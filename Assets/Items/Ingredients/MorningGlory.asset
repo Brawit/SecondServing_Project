@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Morning Glory
   nameTh: "\u0E1C\u0E31\u0E01\u0E1A\u0E38\u0E49\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Grows by the water and cooks in seconds. Flash-fry it over big flames.
   itemType: 0
   category: 2
   source: 0

@@ -66,6 +66,10 @@ public class SalesLedger : MonoBehaviour
     // จานในกล่องที่ปิดยอดไปแล้ววันนี้ (ปกติ 0 จนกว่าจะจบวัน / Debug: Sell Box Now)
     public int DishesShippedToday { get; private set; }
 
+    // [2.7] ของที่ขายให้ร้านของชำวันนี้ทีละรายการ ให้หน้าสรุปวันแยกหัวข้อ
+    private readonly List<SaleRecord> storeSalesToday = new List<SaleRecord>();
+    public IReadOnlyList<SaleRecord> StoreSalesToday => storeSalesToday;
+
     // ชื่อเสียงจากการขายที่ให้ไปแล้ววันนี้ (กันให้ซ้ำ)
     public int ReputationGrantedToday { get; private set; }
 
@@ -218,6 +222,7 @@ public class SalesLedger : MonoBehaviour
         else Debug.LogWarning("SalesLedger: No PlayerWallet in the scene. Money was not added.");
 
         ShopIncomeToday += total;
+        DaySales.Add(storeSalesToday, item, quality, UnitSellPrice(item, quality), amount, SaleChannel.Store); // [2.7]
         if (Inventory.TracksQuality(item)) DishesSoldDirectToday += amount;
 
         Debug.Log($"SalesLedger: Sold {item.itemName} ({DishQualityUtil.Label(quality)}) x{amount} for {total}. Dishes counted today: {DishesCountedToday}.");
@@ -313,6 +318,7 @@ public class SalesLedger : MonoBehaviour
     private void HandleDayStarted(int day)
     {
         ShopIncomeToday = 0;
+        storeSalesToday.Clear();
         DishesSoldDirectToday = 0;
         DishesShippedToday = 0;
         ReputationGrantedToday = 0;

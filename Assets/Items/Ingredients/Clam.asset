@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Clam
   nameTh: "\u0E2B\u0E2D\u0E22"
   icon: {fileID: 0}
-  description: 
+  description: Keeps its mouth shut until it's cooked. Then it's all flavor.
   itemType: 0
   category: 19
   source: 1

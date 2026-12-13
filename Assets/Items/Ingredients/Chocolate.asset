@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Chocolate
   nameTh: "\u0E0A\u0E47\u0E2D\u0E01\u0E42\u0E01\u0E41\u0E25\u0E15"
   icon: {fileID: 0}
-  description: 
+  description: Imported, dark and dangerous to leave in the kitchen unsupervised.
   itemType: 0
   category: 24
   source: 9

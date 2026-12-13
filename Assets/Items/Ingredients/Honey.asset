@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Honey
   nameTh: "\u0E19\u0E49\u0E33\u0E1C\u0E36\u0E49\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Liquid gold from very busy bees. Say thank you to them.
   itemType: 0
   category: 11
   source: 6

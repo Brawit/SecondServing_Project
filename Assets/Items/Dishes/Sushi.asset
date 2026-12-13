@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Sushi
   nameTh: "\u0E0B\u0E39\u0E0A\u0E34"
   icon: {fileID: 0}
-  description: 
+  description: Vinegared rice and fresh fish. Small bites, big respect.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Cherry
   nameTh: "\u0E40\u0E0A\u0E2D\u0E23\u0E4C\u0E23\u0E35"
   icon: {fileID: 0}
-  description: 
+  description: Small, sweet and usually in pairs. Watch out for the pit.
   itemType: 0
   category: 3
   source: 5

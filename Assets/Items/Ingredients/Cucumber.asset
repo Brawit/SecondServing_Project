@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Cucumber
   nameTh: "\u0E41\u0E15\u0E07\u0E01\u0E27\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Cool, crisp and mostly water. The calmest thing in the garden.
   itemType: 0
   category: 2
   source: 5

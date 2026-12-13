@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Eel
   nameTh: "\u0E1B\u0E25\u0E32\u0E44\u0E2B\u0E25"
   icon: {fileID: 0}
-  description: 
+  description: Slippery, strong and rich. Catching one is a story you'll tell for
+    years.
   itemType: 0
   category: 18
   source: 1

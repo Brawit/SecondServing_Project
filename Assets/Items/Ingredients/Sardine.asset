@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Sardine
   nameTh: "\u0E1B\u0E25\u0E32\u0E0B\u0E32\u0E23\u0E4C\u0E14\u0E35\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: Tiny, oily and full of flavor. Usually travels with friends.
   itemType: 0
   category: 18
   source: 1

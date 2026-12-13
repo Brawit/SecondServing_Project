@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Quail Egg
   nameTh: "\u0E44\u0E02\u0E48\u0E19\u0E01\u0E01\u0E23\u0E30\u0E17\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Tiny speckled eggs. Cute enough to feel bad about cooking.
   itemType: 0
   category: 20
   source: 6

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Corn
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E42\u0E1E\u0E14"
   icon: {fileID: 0}
-  description: A corn form something fantasy
+  description: Sweet, crunchy and full of ears. It has heard everything.
   itemType: 0
   category: 2
   source: 5

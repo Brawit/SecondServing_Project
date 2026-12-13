@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Fiddlehead Fern
   nameTh: "\u0E1C\u0E31\u0E01\u0E01\u0E39\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: A young fern still rolled up tight. Pick it before it unfurls its
+    opinions.
   itemType: 0
   category: 2
   source: 0

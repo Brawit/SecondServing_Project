@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Tomato Egg Stir-fry
   nameTh: "\u0E1C\u0E31\u0E14\u0E21\u0E30\u0E40\u0E02\u0E37\u0E2D\u0E40\u0E17\u0E28\u0E43\u0E2A\u0E48\u0E44\u0E02\u0E48"
   icon: {fileID: 0}
-  description: 
+  description: Sweet tomato, fluffy egg. Every home has its own version.
   itemType: 1
   category: 0
   source: 0

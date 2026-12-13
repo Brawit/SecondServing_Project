@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pasta
   nameTh: "\u0E1E\u0E32\u0E2A\u0E15\u0E49\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Dried Italian pasta. Boil it in water as salty as the sea.
   itemType: 0
   category: 23
   source: 8

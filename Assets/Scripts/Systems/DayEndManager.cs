@@ -32,6 +32,9 @@ public class DaySummaryData
     // [2.6b] รายได้ข้ามคืน (กล่องขาย) เข้ากระเป๋าตอนสรุป
     public int OvernightIncome;
 
+    // [2.7] ทุกรายการที่ขายวันนี้ (ร้านอาหาร + ร้านของชำ + กล่องขาย) ให้หน้าสรุปแยกหัวข้อแบบ Stardew (ทิปแยกอยู่ที่ Tips)
+    public List<SaleRecord> Sales = new List<SaleRecord>();
+
     // [2.6b] ขายของให้ร้านของชำวันนี้ (ได้เงินไปแล้วตอนขาย แค่สรุป)
     public int StoreSales;
 
@@ -40,6 +43,9 @@ public class DaySummaryData
 
     // [2.6] เงินรวมหลังสรุป
     public int Money;
+
+    // [2.7] ค่าในหลอดชื่อเสียงตอนเริ่มเติม (หน้าสรุปครั้งก่อน / ไม่มี = ค่าตอนนี้ - ชื่อเสียงที่ได้วันนี้)
+    public int ReputationBefore;
 }
 
 // ตัวจัดการการจบวัน: นอน/สลบ -> [v2 งาน 3] หน้าจอก่อนสรุป (DayEndScreens) -> หน้าสรุป -> เซฟ (ผ่าน OnDayEnded) -> วันใหม่ 06:00 -> ย้ายผู้เล่นไปจุดตื่น
@@ -96,6 +102,10 @@ public class DayEndManager : MonoBehaviour
     private List<IDayEndScreen> tonightScreens;
     private int tonightScreenIndex;
     private DaySummaryData pendingSummary;
+
+    // [2.7] ค่าหลอดชื่อเสียงในหน้าสรุปครั้งก่อน (-1 = ยังไม่มี เช่น เพิ่งเริ่มเกม/โหลดเซฟ) ให้หลอดเติมจากค่านี้
+    private int lastSummaryReputation = -1;
+    private int lastSummaryLevel = -1;
 
     private void Awake()
     {
@@ -257,11 +267,19 @@ public class DayEndManager : MonoBehaviour
             data.ShopIncome = customers.EarnedToday;
             data.Tips = customers.TipsToday;
             data.ReputationGained = customers.ReputationToday;
+            data.Sales.AddRange(customers.SalesToday); // [2.7]
         }
         // [2.6b] ปิดยอดกล่องขายข้ามคืน + ชื่อเสียงจากการขาย (ต้องทำก่อนอ่านหลอดชื่อเสียงและเงิน)
         SalesLedger ledger = SalesLedger.Instance;
         if (ledger != null)
         {
+            // [2.7] จดรายการในกล่องก่อนปิดยอด (SettleDay ล้างกล่องทิ้ง) + ของที่ขายให้ร้านของชำ
+            foreach (BoxEntry entry in ledger.Box)
+            {
+                DaySales.Add(data.Sales, entry.item, entry.quality, SalesLedger.UnitSellPrice(entry.item, entry.quality), entry.amount, SaleChannel.Box);
+            }
+            data.Sales.AddRange(ledger.StoreSalesToday);
+
             ledger.SettleDay(out int overnightIncome, out int salesReputation);
             data.OvernightIncome = overnightIncome;
             data.SalesReputation = salesReputation;
@@ -278,6 +296,16 @@ public class DayEndManager : MonoBehaviour
             data.BarFull = progress.IsBarFull && !progress.IsMaxLevel;
         }
         data.Money = PlayerWallet.Instance != null ? PlayerWallet.Instance.Money : 0;
+
+        // [2.7] หลอดเติมจากค่าในหน้าสรุปครั้งก่อน (รวมชื่อเสียงจากทุกทาง เช่น Debug / จดหมาย)
+        // ไม่มีค่าครั้งก่อน / เลเวลเปลี่ยน / หลอดลดลง (จ้างช่าง) = ค่าตอนนี้ - ชื่อเสียงที่ได้วันนี้
+        bool hasLast = lastSummaryReputation >= 0 && lastSummaryLevel == data.ShopLevel && lastSummaryReputation <= data.Reputation;
+        data.ReputationBefore = hasLast ? lastSummaryReputation : Mathf.Max(0, data.Reputation - data.ReputationGained);
+        lastSummaryReputation = data.Reputation;
+        lastSummaryLevel = data.ShopLevel;
+
+        // [2.7] รายการขายแยกหัวข้อ (ตรวจยอดกับหน้าสรุปได้ใน Console)
+        Debug.Log(DaySales.Describe(data.Sales, data.Tips));
 
         // [v2 งาน 3] หน้าจอก่อนสรุปวัน (ความชำนาญ เฟส 3 → ค้นพบ Fine-dining) แล้วค่อยหน้าสรุป
         pendingSummary = data;

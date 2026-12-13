@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Omurice
   nameTh: "\u0E42\u0E2D\u0E21\u0E38\u0E44\u0E23\u0E0B\u0E4C"
   icon: {fileID: 0}
-  description: 
+  description: Fried rice tucked under a soft omelette blanket. A hug you can eat.
   itemType: 1
   category: 0
   source: 0

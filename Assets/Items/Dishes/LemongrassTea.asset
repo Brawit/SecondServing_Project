@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lemongrass Tea
   nameTh: "\u0E19\u0E49\u0E33\u0E15\u0E30\u0E44\u0E04\u0E23\u0E49"
   icon: {fileID: 0}
-  description: 
+  description: Fragrant, warm and calming. Tastes like a nap in a hammock.
   itemType: 1
   category: 0
   source: 0

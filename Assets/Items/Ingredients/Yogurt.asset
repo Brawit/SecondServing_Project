@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Yogurt
   nameTh: "\u0E42\u0E22\u0E40\u0E01\u0E34\u0E23\u0E4C\u0E15"
   icon: {fileID: 0}
-  description: 
+  description: Tangy, creamy and full of good little helpers.
   itemType: 0
   category: 10
   source: 8

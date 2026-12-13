@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Fried Chicken
   nameTh: "\u0E44\u0E01\u0E48\u0E17\u0E2D\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Crunchy outside, juicy inside. Loud enough to hear across the room.
   itemType: 1
   category: 0
   source: 0

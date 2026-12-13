@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Ginger
   nameTh: "\u0E02\u0E34\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Knobbly, warming and a little bossy. Good for soups and stubborn colds.
   itemType: 0
   category: 1
   source: 0

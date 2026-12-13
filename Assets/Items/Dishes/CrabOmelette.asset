@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Crab Omelette
   nameTh: "\u0E44\u0E02\u0E48\u0E40\u0E08\u0E35\u0E22\u0E27\u0E1B\u0E39"
   icon: {fileID: 0}
-  description: 
+  description: A golden, puffy omelette stuffed with crab. Worth the queue.
   itemType: 1
   category: 0
   source: 0

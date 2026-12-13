@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lemonade
   nameTh: "\u0E40\u0E25\u0E21\u0E2D\u0E19\u0E40\u0E19\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Sour, sweet and ice-cold. The taste of a summer stand.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Unadon
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E1B\u0E25\u0E32\u0E44\u0E2B\u0E25"
   icon: {fileID: 0}
-  description: 
+  description: Glazed grilled eel over rice. Strength for hot summer days.
   itemType: 1
   category: 0
   source: 0

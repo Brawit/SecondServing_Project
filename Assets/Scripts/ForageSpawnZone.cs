@@ -98,6 +98,15 @@ public class ForageSpawnZone : MonoBehaviour
         return new Vector3(center.x + x, center.y + y, 0f);
     }
 
+    // จุดนี้อยู่ในกล่องโซนไหม (ใช้ตอนโหลดเซฟ กันของที่จดไว้ก่อนย้ายโซนไปโผล่ในแผนที่เก่า)
+    public bool ContainsPoint(Vector3 worldPosition)
+    {
+        // เผื่อครึ่งช่อง เพราะของวางที่กลางช่อง แต่จุดสุ่มอยู่ตรงไหนของช่องก็ได้
+        const float margin = 0.5f;
+        Vector3 offset = worldPosition - transform.position;
+        return Mathf.Abs(offset.x) <= size.x * 0.5f + margin && Mathf.Abs(offset.y) <= size.y * 0.5f + margin;
+    }
+
     // หา Prefab ในตารางสุ่มที่ให้ไอเทมรหัสนี้ (ใช้ตอนโหลดเซฟ) คืนค่า null ถ้าไม่เจอ
     public ForageItem FindPrefabByItemId(string itemId)
     {

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Quesadilla
   nameTh: "\u0E40\u0E04\u0E0B\u0E32\u0E14\u0E34\u0E22\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: A tortilla folded over melted cheese. The cheese pull is mandatory.
   itemType: 1
   category: 0
   source: 0

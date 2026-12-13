@@ -112,6 +112,15 @@ public class SaveData
     public List<string> popularRecipeIds = new List<string>();
     // เมนูนิยมของเมื่อวาน (ไว้กันซ้ำตอนสุ่มวันถัดไป)
     public List<string> popularYesterdayIds = new List<string>();
+
+    // [v9 เฟอร์นิเจอร์ 11 ธ.ค.] เฟอร์นิเจอร์ทุกชิ้น ลำดับเดียวกันทุกรายการ (เพิ่มต่อท้ายใน v9: เซฟเก่าไม่มี = ใช้ตำแหน่งในฉาก)
+    // รหัสชิ้น / รหัสไอเทม / ช่องมุมซ้ายล่าง / ทิศ (0, 1) / วางอยู่ (false = อยู่ในกระเป๋า)
+    public List<string> furnitureIds = new List<string>();
+    public List<string> furnitureItemIds = new List<string>();
+    public List<int> furnitureX = new List<int>();
+    public List<int> furnitureY = new List<int>();
+    public List<int> furnitureRotations = new List<int>();
+    public List<bool> furniturePlaced = new List<bool>();
 }
 
 // ของหนึ่งชนิดในกระเป๋า

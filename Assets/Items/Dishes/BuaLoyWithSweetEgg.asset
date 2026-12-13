@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Bua Loy with Sweet Egg
   nameTh: "\u0E1A\u0E31\u0E27\u0E25\u0E2D\u0E22\u0E44\u0E02\u0E48\u0E2B\u0E27\u0E32\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: Chewy rice balls in warm coconut milk, with a sweet egg hiding inside.
   itemType: 1
   category: 0
   source: 0

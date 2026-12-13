@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Goat Milk
   nameTh: "\u0E19\u0E21\u0E41\u0E1E\u0E30"
   icon: {fileID: 0}
-  description: 
+  description: Fresh milk with a slight tang. The goats won't stop talking about
+    it.
   itemType: 0
   category: 10
   source: 6

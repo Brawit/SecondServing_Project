@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pecan
   nameTh: "\u0E1E\u0E35\u0E41\u0E04\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: A buttery nut from far away. Pie is its true calling.
   itemType: 0
   category: 24
   source: 9

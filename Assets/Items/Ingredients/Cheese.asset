@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Cheese
   nameTh: "\u0E0A\u0E35\u0E2A"
   icon: {fileID: 0}
-  description: 
+  description: Aged with patience. Melts beautifully, smells interesting.
   itemType: 0
   category: 26
   source: 8

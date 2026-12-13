@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Chili
   nameTh: "\u0E1E\u0E23\u0E34\u0E01"
   icon: {fileID: 0}
-  description: 
+  description: Small but loud. Handle with care, and never rub your eyes afterward.
   itemType: 0
   category: 22
   source: 5

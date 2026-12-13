@@ -53,6 +53,22 @@ public class DaySummaryUI : MonoBehaviour
     [Tooltip("{0} = เงินรวม")]
     [SerializeField] private string moneyFormat = "Money   {0}";
 
+    [Header("Cozy Window (2.7)")]
+    [Tooltip("ใช้หน้าต่างสรุปแบบ cozy ที่สร้างด้วยโค้ด (เอาติ๊กออก = กลับไปใช้หน้าต่างเดิมในฉาก)")]
+    [SerializeField] private bool useCozyWindow = true;
+
+    [Tooltip("สีและขนาดของหน้าต่าง cozy (แก้ระหว่าง Play แล้วนอนอีกรอบจะเห็นผล ยกเว้นสีกรอบ/ริบบิ้นที่สร้างครั้งแรกครั้งเดียว)")]
+    [SerializeField] private CozySummaryStyle cozyStyle = new CozySummaryStyle();
+
+    [Tooltip("ข้อความของหน้าต่าง cozy (ใช้ Title Format / บรรทัดนอน สลบ ร้าน จากช่องด้านบนร่วมกัน)")]
+    [SerializeField] private CozySummaryText cozyText = new CozySummaryText();
+
+    [Tooltip("ตัวคั่นระหว่างบรรทัดนอน/สลบ กับบรรทัดร้าน ใต้หัวหน้าต่าง")]
+    [SerializeField] private string cozySubtitleSeparator = "   ·   ";
+
+    // [2.7] หน้าต่าง cozy (สร้างครั้งแรกที่เปิด)
+    private CozySummaryWindow cozyWindow;
+
     // หน้าต่างเปิดอยู่หรือไม่
     public bool IsOpen { get; private set; }
 
@@ -84,6 +100,11 @@ public class DaySummaryUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (cozyWindow != null)
+        {
+            Destroy(cozyWindow.gameObject);
+        }
+
         if (continueButton != null)
         {
             continueButton.onClick.RemoveListener(Close);
@@ -106,6 +127,16 @@ public class DaySummaryUI : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
         {
+            return;
+        }
+
+        // [2.7] หน้ารายละเอียด: Esc = กลับหน้าหลัก / Space Enter ไม่ปิดหน้าต่าง (ปิดได้จากหน้าหลักเท่านั้น)
+        if (cozyWindow != null && cozyWindow.IsShowingDetails)
+        {
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                HandleCozyBack();
+            }
             return;
         }
 
@@ -140,7 +171,9 @@ public class DaySummaryUI : MonoBehaviour
 
         IsOpen = true;
         openedAt = Time.unscaledTime;
-        SetVisible(true);
+        // [2.7] หน้าต่าง cozy = หน้าต่างเดิมในฉากไม่เปิด
+        bool cozy = useCozyWindow && ShowCozy(data);
+        SetVisible(!cozy);
         Debug.Log($"DaySummaryUI: Showing summary for day {data.Day}.");
     }
 
@@ -191,6 +224,55 @@ public class DaySummaryUI : MonoBehaviour
         return sb.ToString();
     }
 
+    // [2.7] เปิดหน้าต่าง cozy (สร้างครั้งแรก) คืนค่า true ถ้าเปิดได้
+    private bool ShowCozy(DaySummaryData data)
+    {
+        if (cozyWindow == null)
+        {
+            TMP_FontAsset font = bodyText != null ? bodyText.font : null;
+            cozyWindow = CozySummaryWindow.Create(cozyStyle, cozyText, font);
+            cozyWindow.OnContinueClicked += HandleCozyContinue;
+            cozyWindow.OnCategoryClicked += HandleCozyCategory;
+            cozyWindow.OnBackClicked += HandleCozyBack;
+        }
+
+        string reason = data.Reason == DayEndReason.PassedOut ? passedOutLine : sleptLine;
+        string shop = data.OpenedShop ? shopOpenedLine : shopNotOpenedLine;
+        cozyWindow.ShowMain(data, string.Format(titleFormat, data.Day), reason + cozySubtitleSeparator + shop);
+        return true;
+    }
+
+    // ปุ่ม Continue ของหน้าต่าง cozy (รอเวลาเดียวกับคีย์บอร์ด)
+    private void HandleCozyContinue()
+    {
+        if (!IsOpen || Time.unscaledTime - openedAt < inputDelaySeconds)
+        {
+            return;
+        }
+
+        Close();
+    }
+
+    // [2.7] คลิกหัวข้อรายได้ = หน้ารายละเอียด (เลื่อนไปหัวข้อนั้น)
+    private void HandleCozyCategory(SaleCategory category)
+    {
+        if (!IsOpen || cozyWindow == null)
+        {
+            return;
+        }
+
+        cozyWindow.ShowDetails(category);
+    }
+
+    // [2.7] ปุ่ม Back / Esc = กลับหน้าหลัก
+    private void HandleCozyBack()
+    {
+        if (cozyWindow != null)
+        {
+            cozyWindow.ShowMainPage();
+        }
+    }
+
     public void Close()
     {
         if (!IsOpen)
@@ -200,6 +282,10 @@ public class DaySummaryUI : MonoBehaviour
 
         IsOpen = false;
         SetVisible(false);
+        if (cozyWindow != null)
+        {
+            cozyWindow.Hide();
+        }
         Debug.Log("DaySummaryUI: Closed.");
 
         // เคลียร์ก่อนเรียก กันถูกเรียกซ้ำ

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lobster Saffron Risotto
   nameTh: "\u0E23\u0E34\u0E0B\u0E2D\u0E15\u0E42\u0E15\u0E01\u0E38\u0E49\u0E07\u0E21\u0E31\u0E07\u0E01\u0E23\u0E2B\u0E0D\u0E49\u0E32\u0E1D\u0E23\u0E31\u0E48\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: Golden saffron risotto crowned with lobster. Very fancy, very creamy.
   itemType: 1
   category: 0
   source: 0

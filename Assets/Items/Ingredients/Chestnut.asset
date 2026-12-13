@@ -16,7 +16,8 @@ MonoBehaviour:
   itemName: Chestnut
   nameTh: "\u0E40\u0E01\u0E32\u0E25\u0E31\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Spiky shell, sweet inside. Roast them and the whole village smells
+    cozy.
   itemType: 0
   category: 5
   source: 0

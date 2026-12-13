@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Lime
   nameTh: "\u0E21\u0E30\u0E19\u0E32\u0E27"
   icon: {fileID: 0}
-  description: 
+  description: Small, green and full of sour opinions. A squeeze fixes almost anything.
   itemType: 0
   category: 3
   source: 0

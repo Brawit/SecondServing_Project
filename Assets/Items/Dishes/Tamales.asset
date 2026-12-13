@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Tamales
   nameTh: "\u0E17\u0E32\u0E21\u0E32\u0E40\u0E25\u0E2A"
   icon: {fileID: 0}
-  description: 
+  description: Corn dough and spicy pork steamed in a husk. A gift you unwrap.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Saffron
   nameTh: "\u0E2B\u0E0D\u0E49\u0E32\u0E1D\u0E23\u0E31\u0E48\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: Red threads worth more than gold by weight. Use a tiny pinch.
   itemType: 0
   category: 24
   source: 9

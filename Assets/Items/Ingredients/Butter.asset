@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Butter
   nameTh: "\u0E40\u0E19\u0E22"
   icon: {fileID: 0}
-  description: 
+  description: Makes everything golden. A little more is never really a mistake.
   itemType: 0
   category: 10
   source: 8

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Mapo Tofu
   nameTh: "\u0E40\u0E15\u0E49\u0E32\u0E2B\u0E39\u0E49\u0E2B\u0E21\u0E48\u0E32\u0E42\u0E1C\u0E27"
   icon: {fileID: 0}
-  description: 
+  description: Silky tofu in a fiery, tingly sauce. Brave spoons only.
   itemType: 1
   category: 0
   source: 0

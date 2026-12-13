@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Salmon
   nameTh: "\u0E1B\u0E25\u0E32\u0E41\u0E0B\u0E25\u0E21\u0E2D\u0E19"
   icon: {fileID: 0}
-  description: 
+  description: Rich, pink and a strong swimmer. It swam upstream to be here.
   itemType: 0
   category: 18
   source: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Duck Egg Congee
   nameTh: "\u0E42\u0E08\u0E4A\u0E01\u0E44\u0E02\u0E48\u0E40\u0E1B\u0E47\u0E14"
   icon: {fileID: 0}
-  description: 
+  description: Silky rice porridge with a rich duck egg. Perfect for slow mornings.
   itemType: 1
   category: 0
   source: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Kung Pao Chicken
   nameTh: "\u0E44\u0E01\u0E48\u0E1C\u0E31\u0E14\u0E01\u0E07\u0E40\u0E1B\u0E48\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Spicy, nutty, a little sweet. Chili and peanuts in perfect agreement.
   itemType: 1
   category: 0
   source: 0

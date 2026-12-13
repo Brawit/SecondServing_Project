@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c4c66e203a08da44a6b40e3eea5c549, type: 3}
+  m_Name: DiningTable
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureData
+  itemId: furn_dining_table
+  itemName: Dining Table Set
+  nameTh: 
+  icon: {fileID: 21300000, guid: cd3486f5fe6b5ef459a5a2a900dc838f, type: 3}
+  description: A table for two. Guests sit on either end and wait for something delicious.
+  itemType: 6
+  category: 0
+  source: 2
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
+  equipType: 0
+  sellPrice: 0
+  restoreHealth: 0
+  restoreStamina: 0
+  restoreMana: 0
+  restoreFever: 0
+  role: 1
+  size: {x: 4, y: 1}
+  blocksMovement: 1
+  rotatable: 1
+  rotationSprites:
+  - {fileID: 21300000, guid: cd3486f5fe6b5ef459a5a2a900dc838f, type: 3}
+  - {fileID: 21300000, guid: 291e766b49e0ee444acfaa3efede1a49, type: 3}
+  partSprites:
+  - {fileID: 21300000, guid: 6fd8f8c35d4a10948848f382a76562d5, type: 3}
+  - {fileID: 21300000, guid: c7b4015c2d3913a4ba650ba53b145f7d, type: 3}
+  - {fileID: 21300000, guid: fc30a07fbb721f04d88e76a0fb1f6d3c, type: 3}
+  - {fileID: 21300000, guid: 2ea6cf9b235f7be46abcf869e2fe61d8, type: 3}
+  pivotAtCenter: 1
+  prefab: {fileID: 0}
+  storedWarning: 

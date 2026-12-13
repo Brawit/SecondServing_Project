@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Bread
   nameTh: "\u0E02\u0E19\u0E21\u0E1B\u0E31\u0E07"
   icon: {fileID: 0}
-  description: 
+  description: Soft inside, crusty outside. Still warm if you hurry home.
   itemType: 0
   category: 23
   source: 8

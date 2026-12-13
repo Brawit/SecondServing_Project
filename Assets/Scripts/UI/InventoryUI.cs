@@ -12,7 +12,8 @@ public enum BagTab
     Dishes,
     Crafting,   // [v2 ผู้ใช้] แทนแท็บ Recipes เดิม (สูตรอาหารดูที่แท็บ Dishes แทน) ตอนนี้ยังไม่มีสูตรคราฟต์
     Equipment,
-    Accessory
+    Accessory,
+    Furniture   // [เฟอร์นิเจอร์] ปุ่มแท็บสร้างเองตอนเริ่มเกม (คัดลอกปุ่มแท็บสุดท้าย) ไม่ต้องกด Build Inventory Window Layout
 }
 
 // หน้าต่างกระเป๋าแบบ Collectibles: แสดงไอเทมทุกชนิดในเกมตามแท็บ
@@ -154,6 +155,9 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("ขนาดตัวอักษรในกล่อง")]
     [Min(8f)] [SerializeField] private float tooltipFontSize = 22f;
 
+    [Tooltip("[description] ความกว้างสูงสุดของข้อความในกล่อง (หน่วยตาม Canvas) ยาวกว่านี้ = ขึ้นบรรทัดใหม่ / 0 = ไม่จำกัด")]
+    [Min(0f)] [SerializeField] private float tooltipMaxWidth = 420f;
+
     private InventorySlotUI hoveredSlot;
     private RectTransform tooltipRect;
     private TMP_Text tooltipText;
@@ -179,12 +183,6 @@ public class InventoryUI : MonoBehaviour
 
     [Tooltip("ระยะห่างระหว่างข้อความรายละเอียดกับรายการแถว")]
     [Min(0f)] [SerializeField] private float dishRowListGap = 10f;
-
-    [Tooltip("ข้อความแถว {0} = ชื่อวัตถุดิบของแบบ, {1} = คุณภาพ, {2} = จำนวน")]
-    [SerializeField] private string dishRowFormat = "{0} · {1} x{2}";
-
-    [Tooltip("ข้อความแถวของจานที่ไม่มีแบบ {0} = คุณภาพ, {1} = จำนวน")]
-    [SerializeField] private string dishRowPlainFormat = "{0} x{1}";
 
     [Tooltip("[A3] แถวกินวัตถุดิบในแผงรายละเอียด ({0} = ชื่อ, {1} = จำนวน) / แสดงเฉพาะที่กินดิบได้")]
     [SerializeField] private string ingredientRowFormat = "{0} x{1}";
@@ -258,6 +256,22 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("[v2] สีของวัตถุดิบที่ขาด (รหัสสีแบบ #RRGGBB)")]
     [SerializeField] private string missingIngredientColor = "#FF8A8A";
 
+    [Header("Quick Add To Hotbar")]
+    [Tooltip("[12 ธ.ค.] Shift + คลิกซ้ายที่ช่องในกระเป๋า = ใส่ลงช่อง Hotbar ว่างช่องแรก")]
+    [SerializeField] private bool shiftClickToHotbar = true;
+
+    [Tooltip("ข้อความตอนอยู่ใน Hotbar แล้ว ({0} = ชื่อ, {1} = เลขช่อง)")]
+    [SerializeField] private string alreadyInHotbarFormat = "{0} is already in hotbar slot {1}.";
+
+    [Tooltip("ข้อความตอน Hotbar เต็ม")]
+    [SerializeField] private string hotbarFullMessage = "Your hotbar is full.";
+
+    [Tooltip("ข้อความตอนกด Shift + คลิกจานที่ไม่มีในกระเป๋า ({0} = ชื่อ)")]
+    [SerializeField] private string noDishToAddFormat = "You don't have any {0} yet.";
+
+    [Tooltip("ข้อความตอนใส่สำเร็จ ({0} = ชื่อ, {1} = เลขช่อง)")]
+    [SerializeField] private string addedToHotbarFormat = "{0} added to hotbar slot {1}.";
+
     private RectTransform dishRowListRect;
     private RectTransform dishRowContent;
     private ScrollRect dishRowScroll;
@@ -299,6 +313,9 @@ public class InventoryUI : MonoBehaviour
             Debug.LogWarning("InventoryUI: Do not put this script on the Window Root itself. Put it on its parent.", this);
         }
 
+        // [เฟอร์นิเจอร์] ปุ่มแท็บไม่พอ (แท็บใหม่) = คัดลอกปุ่มสุดท้ายต่อท้าย
+        EnsureTabButtons();
+
         // ผูกปุ่มแท็บ
         for (int i = 0; i < tabButtons.Length; i++)
         {
@@ -331,6 +348,58 @@ public class InventoryUI : MonoBehaviour
                 Debug.LogWarning("InventoryUI: Equipment Panel has no Player Equipment assigned.", this);
             }
         }
+    }
+
+    // [เฟอร์นิเจอร์] สร้างปุ่มแท็บที่ขาด (เช่น Furniture) โดยคัดลอกปุ่มแท็บสุดท้าย + ชื่อหัวข้อแท็บ
+    private void EnsureTabButtons()
+    {
+        string[] names = System.Enum.GetNames(typeof(BagTab));
+        int tabCount = names.Length;
+
+        if (tabTitles == null || tabTitles.Length < tabCount)
+        {
+            string[] titles = new string[tabCount];
+            for (int i = 0; i < tabCount; i++)
+            {
+                titles[i] = tabTitles != null && i < tabTitles.Length ? tabTitles[i] : names[i];
+            }
+            tabTitles = titles;
+        }
+
+        if (tabButtons == null || tabButtons.Length == 0 || tabButtons.Length >= tabCount || tabButtons[tabButtons.Length - 1] == null)
+        {
+            return;
+        }
+
+        List<Button> buttons = new List<Button>(tabButtons);
+        while (buttons.Count < tabCount)
+        {
+            Button last = buttons[buttons.Count - 1];
+            Button previous = buttons.Count >= 2 ? buttons[buttons.Count - 2] : null;
+            Button clone = Instantiate(last, last.transform.parent);
+            clone.name = $"Tab_{names[buttons.Count]}";
+
+            // ไม่มี Layout Group = วางต่อจากปุ่มสุดท้ายด้วยระยะเท่าเดิม
+            RectTransform cloneRect = clone.GetComponent<RectTransform>();
+            RectTransform lastRect = last.GetComponent<RectTransform>();
+            bool hasLayout = last.transform.parent != null && last.transform.parent.GetComponent<LayoutGroup>() != null;
+            if (!hasLayout && cloneRect != null && lastRect != null)
+            {
+                Vector2 step = previous != null
+                    ? lastRect.anchoredPosition - previous.GetComponent<RectTransform>().anchoredPosition
+                    : new Vector2(lastRect.rect.width + 8f, 0f);
+                cloneRect.anchoredPosition = lastRect.anchoredPosition + step;
+            }
+
+            TMP_Text label = clone.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                label.text = tabTitles[buttons.Count];
+            }
+
+            buttons.Add(clone);
+        }
+        tabButtons = buttons.ToArray();
     }
 
     private void OnEnable()
@@ -668,6 +737,12 @@ public class InventoryUI : MonoBehaviour
                 continue;
             }
 
+            // [12 ธ.ค. รอบ 4 ผู้ใช้] แท็บ Furniture: แสดงเฉพาะชิ้นที่มีในกระเป๋า (ของตกแต่ง ไม่ต้องใช้คราฟต์ ไม่มี = ไม่ต้องรก)
+            if (CurrentTab == BagTab.Furniture && count <= 0)
+            {
+                continue;
+            }
+
             itemBuffer[write++] = item;
             itemStateBuffer.Add(state);
             itemCountBuffer.Add(count);
@@ -915,6 +990,8 @@ public class InventoryUI : MonoBehaviour
                 return item.itemType == ItemType.Tool || item.itemType == ItemType.Weapon || item.itemType == ItemType.Equipment;
             case BagTab.Accessory:
                 return item.itemType == ItemType.Accessory;
+            case BagTab.Furniture:
+                return item.itemType == ItemType.Furniture;
             default:
                 return false;
         }
@@ -977,6 +1054,21 @@ public class InventoryUI : MonoBehaviour
 
     private void HandleSlotClicked(InventorySlotUI slot)
     {
+        // [12 ธ.ค.] Shift + คลิก = ใส่ลง Hotbar ช่องว่างช่องแรก (ยังเลือกช่องนี้ดูรายละเอียดต่อตามปกติ)
+        // จานอาหาร = ใส่แบบที่มีมากที่สุด ไม่ระบุคุณภาพ (กินคุณภาพต่ำก่อน) / อยากเลือกแบบ+คุณภาพเอง = Shift + คลิกแถวในแผงรายละเอียด
+        Keyboard keyboard = Keyboard.current;
+        if (shiftClickToHotbar && keyboard != null && keyboard.shiftKey.isPressed && slot.CurrentItem != null)
+        {
+            if (slot.CurrentItem.itemType == ItemType.Dish)
+            {
+                QuickAddDish(slot.CurrentItem);
+            }
+            else if (slot.CanDragToHotbar)
+            {
+                QuickAddToHotbar(slot.CurrentItem, null);
+            }
+        }
+
         selectedItem = slot.CurrentItem;
         selectedRecipe = slot.CurrentRecipe;
         selectedEquipSlot = null;
@@ -992,6 +1084,75 @@ public class InventoryUI : MonoBehaviour
         }
 
         UpdateDetails();
+    }
+
+    // [12 ธ.ค.] จานอาหาร: ใส่แบบที่มีในกระเป๋ามากที่สุด (ไม่ระบุคุณภาพ)
+    private readonly List<ItemData> quickDishBuffer = new List<ItemData>();
+
+    private void QuickAddDish(ItemData dish)
+    {
+        CollectDishGroup(dish, quickDishBuffer);
+
+        ItemData best = null;
+        int bestCount = 0;
+        foreach (ItemData variant in quickDishBuffer)
+        {
+            int count = inventory.GetCount(variant);
+            if (count > bestCount && Hotbar.CanAssign(variant))
+            {
+                best = variant;
+                bestCount = count;
+            }
+        }
+
+        if (best == null)
+        {
+            NotificationUI.Post(string.Format(noDishToAddFormat, dish.itemName));
+            return;
+        }
+
+        QuickAddToHotbar(best, null);
+    }
+
+    // [12 ธ.ค.] ใส่ไอเทม (+ คุณภาพ เฉพาะจาน / null = ไม่ระบุ) ลง Hotbar ช่องว่างช่องแรก (อยู่แล้ว / เต็ม = แจ้งเตือน)
+    private void QuickAddToHotbar(ItemData item, DishQuality? quality)
+    {
+        Hotbar hotbar = inventory != null ? inventory.GetComponent<Hotbar>() : null;
+        if (hotbar == null || item == null || !Hotbar.CanAssign(item))
+        {
+            return;
+        }
+
+        if (!Inventory.TracksQuality(item))
+        {
+            quality = null;
+        }
+
+        int existing = hotbar.IndexOf(item, quality);
+        if (existing >= 0)
+        {
+            NotificationUI.Post(string.Format(alreadyInHotbarFormat, item.itemName, SlotLabel(existing)));
+            return;
+        }
+
+        for (int i = 0; i < Hotbar.SlotCount; i++)
+        {
+            if (hotbar.GetSlot(i) == null)
+            {
+                hotbar.SetSlot(i, item, quality);
+                NotificationUI.Post(string.Format(addedToHotbarFormat, item.itemName, SlotLabel(i)));
+                Debug.Log($"InventoryUI: Shift-click added {item.itemName} to hotbar slot {i + 1}.");
+                return;
+            }
+        }
+
+        NotificationUI.Post(hotbarFullMessage);
+    }
+
+    // เลขช่องตามปุ่มบนคีย์บอร์ด (ช่องที่ 10 = ปุ่ม 0)
+    private static int SlotLabel(int index)
+    {
+        return (index + 1) % 10;
     }
 
     // คลิกช่องสวมใส่: ดูรายละเอียดของที่สวมอยู่ (หรือบอกว่าช่องนี้รับของประเภทไหน ถ้าช่องว่าง)
@@ -1223,27 +1384,30 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
+        // [12 ธ.ค. รอบ 4 ผู้ใช้] 1 แถวต่อ 1 แบบ (ปุ่มคุณภาพ 3 ปุ่มในแถว) เรียงตามชื่อแบบ
+        sortedGroupBuffer.Clear();
+        sortedGroupBuffer.AddRange(group);
+        sortedGroupBuffer.Sort((a, b) => string.Compare(RowLabel(a), RowLabel(b), System.StringComparison.OrdinalIgnoreCase));
+
         int used = 0;
-        foreach (ItemData dish in group)
+        foreach (ItemData dish in sortedGroupBuffer)
         {
-            string variantName = VariantLabel(dish);
-            foreach (DishQuality q in DishQualityUtil.BestFirst)
+            int total = 0;
+            for (int q = 0; q < DishQualityUtil.Count; q++)
             {
-                int n = inventory.GetCount(dish, q);
-                if (n <= 0)
-                {
-                    continue;
-                }
-
-                string text = string.IsNullOrEmpty(variantName)
-                    ? string.Format(dishRowPlainFormat, DishQualityUtil.ColoredLabel(q), n)
-                    : string.Format(dishRowFormat, variantName, DishQualityUtil.ColoredLabel(q), n);
-
-                DishVariantRowUI row = GetDishRow(used);
-                row.gameObject.SetActive(true);
-                row.Set(dish, q, text);
-                used++;
+                rowCounts[q] = inventory.GetCount(dish, (DishQuality)q);
+                total += rowCounts[q];
             }
+
+            if (total <= 0)
+            {
+                continue;
+            }
+
+            DishVariantRowUI row = GetDishRow(used);
+            row.gameObject.SetActive(true);
+            row.SetVariant(dish, RowLabel(dish), rowCounts);
+            used++;
         }
 
         for (int i = used; i < dishRows.Count; i++)
@@ -1258,6 +1422,17 @@ public class InventoryUI : MonoBehaviour
         }
 
         ApplyDishRowListLayout(used);
+    }
+
+    // [12 ธ.ค. รอบ 4] ตัวช่วยของแถวจาน
+    private readonly List<ItemData> sortedGroupBuffer = new List<ItemData>();
+    private readonly int[] rowCounts = new int[DishQualityUtil.Count];
+
+    // ชื่อบนแถว: ชื่อวัตถุดิบของแบบ / จานที่ไม่มีแบบ = ชื่อจาน
+    private string RowLabel(ItemData dish)
+    {
+        string name = VariantLabel(dish);
+        return string.IsNullOrEmpty(name) && dish != null ? dish.itemName : name;
     }
 
     // [A3] วัตถุดิบ: แถวเดียว (ใช้รายการแถวเดียวกับจาน / คุณภาพไม่มีผลกับวัตถุดิบ)
@@ -1284,7 +1459,12 @@ public class InventoryUI : MonoBehaviour
     private void ApplyDishRowListLayout(int used)
     {
         // ความสูงของรายการ = ตามจำนวนแถว ไม่เกินค่าสูงสุด (เกิน = เลื่อนได้)
-        float contentHeight = used * dishRowHeight + (used - 1) * dishRowSpacing + 8f;
+        // [12 ธ.ค. รอบ 4] แถวจาน 2 บรรทัด / แถววัตถุดิบ 1 บรรทัด = รวมความสูงจริงของแต่ละแถว
+        float contentHeight = (used - 1) * dishRowSpacing + 8f;
+        for (int i = 0; i < used && i < dishRows.Count; i++)
+        {
+            contentHeight += dishRows[i].RowHeight > 0f ? dishRows[i].RowHeight : dishRowHeight;
+        }
         float listHeight = Mathf.Min(contentHeight, dishRowListMaxHeight);
 
         Vector2 min = dishRowListRect.offsetMin;
@@ -1329,6 +1509,8 @@ public class InventoryUI : MonoBehaviour
             row.OnEatClicked += HandleDishRowEat;
             row.OnHoverEnter += HandleDishRowHoverEnter;
             row.OnHoverExit += HandleDishRowHoverExit;
+            // [12 ธ.ค.] Shift + คลิกแถว = ใส่จานแบบนี้ + คุณภาพนี้ลง Hotbar
+            row.OnShiftClicked += r => QuickAddToHotbar(r.Item, r.Quality);
             dishRows.Add(row);
         }
         return dishRows[index];
@@ -1684,20 +1866,64 @@ public class InventoryUI : MonoBehaviour
         return sb.ToString();
     }
 
-    // [v2 ผู้ใช้] กล่องของช่องจานในตาราง: ชื่อ / สูตร + วัตถุดิบที่มี + ทำได้กี่จาน / แล้วค่อยจำนวนในกระเป๋าแยกแบบ×คุณภาพ (เฉพาะที่มี)
+    // [9 ธ.ค. ผู้ใช้] กล่องของช่องจานในตาราง แบบเดียวกับกล่องวัตถุดิบ:
+    // ชื่อ (+ แบบ) · คุณภาพที่จะถูกกินก่อน / ประเทศ · ประเภท / คำอธิบาย / ค่าที่ได้เมื่อกิน / จำนวนแยกคุณภาพ (ตัวเล็ก ท้ายกล่อง)
+    // ส่วนสูตร + ความชำนาญ ย้ายไปดูในแผงรายละเอียดด้านขวาอย่างเดียว (มีอยู่แล้ว)
     private string BuildDishSlotTooltipText(ItemData dish)
     {
-        StringBuilder sb = new StringBuilder();
-        sb.Append($"<b>{dish.itemName}</b>\n");
-        AppendRecipeSection(sb, dish);
-        AppendMasteryTooltipLine(sb, dish);
-
-        if (GetDishGroupCount(dish) > 0)
+        // จานที่จะถูกกินก่อน = คุณภาพต่ำสุดที่มี (กติกาเดียวกับ Hotbar / PlayerStats.TryEat) ไม่มีเลย = ค่าพื้นฐานของจานนี้
+        CollectDishGroup(dish, groupBuffer);
+        ItemData eatItem = dish;
+        DishQuality? eatQuality = null;
+        for (int i = DishQualityUtil.BestFirst.Length - 1; i >= 0 && !eatQuality.HasValue; i--)
         {
-            sb.Append($"{inBagHeader}\n").Append(BuildDishTooltipText(dish));
+            DishQuality q = DishQualityUtil.BestFirst[i];
+            foreach (ItemData item in groupBuffer)
+            {
+                if (inventory.GetCount(item, q) > 0)
+                {
+                    eatItem = item;
+                    eatQuality = q;
+                    break;
+                }
+            }
         }
 
-        return sb.ToString().TrimEnd();
+        StringBuilder sb = new StringBuilder();
+        sb.Append($"<b>{dish.itemName}</b>");
+        if (eatQuality.HasValue && HasVariants(dish))
+        {
+            sb.Append($" ({VariantLabel(eatItem)})");
+        }
+        if (eatQuality.HasValue)
+        {
+            sb.Append($" · {DishQualityUtil.ColoredLabel(eatQuality.Value)}");
+        }
+
+        RecipeData recipe = GroupRecipeOf(dish);
+        if (recipe != null)
+        {
+            sb.Append($"\n<size=85%>{recipe.cuisine} · {recipe.course}</size>");
+        }
+
+        if (!string.IsNullOrWhiteSpace(dish.description))
+        {
+            sb.Append($"\n<size=85%>{dish.description}</size>");
+        }
+
+        if (!RestoreText.AppendLines(sb, eatItem, eatQuality))
+        {
+            RestoreText.AppendDim(sb, noRestoreText);
+        }
+
+        // จำนวนในกระเป๋าแยกคุณภาพ (ตัวเล็ก) จานมีแบบ = บรรทัดละแบบ
+        if (GetDishGroupCount(dish) > 0)
+        {
+            string counts = HasVariants(dish) ? BuildDishTooltipText(dish) : BuildQualityText(dish, " · ");
+            sb.Append($"\n<size=75%><color={RestoreText.DimColor}>{inBagHeader}</color> {(HasVariants(dish) ? "\n" : "")}{counts}</size>");
+        }
+
+        return sb.ToString();
     }
 
     // ส่วนสูตรของจาน: "Recipe (Japan · Main)" / " + Rice  (have 3)" / " - Any Fish  (have 0)" (ขาด = สีแดง) / "Can make now: 2"
@@ -1778,7 +2004,9 @@ public class InventoryUI : MonoBehaviour
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.Append($"<b>{item.itemName}</b> · {DishQualityUtil.ColoredLabel(row.Quality)}");
+        // [12 ธ.ค. รอบ 4] คุณภาพของปุ่มที่เมาส์ชี้อยู่ (ไม่ได้ชี้ = ที่เลือก)
+        DishQuality quality = row.TooltipQuality;
+        sb.Append($"<b>{item.itemName}</b> · {DishQualityUtil.ColoredLabel(quality)}");
 
         if (!string.IsNullOrWhiteSpace(item.description))
         {
@@ -1786,7 +2014,7 @@ public class InventoryUI : MonoBehaviour
         }
 
         // [v2] บรรทัดค่าที่ได้ใช้ตัวช่วยกลาง (RestoreText) แบบเดียวกับ Hotbar และวัตถุดิบ
-        if (!RestoreText.AppendLines(sb, item, row.Quality))
+        if (!RestoreText.AppendLines(sb, item, quality))
         {
             RestoreText.AppendDim(sb, noRestoreText);
         }
@@ -1857,6 +2085,7 @@ public class InventoryUI : MonoBehaviour
         }
 
         tooltipText.text = text;
+        FloatingTooltip.ApplyMaxWidth(tooltipText, tooltipMaxWidth);
         if (!tooltipRect.gameObject.activeSelf)
         {
             tooltipRect.gameObject.SetActive(true);

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Elote
   nameTh: "\u0E40\u0E2D\u0E42\u0E25\u0E40\u0E15\u0E49 (\u0E02\u0E49\u0E32\u0E27\u0E42\u0E1E\u0E14\u0E22\u0E48\u0E32\u0E07)"
   icon: {fileID: 0}
-  description: 
+  description: Grilled corn on the cob, slathered and spiced. Street food royalty.
   itemType: 1
   category: 0
   source: 0

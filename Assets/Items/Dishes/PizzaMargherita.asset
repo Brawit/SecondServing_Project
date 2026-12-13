@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pizza Margherita
   nameTh: "\u0E1E\u0E34\u0E0B\u0E0B\u0E48\u0E32\u0E21\u0E32\u0E23\u0E4C\u0E40\u0E01\u0E23\u0E34\u0E15\u0E32"
   icon: {fileID: 0}
-  description: 
+  description: Tomato, cheese and basil on a crisp crust. A classic for a reason.
   itemType: 1
   category: 0
   source: 0

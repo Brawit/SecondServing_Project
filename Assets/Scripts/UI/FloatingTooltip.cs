@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // - สร้างตัวเองตอนเรียก Show ครั้งแรก บน Canvas หลักของ UI ที่เรียก (ไม่ต้องวางในฉาก ไม่ต้องรัน Build ใดๆ)
 // - owner = ใครเป็นคนเปิด Hide จะปิดเฉพาะกล่องที่ตัวเองเปิด (กันช่องหนึ่งปิดกล่องของอีกช่อง)
 // - ไม่ล้นขอบจอ (ดันกลับเข้ามาในกรอบ Canvas)
+// - [description] จำกัดความกว้าง: ข้อความยาวเกิน maxWidth = ตัดขึ้นบรรทัดใหม่ / สั้นกว่า = กล่องแคบตามข้อความ
 public class FloatingTooltip : MonoBehaviour
 {
     private static FloatingTooltip instance;
@@ -22,7 +23,8 @@ public class FloatingTooltip : MonoBehaviour
 
     // เปิดกล่อง / เปลี่ยนข้อความ
     // pivot (0,0) = มุมซ้ายล่างของกล่องอยู่ที่เมาส์ + offset (กล่องขึ้นด้านบนขวา เหมาะกับของที่อยู่ล่างจอ)
-    public static void Show(object who, string content, Component anyUiOnCanvas, Vector2 pivot, Vector2 mouseOffset, float fontSize)
+    // maxWidth = ความกว้างสูงสุดของข้อความ (หน่วยตาม Canvas) 0 หรือน้อยกว่า = ไม่จำกัด
+    public static void Show(object who, string content, Component anyUiOnCanvas, Vector2 pivot, Vector2 mouseOffset, float fontSize, float maxWidth = 0f)
     {
         if (who == null || string.IsNullOrEmpty(content) || anyUiOnCanvas == null)
         {
@@ -50,6 +52,7 @@ public class FloatingTooltip : MonoBehaviour
         instance.rect.pivot = pivot;
         instance.text.fontSize = fontSize;
         instance.text.text = content;
+        ApplyMaxWidth(instance.text, maxWidth);
 
         if (!instance.gameObject.activeSelf)
         {
@@ -60,6 +63,32 @@ public class FloatingTooltip : MonoBehaviour
         // ให้ขนาดกล่องตามข้อความใหม่ทันที (ใช้ดันกล่องเข้าขอบจอในเฟรมนี้)
         LayoutRebuilder.ForceRebuildLayoutImmediate(instance.rect);
         instance.FollowMouse();
+    }
+
+    // [description] ให้ข้อความกว้างไม่เกิน maxWidth (ใช้ร่วมกับกล่องในกระเป๋าได้)
+    // ต้องอยู่ใน Layout Group ที่คุมความกว้างลูก (childControlWidth) ถึงจะมีผล
+    // เรียกหลังเปลี่ยนข้อความทุกครั้ง: วัดความกว้างแบบไม่ตัดบรรทัด แล้วใช้ค่าที่น้อยกว่า
+    public static void ApplyMaxWidth(TMP_Text label, float maxWidth)
+    {
+        if (label == null)
+        {
+            return;
+        }
+
+        LayoutElement element = label.GetComponent<LayoutElement>();
+        if (element == null)
+        {
+            element = label.gameObject.AddComponent<LayoutElement>();
+        }
+
+        if (maxWidth <= 0f)
+        {
+            element.preferredWidth = -1f; // ไม่จำกัด = ใช้ขนาดตามข้อความเหมือนเดิม
+            return;
+        }
+
+        float natural = label.GetPreferredValues(label.text, Mathf.Infinity, Mathf.Infinity).x;
+        element.preferredWidth = Mathf.Min(Mathf.Ceil(natural), maxWidth);
     }
 
     // ปิดกล่อง (เฉพาะเมื่อ who เป็นคนเปิดอยู่)

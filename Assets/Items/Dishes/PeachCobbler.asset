@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Peach Cobbler
   nameTh: "\u0E1E\u0E35\u0E0A\u0E04\u0E2D\u0E1A\u0E40\u0E1A\u0E25\u0E2D\u0E23\u0E4C"
   icon: {fileID: 0}
-  description: 
+  description: Warm peaches under a buttery crumble. Best with a big spoon.
   itemType: 1
   category: 0
   source: 0

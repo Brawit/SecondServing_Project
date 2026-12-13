@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Mussels Marinara
   nameTh: "\u0E2B\u0E2D\u0E22\u0E41\u0E21\u0E25\u0E07\u0E20\u0E39\u0E48\u0E0B\u0E2D\u0E2A\u0E21\u0E30\u0E40\u0E02\u0E37\u0E2D\u0E40\u0E17\u0E28"
   icon: {fileID: 0}
-  description: 
+  description: Mussels in tomato sauce. Save some bread for the bottom of the bowl.
   itemType: 1
   category: 0
   source: 0
