@@ -660,6 +660,37 @@ public class DailyMenu : MonoBehaviour
         return true;
     }
 
+    // [15 ธ.ค. เสิร์ฟจานอื่น] หยิบจานที่ลูกค้าไม่ได้สั่ง (จานแทน / ระหว่างรอ) จากกระเป๋าหรือมือ
+    // - fromHand = จานในมือ (ไม่ต้องหักกระเป๋า ผู้เรียกเคลียร์มือเอง)
+    // - จานนั้นอยู่ในเมนูวันนี้และยังเหลือ = นับว่าขายไป 1 จาน (ยอดเมนูลด) / ไม่อยู่ในเมนู = แค่หักของ
+    public bool TryTakeOtherDish(ItemData dish, DishQuality quality, bool fromHand)
+    {
+        if (dish == null)
+        {
+            return false;
+        }
+
+        if (!fromHand)
+        {
+            if (inventory == null || inventory.GetCount(dish, quality) <= 0 || !inventory.RemoveItem(dish, 1, quality))
+            {
+                Debug.Log($"DailyMenu: No {dish.itemName} ({DishQualityUtil.Label(quality)}) in the bag.");
+                return false;
+            }
+        }
+
+        RecipeData recipe = DishVariantRegistry.RecipeOf(dish);
+        if (recipe != null && CanServe(recipe))
+        {
+            CountServing(recipe, quality, fromHand ? "hand, other dish" : $"bag, other dish {dish.itemId}");
+        }
+        else
+        {
+            Debug.Log($"DailyMenu: Served {dish.itemName} ({DishQualityUtil.Label(quality)}) as another dish (not on today's menu).");
+        }
+        return true;
+    }
+
     // นับว่าขายไป 1 จาน
     private void CountServing(RecipeData recipe, DishQuality quality, string source)
     {
@@ -677,6 +708,19 @@ public class DailyMenu : MonoBehaviour
     private int HeldCount(RecipeData recipe)
     {
         return CarriedDish.Instance != null && CarriedDish.Instance.IsHolding(recipe) ? 1 : 0;
+    }
+
+    // [15 ธ.ค. S4] ตอนนี้ร้านเสิร์ฟจานนี้ได้อีกกี่จาน = จานในกระเป๋า + จานในมือ + ทำที่เตาเพิ่มได้ (ไม่เกินยอดเหลือของเมนู)
+    public int GetServableCount(RecipeData recipe)
+    {
+        MenuEntry entry = GetEntry(IndexOf(recipe));
+        if (!IsActive || entry == null || entry.IsEmpty)
+        {
+            return 0;
+        }
+
+        int have = GetDishesInBag(recipe) + HeldCount(recipe) + GetCookRoom(recipe);
+        return Mathf.Min(entry.Remaining, have);
     }
 
     // ระหว่างเปิดร้าน สูตรนี้ทำที่เตาได้อีกกี่จาน

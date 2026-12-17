@@ -12,6 +12,7 @@ public static class ShopPurchase
     public const string ReasonLearned = "Learned";
     public const string ReasonMaxLevel = "Max level";
     public const string ReasonUnavailable = "Unavailable";
+    public const string ReasonNeedsShopLevelFormat = "Needs shop Lv {0}";
     public const string LimitBagFull = "bag full";
     public const string LimitNoMoney = "not enough money";
 
@@ -51,6 +52,13 @@ public static class ShopPurchase
         reason = ReasonUnavailable;
         limitNote = string.Empty;
         if (catalog == null || entry == null || requested <= 0) return 0;
+
+        // [โต๊ะหรู L3 14 ธ.ค.] ร้านอาหารยังไม่ถึงเลเวลที่กำหนด = ซื้อไม่ได้ (ไม่มี ShopProgress = ไม่เช็ก)
+        if (entry.requiredShopLevel > 0 && ShopProgress.Instance != null && ShopProgress.Instance.Level < entry.requiredShopLevel)
+        {
+            reason = string.Format(ReasonNeedsShopLevelFormat, entry.requiredShopLevel);
+            return 0;
+        }
 
         int amount;
         switch (entry.kind)

@@ -57,7 +57,7 @@ public class SellItemSlotUI : MonoBehaviour, IPointerClickHandler
         if (item == null) return;
 
         string itemName = item.itemName;
-        if (Inventory.TracksQuality(item)) itemName = string.Format(dishNameFormat, item.itemName, DishQualityUtil.ColoredLabel(quality));
+        if (Inventory.TracksQuality(item)) itemName = string.Format(dishNameFormat, item.itemName, DishQualityUtil.ColoredLabel(quality, true));
 
         if (nameText != null) nameText.text = itemName;
         if (countText != null) countText.text = string.Format(countFormat, count, PlayerWallet.Format(SalesLedger.UnitSellPrice(item, quality)));

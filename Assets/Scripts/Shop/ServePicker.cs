@@ -5,34 +5,27 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // [2.5] แถบเลือกจานตอนเสิร์ฟ (แสดงในข้อความเหนือหัวลูกค้า)
-// - เปิดเมื่อกด E ที่ลูกค้าตอนมือว่าง และในกระเป๋ามีจานที่ลูกค้าสั่งให้เลือกมากกว่า 1 ตัวเลือก
-// - [v2] ตัวเลือก = แบบ × คุณภาพ เช่น "Salmon · Perfect x1" (จานที่ไม่มีแบบ = "Perfect x1" เหมือนเดิม)
-//   เรียงคุณภาพดีสุดก่อน แล้วตามราคาที่ลูกค้าจะจ่าย (แพงก่อน) / ตัวเลือกเดียว = เสิร์ฟทันที (Customer ตัดสิน)
-// - [v2] แบบ carousel เหมือนแถบของเตา: แสดงทีละ Visible Options ตัวรอบตัวที่เลือก + ตำแหน่ง "4/12" / คลิกลูกศร < > = เลื่อนไป 1 ตัว
-// - เลือกตัวดีที่สุดไว้ให้ก่อน / scroll เมาส์ = เลื่อน / คลิกซ้ายที่ตัวเลือก = เลือกตัวนั้น
-// - กด E หรือคลิกซ้ายซ้ำที่ตัวที่เลือกอยู่แล้ว = เสิร์ฟ
-// - กด Esc / เดินออกห่างจากลูกค้า / ลูกค้าไม่ได้รออาหารแล้ว = ปิด
-// ไม่ต้องวางในฉาก: Customer สร้างให้เองตอนใช้ครั้งแรก (วางเองก็ได้ ถ้าอยากปรับค่าใน Inspector)
+// [15 ธ.ค. ผู้ใช้ S1] เลือกได้ทุกจานในกระเป๋าที่อยู่ในเมนูวันนี้ (ไม่ใช่แค่จานที่ลูกค้าสั่ง) ในแถบเดียว ไม่ต้องเข้าออกทีละชั้น:
+// [15 ธ.ค. ผู้ใช้] หน้าตา = หน้าต่าง ServeBarUI กลางล่างจอ (บน: วัตถุดิบ W / กลาง: จาน 3 ช่อง A D / ล่าง: คุณภาพ 3 ระดับเรียงลง S)
+//   ไม่มีหน้าต่าง (หาจอ UI ไม่เจอ) = แสดงเป็นข้อความเหนือหัวลูกค้าแบบเดิม
+//   - A / ลูกศรซ้าย, D / ลูกศรขวา = เลือกชนิดจาน (สูตร) / จานที่ลูกค้าสั่งอยู่ตัวแรก มีป้าย Ordered / ที่เหลือเรียงตามเมนูวันนี้ แล้วตามชื่อ
+//   - W / ลูกศรขึ้น = เลือกวัตถุดิบของจานหมวด (A → Z วนรอบ) เปลี่ยนแล้วใช้คุณภาพต่ำสุดที่มี (เหมือน Shift + ลูกล้อขึ้นใน Hotbar)
+//   - S / ลูกศรลง = เลือกคุณภาพ OK → Good → Perfect วนรอบ เฉพาะที่มีของ (เหมือน Shift + ลูกล้อลงใน Hotbar)
+//   - E = เสิร์ฟ (จานที่สั่ง / จานแทน / ระหว่างรอ ตัดสินที่ Customer.TryServeChoice) / Esc = ปิด
+//   - เปิดแถบ = เลือกจานที่สั่งไว้ให้ (คุณภาพดีสุด ราคาสูงสุด) / ไม่มีจานที่สั่ง = จานแรกในรายการ
+//   - เมาส์: scroll = A/D / คลิกลูกศร < > = A/D / คลิกชื่อจาน = เสิร์ฟ
+// - [14 ธ.ค.] ระหว่างแถบเปิด ตัวละครหยุดเดิน / รับ E เอง (ตอนหยุดเดิน ระบบปุ่ม E ของตัวละครไม่ทำงาน)
+// - ปิดเอง: ลูกค้าไม่ได้รออาหารแล้ว / เดินห่าง / ไม่มีจานในกระเป๋าแล้ว
+// ไม่ต้องวางในฉาก: Customer สร้างให้เองตอนใช้ครั้งแรก
 public class ServePicker : MonoBehaviour
 {
     public static ServePicker Instance { get; private set; }
 
-    // [v2] ตัวเลือก 1 ตัว = จาน 1 แบบ × 1 คุณภาพ
-    public struct Option
+    // จานในกระเป๋า 1 ชนิด (สูตร) + แบบทั้งหมดที่มี (จานแม่ / จานแบบ)
+    private class Group
     {
-        public ItemData dish;
-        public DishQuality quality;
-
-        public Option(ItemData dish, DishQuality quality)
-        {
-            this.dish = dish;
-            this.quality = quality;
-        }
-
-        public bool SameAs(Option other)
-        {
-            return dish == other.dish && quality == other.quality;
-        }
+        public RecipeData recipe;
+        public readonly List<ItemData> variants = new List<ItemData>();
     }
 
     [Header("Close")]
@@ -40,36 +33,44 @@ public class ServePicker : MonoBehaviour
     [Min(0.5f)] [SerializeField] private float closeDistance = 1.8f;
 
     [Header("Input")]
-    [Tooltip("ปกติ scroll ขึ้น = เลื่อนไปทางซ้าย (ตัวที่ดีกว่า) ติ๊กเพื่อกลับทิศ")]
+    [Tooltip("ปกติ scroll ขึ้น = เลื่อนไปทางซ้าย ติ๊กเพื่อกลับทิศ")]
     [SerializeField] private bool invertScroll = false;
+
+    [Tooltip("[14 ธ.ค.] ระหว่างแถบเลือกเปิด ตัวละครหยุดเดิน (A/D/W/S ใช้เลือกแทน)")]
+    [SerializeField] private bool lockMovementWhileOpen = true;
 
     [Header("Text")]
     [Tooltip("ข้อความบอกวิธีใช้ใต้ตัวเลือก (เว้นว่าง = ไม่แสดง)")]
-    [SerializeField] private string hintText = "Scroll / click to pick · Click again or E to serve · Esc to cancel";
+    [SerializeField] private string hintText = "A/D dish · W ingredient · S quality · E serve · Esc";
 
-    [Tooltip("[v2] ข้อความตัวเลือกของจานแบบ {0} = ชื่อวัตถุดิบ, {1} = คุณภาพ, {2} = จำนวน")]
-    [SerializeField] private string variantOptionFormat = "{0} · {1} x{2}";
+    [Tooltip("ตัวเลือก {0} = ชื่อจาน (รวมวัตถุดิบ), {1} = คุณภาพ, {2} = จำนวน")]
+    [SerializeField] private string optionFormat = "{0} · {1} x{2}";
 
-    [Tooltip("[v2] ข้อความตัวเลือกของจานที่ไม่มีแบบ {0} = คุณภาพ, {1} = จำนวน")]
-    [SerializeField] private string plainOptionFormat = "{0} x{1}";
+    [Tooltip("ป้ายหลังจานที่ลูกค้าสั่ง")]
+    [SerializeField] private string orderedTag = "<color=#9BE89B>Ordered</color>";
 
-    [Tooltip("[v2] ชื่อแทนวัตถุดิบ ของจานแม่ในสูตรที่มีช่องหมวด (เช่น จานจากเซฟเก่า)")]
-    [SerializeField] private string baseDishLabel = "Basic";
+    [Tooltip("ป้ายบอกว่าจานหมวดนี้มีวัตถุดิบให้เลือกกี่แบบ ({0} = จำนวน) แสดงเมื่อมี 2 แบบขึ้นไป")]
+    [SerializeField] private string variantCountFormat = "<size=70%>W: {0} kinds</size>";
 
-    [Tooltip("[v2] จำนวนตัวเลือกที่แสดงพร้อมกัน (ที่เหลือเลื่อนดูด้วย scroll หรือคลิกลูกศร)")]
-    [Min(1)] [SerializeField] private int visibleOptions = 3;
-
-    [Tooltip("[v2] ตัวบอกตำแหน่งเมื่อมีตัวเลือกมากกว่าที่แสดง ({0} = ลำดับที่เลือก, {1} = ทั้งหมด) เว้นว่าง = ไม่แสดง")]
+    [Tooltip("ตัวบอกตำแหน่งชนิดจาน ({0} = ลำดับ, {1} = ทั้งหมด) เว้นว่าง = ไม่แสดง")]
     [SerializeField] private string positionFormat = "{0}/{1}";
 
     // ลูกค้าที่เปิดแถบเลือกอยู่ (null = ปิด)
     public Customer Target { get; private set; }
     public bool IsOpen => Target != null;
 
-    private readonly List<Option> options = new List<Option>();
-    private int selectedIndex;
+    private readonly List<Group> groups = new List<Group>();
+    private int groupIndex;
+    private ItemData selectedDish;
+    private DishQuality selectedQuality = DishQuality.Good;
     private Transform player;
     private Inventory inventory;
+
+    // [14 ธ.ค.] ตัวละครที่แถบนี้สั่งหยุดเดินไว้ / เฟรมที่เปิดแถบ (E ที่กดเปิดต้องไม่เสิร์ฟทันที)
+    private PlayerController lockedController;
+    private int openedFrame = -1;
+
+    private readonly List<DishQuality> qualityBuffer = new List<DishQuality>();
 
     // หาตัวที่มีอยู่ หรือสร้างใหม่
     public static ServePicker GetOrCreate()
@@ -107,45 +108,150 @@ public class ServePicker : MonoBehaviour
         }
     }
 
-    // ---------- [v2] ตัวเลือก ----------
+    // ---------- ตัวเลือก ----------
 
-    // ใส่ตัวเลือก แบบ × คุณภาพ ของสูตรนี้ที่มีในกระเป๋าลง result (ดีสุดก่อน แล้วราคาแพงก่อน) คืนค่าจำนวน
-    public static int BuildOptions(RecipeData recipe, Inventory bag, List<Option> result)
+    // [15 ธ.ค.] นับตัวเลือกทั้งหมด (จาน × คุณภาพ) ในกระเป๋า + บอกว่าตัวเลือกเดียวนั้นเป็นจานที่สั่งไหม (Customer ใช้ตัดสินว่าเสิร์ฟเลยหรือเปิดแถบ)
+    public static int CountOptions(RecipeData order, Inventory bag, out ItemData onlyDish, out DishQuality onlyQuality, out bool onlyIsOrder)
     {
-        result.Clear();
-        if (recipe == null || bag == null)
+        onlyDish = null;
+        onlyQuality = DishQuality.Good;
+        onlyIsOrder = false;
+        if (bag == null)
         {
             return 0;
         }
 
+        int count = 0;
         List<DishQuality> qualities = new List<DishQuality>();
-        foreach (ItemData dish in DishVariantRegistry.DishItemsIn(recipe, bag))
+        foreach (KeyValuePair<ItemData, int> pair in bag.Items)
         {
-            bag.GetAvailableQualities(dish, qualities);
+            ItemData item = pair.Key;
+            if (item == null || item.itemType != ItemType.Dish || pair.Value <= 0 || !IsOnTodaysMenu(item))
+            {
+                continue;
+            }
+
+            bag.GetAvailableQualities(item, qualities);
             foreach (DishQuality q in qualities)
             {
-                result.Add(new Option(dish, q));
+                count++;
+                onlyDish = item;
+                onlyQuality = q;
             }
         }
 
-        // คุณภาพดีกว่าก่อน → ราคาที่ลูกค้าจ่ายแพงกว่าก่อน → มีมากกว่าก่อน → ตามรหัส (ให้ลำดับคงที่)
-        result.Sort((a, b) =>
+        onlyIsOrder = count == 1 && onlyDish != null && DishVariantRegistry.RecipeOf(onlyDish) == order;
+        return count;
+    }
+
+    // จัดกลุ่มจานในกระเป๋าตามสูตร / เรียง: จานที่สั่ง → ลำดับเมนูวันนี้ → ชื่อ / แบบในกลุ่มเรียงตามชื่อวัตถุดิบ
+    private void BuildGroups(RecipeData order)
+    {
+        groups.Clear();
+        if (inventory == null)
         {
-            int c = ((int)b.quality).CompareTo((int)a.quality);
+            return;
+        }
+
+        Dictionary<RecipeData, Group> byRecipe = new Dictionary<RecipeData, Group>();
+        foreach (KeyValuePair<ItemData, int> pair in inventory.Items)
+        {
+            ItemData item = pair.Key;
+            if (item == null || item.itemType != ItemType.Dish || pair.Value <= 0)
+            {
+                continue;
+            }
+
+            RecipeData recipe = DishVariantRegistry.RecipeOf(item);
+            if (recipe == null || !IsOnTodaysMenu(item))
+            {
+                continue;
+            }
+
+            if (!byRecipe.TryGetValue(recipe, out Group group))
+            {
+                group = new Group { recipe = recipe };
+                byRecipe.Add(recipe, group);
+                groups.Add(group);
+            }
+            group.variants.Add(item);
+        }
+
+        DailyMenu menu = DailyMenu.Instance;
+        groups.Sort((a, b) =>
+        {
+            if (a.recipe == order && b.recipe != order) return -1;
+            if (b.recipe == order && a.recipe != order) return 1;
+            int ia = menu != null ? menu.IndexOf(a.recipe) : -1;
+            int ib = menu != null ? menu.IndexOf(b.recipe) : -1;
+            if (ia < 0) ia = int.MaxValue;
+            if (ib < 0) ib = int.MaxValue;
+            int c = ia.CompareTo(ib);
             if (c != 0) return c;
-            c = DishPricing.SalePrice(b.dish, b.quality).CompareTo(DishPricing.SalePrice(a.dish, a.quality));
-            if (c != 0) return c;
-            c = bag.GetCount(b.dish, b.quality).CompareTo(bag.GetCount(a.dish, a.quality));
-            if (c != 0) return c;
-            return string.CompareOrdinal(a.dish.itemId, b.dish.itemId);
+            return string.Compare(a.recipe.recipeName, b.recipe.recipeName, System.StringComparison.OrdinalIgnoreCase);
         });
 
-        return result.Count;
+        foreach (Group group in groups)
+        {
+            group.variants.Sort((a, b) => string.Compare(VariantName(a), VariantName(b), System.StringComparison.OrdinalIgnoreCase));
+        }
     }
+
+    // [15 ธ.ค. ผู้ใช้] แถบเสิร์ฟแสดงเฉพาะจานในเมนูวันนี้ (ช่วงท้ายเกมของในกระเป๋าเยอะ เลือกไม่ไหว) / จานนอกเมนูยังเสิร์ฟได้จากมือ
+    private static bool IsOnTodaysMenu(ItemData dish)
+    {
+        DailyMenu menu = DailyMenu.Instance;
+        RecipeData recipe = DishVariantRegistry.RecipeOf(dish);
+        return menu != null && recipe != null && menu.IndexOf(recipe) >= 0;
+    }
+
+    private static string VariantName(ItemData dish)
+    {
+        return dish.variantIngredient != null ? dish.variantIngredient.itemName : dish.itemName;
+    }
+
+    // จานดีสุดของกลุ่ม: คุณภาพสูงสุดก่อน แล้วราคาสูงสุด
+    private void SelectBestOf(Group group)
+    {
+        selectedDish = null;
+        int bestPrice = -1;
+        foreach (DishQuality q in DishQualityUtil.BestFirst)
+        {
+            foreach (ItemData dish in group.variants)
+            {
+                if (inventory.GetCount(dish, q) <= 0) continue;
+                int price = DishPricing.SalePrice(dish, q);
+                if (price > bestPrice)
+                {
+                    bestPrice = price;
+                    selectedDish = dish;
+                    selectedQuality = q;
+                }
+            }
+            if (selectedDish != null) return;
+        }
+    }
+
+    // คุณภาพต่ำสุดที่มีของจานนี้ (ไม่มี = false)
+    private bool TryLowestQuality(ItemData dish, out DishQuality quality)
+    {
+        quality = DishQuality.Good;
+        if (dish == null || inventory == null) return false;
+        inventory.GetAvailableQualities(dish, qualityBuffer);
+        if (qualityBuffer.Count == 0) return false;
+        quality = qualityBuffer[0];
+        foreach (DishQuality q in qualityBuffer)
+        {
+            if ((int)q < (int)quality) quality = q;
+        }
+        return true;
+    }
+
+    private Group CurrentGroup => groupIndex >= 0 && groupIndex < groups.Count ? groups[groupIndex] : null;
 
     // ---------- เปิด / ปิด ----------
 
-    // เปิดแถบเลือกให้ลูกค้าคนนี้ คืนค่า false ถ้ามีตัวเลือกไม่ถึง 2 ตัว (ไม่ต้องเลือก)
+    // เปิดแถบเลือกให้ลูกค้าคนนี้ คืนค่า false ถ้าไม่มีจานในกระเป๋าเลย
     public bool Open(Customer customer, Transform playerTransform, Inventory bag)
     {
         if (customer == null || customer.Order == null || bag == null)
@@ -153,21 +259,35 @@ public class ServePicker : MonoBehaviour
             return false;
         }
 
-        if (BuildOptions(customer.Order, bag, options) < 2)
+        // ปิดของลูกค้าคนเดิมก่อน (ให้ข้อความเหนือหัวกลับเป็นปกติ)
+        Customer previous = Target;
+        inventory = bag;
+        BuildGroups(customer.Order);
+        if (groups.Count == 0)
         {
-            options.Clear();
             return false;
         }
 
-        // ปิดของลูกค้าคนเดิมก่อน (ให้ข้อความเหนือหัวกลับเป็นปกติ)
-        Customer previous = Target;
         Target = customer;
         player = playerTransform;
-        inventory = bag;
-        selectedIndex = 0; // ดีที่สุดก่อน
+        groupIndex = 0;
+        SelectBestOf(groups[0]);
+        openedFrame = Time.frameCount;
         if (previous != null && previous != customer) previous.RefreshBubble();
 
+        // [14 ธ.ค.] หยุดเดินระหว่างเลือก
+        if (lockMovementWhileOpen && lockedController == null && playerTransform != null)
+        {
+            PlayerController controller = playerTransform.GetComponent<PlayerController>();
+            if (controller != null && controller.CanMove)
+            {
+                controller.SetCanMove(false);
+                lockedController = controller;
+            }
+        }
+
         customer.RefreshBubble();
+        UpdateBar();
         return true;
     }
 
@@ -175,8 +295,30 @@ public class ServePicker : MonoBehaviour
     {
         Customer previous = Target;
         Target = null;
-        options.Clear();
+        groups.Clear();
+        selectedDish = null;
         if (previous != null) previous.RefreshBubble();
+        ServeBarUI.HideIfShown();
+
+        // [14 ธ.ค.] คืนการเดิน (ยกเว้นกำลังจบวัน ซึ่งปิดการเดินไว้เอง)
+        if (lockedController != null)
+        {
+            bool dayEnding = DayEndManager.Instance != null && DayEndManager.Instance.IsDayEnding;
+            if (!dayEnding)
+            {
+                lockedController.SetCanMove(true);
+            }
+            lockedController = null;
+        }
+    }
+
+    private void OnDisable()
+    {
+        // ถูกปิด/ลบระหว่างเปิดแถบ = ไม่ให้ตัวละครค้างเดินไม่ได้
+        if (IsOpen)
+        {
+            Close();
+        }
     }
 
     public bool IsOpenFor(Customer customer)
@@ -184,15 +326,15 @@ public class ServePicker : MonoBehaviour
         return customer != null && Target == customer;
     }
 
-    private bool HasSelection => IsOpen && selectedIndex >= 0 && selectedIndex < options.Count;
+    private bool HasSelection => IsOpen && selectedDish != null && inventory != null && inventory.GetCount(selectedDish, selectedQuality) > 0;
 
     // คุณภาพที่เลือกอยู่
-    public DishQuality? SelectedQuality => HasSelection ? options[selectedIndex].quality : (DishQuality?)null;
+    public DishQuality? SelectedQuality => HasSelection ? selectedQuality : (DishQuality?)null;
 
-    // [v2] จานแบบที่เลือกอยู่
-    public ItemData SelectedDish => HasSelection ? options[selectedIndex].dish : null;
+    // จานที่เลือกอยู่
+    public ItemData SelectedDish => HasSelection ? selectedDish : null;
 
-    // เสิร์ฟตัวที่เลือก (กด E หรือคลิกซ้ำที่ตัวที่เลือก)
+    // เสิร์ฟตัวที่เลือก (กด E หรือคลิกชื่อจาน)
     public void Confirm()
     {
         if (!IsOpen)
@@ -202,12 +344,57 @@ public class ServePicker : MonoBehaviour
 
         Customer customer = Target;
         ItemData dish = SelectedDish;
-        DishQuality? quality = SelectedQuality;
+        DishQuality quality = selectedQuality;
         Close();
 
-        if (customer != null)
+        if (customer != null && dish != null)
         {
-            customer.TryServe(dish, quality);
+            customer.TryServeChoice(dish, quality, null);
+        }
+    }
+
+    // ---------- เลือก ----------
+
+    // A / D: ชนิดจานถัดไป (ไม่วนรอบ เหมือนลูกศร < > ที่จางเมื่อสุดแล้ว)
+    private void MoveGroup(int direction)
+    {
+        int next = Mathf.Clamp(groupIndex + direction, 0, groups.Count - 1);
+        if (next == groupIndex) return;
+        groupIndex = next;
+        SelectBestOf(groups[groupIndex]);
+    }
+
+    // W: วัตถุดิบถัดไปของจานหมวด (วนรอบ) ใช้คุณภาพต่ำสุดที่มี
+    private void NextVariant()
+    {
+        Group group = CurrentGroup;
+        if (group == null || group.variants.Count < 2) return;
+        int index = group.variants.IndexOf(selectedDish);
+        for (int step = 1; step <= group.variants.Count; step++)
+        {
+            ItemData candidate = group.variants[(index + step + group.variants.Count) % group.variants.Count];
+            if (TryLowestQuality(candidate, out DishQuality q))
+            {
+                selectedDish = candidate;
+                selectedQuality = q;
+                return;
+            }
+        }
+    }
+
+    // S: คุณภาพถัดไปที่มีของ OK → Good → Perfect (วนรอบ)
+    private void NextQuality()
+    {
+        if (selectedDish == null) return;
+        int current = (int)selectedQuality;
+        for (int step = 1; step < DishQualityUtil.Count; step++)
+        {
+            DishQuality q = (DishQuality)((current + step) % DishQualityUtil.Count);
+            if (inventory.GetCount(selectedDish, q) > 0)
+            {
+                selectedQuality = q;
+                return;
+            }
         }
     }
 
@@ -228,78 +415,137 @@ public class ServePicker : MonoBehaviour
             return;
         }
 
-        // จานอาจถูกเสิร์ฟให้คนอื่นไประหว่างนี้ ตรวจตัวเลือกใหม่ทุกเฟรม (จำตัวที่เลือกไว้)
-        bool hadSelection = HasSelection;
-        Option previous = hadSelection ? options[selectedIndex] : default;
-        if (inventory == null || BuildOptions(Target.Order, inventory, options) == 0)
+        // ของในกระเป๋าเปลี่ยนได้ระหว่างนี้ (เสิร์ฟคนอื่น) ตรวจใหม่ทุกเฟรม จำตัวที่เลือกไว้
+        RecipeData keepRecipe = CurrentGroup != null ? CurrentGroup.recipe : null;
+        BuildGroups(Target.Order);
+        if (groups.Count == 0)
         {
             Close();
             return;
         }
 
-        selectedIndex = 0;
-        if (hadSelection)
+        int kept = groups.FindIndex(g => g.recipe == keepRecipe);
+        if (kept < 0)
         {
-            for (int i = 0; i < options.Count; i++)
+            groupIndex = Mathf.Clamp(groupIndex, 0, groups.Count - 1);
+            SelectBestOf(groups[groupIndex]);
+        }
+        else
+        {
+            groupIndex = kept;
+            if (selectedDish == null || !groups[kept].variants.Contains(selectedDish) || inventory.GetCount(selectedDish, selectedQuality) <= 0)
             {
-                if (options[i].SameAs(previous))
+                // แบบเดิมยังอยู่แต่คุณภาพนั้นหมด = ใช้คุณภาพต่ำสุดที่เหลือของแบบเดิม / แบบหมด = ดีสุดของกลุ่ม
+                if (!(groups[kept].variants.Contains(selectedDish) && TryLowestQuality(selectedDish, out selectedQuality)))
                 {
-                    selectedIndex = i;
-                    break;
+                    SelectBestOf(groups[kept]);
                 }
             }
         }
 
-        // Esc = ยกเลิก
+        bool changed = false;
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+        if (keyboard != null)
         {
-            Close();
-            return;
+            // Esc = ยกเลิก
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                Close();
+                return;
+            }
+
+            // E = เสิร์ฟ (ไม่นับ E ที่กดเปิดแถบในเฟรมเดียวกัน)
+            if (keyboard.eKey.wasPressedThisFrame && Time.frameCount != openedFrame)
+            {
+                Confirm();
+                return;
+            }
+
+            if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) { MoveGroup(-1); changed = true; }
+            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) { MoveGroup(1); changed = true; }
+            else if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame) { NextVariant(); changed = true; }
+            else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame) { NextQuality(); changed = true; }
         }
 
         Mouse mouse = Mouse.current;
-        if (mouse == null)
+        if (mouse != null)
         {
-            return;
-        }
-
-        float scroll = mouse.scroll.ReadValue().y;
-        if (Mathf.Abs(scroll) > 0.01f)
-        {
-            // scroll ขึ้น = ไปทางซ้าย (ดีกว่า)
-            int direction = scroll > 0f ? -1 : 1;
-            if (invertScroll) direction = -direction;
-            selectedIndex = Mathf.Clamp(selectedIndex + direction, 0, options.Count - 1);
-            Target.RefreshBubble();
-        }
-
-        // คลิกซ้ายที่ตัวเลือกในข้อความเหนือหัว: ตัวใหม่ = เลือกตัวนั้น / ตัวที่เลือกอยู่แล้ว = เสิร์ฟ / ลูกศร = เลื่อน 1 ตัว
-        if (mouse.leftButton.wasPressedThisFrame)
-        {
-            int clicked = FindClickedOption(mouse.position.ReadValue());
-            if (clicked >= 0 && clicked < options.Count)
+            float scroll = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(scroll) > 0.01f)
             {
-                if (clicked == selectedIndex)
+                // scroll ขึ้น = ไปทางซ้าย
+                int direction = scroll > 0f ? -1 : 1;
+                if (invertScroll) direction = -direction;
+                MoveGroup(direction);
+                changed = true;
+            }
+
+            // คลิกลูกศร = เลื่อนชนิดจาน / คลิกชื่อจาน = เสิร์ฟ
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                string link = FindClickedLink(mouse.position.ReadValue());
+                if (link == "prev") { MoveGroup(-1); changed = true; }
+                else if (link == "next") { MoveGroup(1); changed = true; }
+                else if (link == "cur")
                 {
                     Confirm();
                     return;
                 }
-
-                selectedIndex = clicked;
-                Target.RefreshBubble();
             }
         }
+
+        if (changed)
+        {
+            Target.RefreshBubble();
+        }
+
+        UpdateBar();
     }
 
-    // หาว่าคลิกโดนตัวเลือกไหน (ตัวเลือกห่อด้วย <link="q0">, <link="q1"> ... / ลูกศร = "prev" / "next") คืนค่า -1 ถ้าไม่โดน
-    private int FindClickedOption(Vector2 screenPosition)
+    // [15 ธ.ค.] ส่งข้อมูลที่เลือกอยู่ให้หน้าต่างแถบเสิร์ฟ (ทุกเฟรมที่เปิด ของในกระเป๋าเปลี่ยนได้)
+    private void UpdateBar()
+    {
+        Group group = CurrentGroup;
+        if (group == null || selectedDish == null || inventory == null)
+        {
+            return;
+        }
+
+        ServeBarUI.View view = new ServeBarUI.View();
+        view.dish = selectedDish;
+        view.previousDish = groupIndex > 0 ? FirstOf(groups[groupIndex - 1]) : null;
+        view.nextDish = groupIndex < groups.Count - 1 ? FirstOf(groups[groupIndex + 1]) : null;
+        view.dishName = selectedDish.itemName;
+        view.isOrdered = group.recipe == Target.Order;
+        view.ingredient = selectedDish.variantIngredient;
+        view.variantIndex = group.variants.IndexOf(selectedDish);
+        view.variantCount = group.variants.Count;
+        view.groupIndex = groupIndex;
+        view.groupCount = groups.Count;
+        view.selectedQuality = selectedQuality;
+        view.counts = new int[DishQualityUtil.Count];
+        for (int q = 0; q < DishQualityUtil.Count; q++)
+        {
+            view.counts[q] = inventory.GetCount(selectedDish, (DishQuality)q);
+        }
+        view.customerName = Target.Order != null ? Target.Order.recipeName : "";
+        ServeBarUI.ShowView(view);
+    }
+
+    // ไอคอนตัวแทนของกลุ่ม (แบบแรกตามชื่อ)
+    private static ItemData FirstOf(Group group)
+    {
+        return group != null && group.variants.Count > 0 ? group.variants[0] : null;
+    }
+
+    // หาว่าคลิกโดนลิงก์ไหนในข้อความเหนือหัว ("prev" / "next" / "cur") คืนค่า null ถ้าไม่โดน
+    private string FindClickedLink(Vector2 screenPosition)
     {
         TMP_Text bubble = Target != null ? Target.BubbleText : null;
         Camera cam = Camera.main;
         if (bubble == null || cam == null)
         {
-            return -1;
+            return null;
         }
 
         // ข้อความ TextMeshPro แบบ 3D ในฉาก ต้องส่งกล้องที่มองฉาก / แบบ UI บน Canvas Overlay ไม่ต้องส่งกล้อง
@@ -309,78 +555,57 @@ public class ServePicker : MonoBehaviour
         int linkIndex = TMP_TextUtilities.FindIntersectingLink(bubble, screenPosition, useCam);
         if (linkIndex < 0 || linkIndex >= bubble.textInfo.linkCount)
         {
-            return -1;
+            return null;
         }
-
-        string id = bubble.textInfo.linkInfo[linkIndex].GetLinkID();
-        if (id == "prev") return selectedIndex > 0 ? selectedIndex - 1 : -1;
-        if (id == "next") return selectedIndex < options.Count - 1 ? selectedIndex + 1 : -1;
-        if (id != null && id.Length > 1 && id[0] == 'q' && int.TryParse(id.Substring(1), out int option))
-        {
-            return option;
-        }
-        return -1;
+        return bubble.textInfo.linkInfo[linkIndex].GetLinkID();
     }
 
     // ---------- ข้อความ ----------
 
-    // ข้อความของตัวเลือก 1 ตัว เช่น "Salmon · Perfect x1" / จานที่ไม่มีแบบ = "Perfect x1"
-    private string OptionText(Option option)
-    {
-        int count = inventory != null ? inventory.GetCount(option.dish, option.quality) : 0;
-        string quality = DishQualityUtil.ColoredLabel(option.quality);
-
-        string variantName = "";
-        if (option.dish != null && option.dish.variantIngredient != null)
-        {
-            variantName = option.dish.variantIngredient.itemName;
-        }
-        else if (Target != null && Target.Order != null && Target.Order.HasCategorySlot)
-        {
-            variantName = baseDishLabel;
-        }
-
-        return string.IsNullOrEmpty(variantName)
-            ? string.Format(plainOptionFormat, quality, count)
-            : string.Format(variantOptionFormat, variantName, quality, count);
-    }
-
-    // บรรทัดตัวเลือก เช่น "< [Salmon · Perfect x1]  Tilapia · OK x2 >" (ตัวที่เลือกอยู่ในวงเล็บและตัวหนา)
+    // บรรทัดตัวเลือก เช่น "< [Sushi (Salmon) · Perfect x2] Ordered >  1/3" + คำใบ้
     public string GetLine(Customer customer)
     {
-        if (!IsOpenFor(customer) || customer.Order == null || inventory == null || options.Count == 0)
+        Group group = CurrentGroup;
+        if (!IsOpenFor(customer) || inventory == null || group == null || selectedDish == null)
         {
             return "";
         }
 
-        // carousel: แสดงเฉพาะช่วงรอบตัวที่เลือก (ตัวที่เลือกอยู่กลาง ถ้าทำได้) ลูกศรบอกว่ายังมีอีกด้านไหน
-        int visible = Mathf.Clamp(visibleOptions, 1, Mathf.Max(1, options.Count));
-        int first = Mathf.Clamp(selectedIndex - visible / 2, 0, Mathf.Max(0, options.Count - visible));
-        int last = Mathf.Min(options.Count, first + visible);
-        bool moreLeft = first > 0;
-        bool moreRight = last < options.Count;
+        // [15 ธ.ค.] มีหน้าต่างแถบเสิร์ฟ = ในฟองแค่บอกว่ากำลังเลือก (รายละเอียดอยู่ในหน้าต่าง)
+        if (ServeBarUI.IsShown)
+        {
+            return "<size=80%>(choosing a dish...)</size>";
+        }
 
-        // ลูกศรคลิกได้ (เลื่อนไป 1 ตัว) / ฝั่งที่ไม่มีแล้ว = จาง
+        bool moreLeft = groupIndex > 0;
+        bool moreRight = groupIndex < groups.Count - 1;
+
         StringBuilder sb = new StringBuilder();
         sb.Append(moreLeft
             ? "<link=\"prev\"><b><noparse><</noparse></b></link> "
             : "<alpha=#40><noparse><</noparse><alpha=#FF> ");
-        for (int i = first; i < last; i++)
+
+        int count = inventory.GetCount(selectedDish, selectedQuality);
+        string text = string.Format(optionFormat, selectedDish.itemName, DishQualityUtil.ColoredLabel(selectedQuality), count);
+        sb.Append($"<link=\"cur\"><b>[{text}]</b></link>");
+
+        if (group.recipe == customer.Order && !string.IsNullOrEmpty(orderedTag))
         {
-            string text = OptionText(options[i]);
-            if (i == selectedIndex) text = $"<b>[{text}]</b>";
-            text = $"<link=\"q{i}\">{text}</link>";
-            if (i > first) sb.Append("  ");
-            sb.Append(text);
+            sb.Append(" ").Append(orderedTag);
         }
+
         sb.Append(moreRight
             ? " <link=\"next\"><b><noparse>></noparse></b></link>"
             : " <alpha=#40><noparse>></noparse><alpha=#FF>");
 
-        // ตำแหน่ง เช่น "4/12" (เฉพาะตอนมีตัวเลือกมากกว่าที่แสดง)
-        if (options.Count > visible && !string.IsNullOrEmpty(positionFormat))
+        if (groups.Count > 1 && !string.IsNullOrEmpty(positionFormat))
         {
-            sb.Append($"  <size=70%>{string.Format(positionFormat, selectedIndex + 1, options.Count)}</size>");
+            sb.Append($"  <size=70%>{string.Format(positionFormat, groupIndex + 1, groups.Count)}</size>");
+        }
+
+        if (group.variants.Count > 1 && !string.IsNullOrEmpty(variantCountFormat))
+        {
+            sb.Append("  ").Append(string.Format(variantCountFormat, group.variants.Count));
         }
 
         if (!string.IsNullOrEmpty(hintText))

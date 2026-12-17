@@ -39,8 +39,10 @@ public static class DishQualityUtil
     }
 
     // ชื่อคุณภาพพร้อมสี (rich text ของ TMP)
-    public static string ColoredLabel(DishQuality quality)
+    // [16 ธ.ค.] onPaper = อยู่บนหน้าต่างธีม cozy (พื้นกระดาษครีม) → ใช้สีเข้มที่อ่านออก
+    public static string ColoredLabel(DishQuality quality, bool onPaper = false)
     {
-        return $"<color=#{ColorUtility.ToHtmlStringRGB(GetColor(quality))}>{Label(quality)}</color>";
+        Color color = onPaper ? CozyTheme.QualityOnPaper(quality) : GetColor(quality);
+        return $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{Label(quality)}</color>";
     }
 }

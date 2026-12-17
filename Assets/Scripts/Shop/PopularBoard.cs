@@ -107,7 +107,7 @@ public class PopularBoard : MonoBehaviour, IInteractable
             RefreshText();
         }
 
-        bool show = !string.IsNullOrEmpty(promptText) && !isShowing && !CookingSession.IsBusy && distance <= promptDistance;
+        bool show = !string.IsNullOrEmpty(promptText) && !isShowing && !CookingSession.IsBusy && player != null && PlayerInteractor.ShouldShowPrompt(this, player.position, transform.position, promptDistance) /* [17 ธ.ค.] ขึ้นเฉพาะตอนกด E ได้จริง */;
         if (show != promptShown)
         {
             promptShown = show;

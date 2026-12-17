@@ -68,6 +68,47 @@ public class CustomerManager : MonoBehaviour
     [Tooltip("จาน OK: เพิ่มโอกาสเฉยๆ")]
     [Range(-1f, 1f)] [SerializeField] private float okMehBonus = 0.3f;
 
+    [Header("Chef's Choice (15 Dec): serving a dish the customer didn't order")]
+    [Tooltip("จานแทน (ประเภทเดียวกับที่สั่ง) ทั่วไป: โอกาสชอบมาก 0–1 (แล้วบวกผลของคุณภาพจานเหมือนจานปกติ)")]
+    [Range(0f, 1f)] [SerializeField] private float swapLovedChance = 0.1f;
+
+    [Tooltip("จานแทนทั่วไป: โอกาสเฉยๆ 0–1")]
+    [Range(0f, 1f)] [SerializeField] private float swapMehChance = 0.55f;
+
+    [Tooltip("จานแทนที่เป็นเมนูนิยมวันนี้ หรือดาวสูงกว่าจานที่สั่ง: โอกาสชอบมาก 0–1")]
+    [Range(0f, 1f)] [SerializeField] private float swapUpgradeLovedChance = 0.3f;
+
+    [Tooltip("จานแทนที่เป็นเมนูนิยม / ดาวสูงกว่า: โอกาสเฉยๆ 0–1")]
+    [Range(0f, 1f)] [SerializeField] private float swapUpgradeMehChance = 0.3f;
+
+    [Tooltip("จานแทนแพงกว่าที่สั่ง แล้วลูกค้าไม่ได้ชอบมาก = จ่ายแค่ราคาที่สั่ง (ร้านเลี้ยงส่วนต่าง) ได้ชื่อเสียงเพิ่มเท่านี้")]
+    [Min(0)] [SerializeField] private int treatReputationBonus = 1;
+
+    public int TreatReputationBonus => treatReputationBonus;
+
+    [Tooltip("[15 ธ.ค. ผู้ใช้] โอกาสที่ลูกค้าไม่รับจานแทนทั่วไป 0–1")]
+    [Range(0f, 1f)] [SerializeField] private float swapRefuseChance = 0.3f;
+
+    [Tooltip("โอกาสไม่รับจานแทนที่เป็นเมนูนิยม / ดาวสูงกว่าที่สั่ง 0–1")]
+    [Range(0f, 1f)] [SerializeField] private float swapUpgradeRefuseChance = 0.1f;
+
+    [Tooltip("ไม่รับจานแทน = ความอดทนลดลงกี่วินาที")]
+    [Min(0f)] [SerializeField] private float swapRefusePatiencePenalty = 10f;
+
+    public float ChefsChoiceRefusePenalty => swapRefusePatiencePenalty;
+
+    // [15 ธ.ค.] สุ่มว่าลูกค้าไม่รับจานแทนไหม
+    public bool RollChefsChoiceRefusal(bool upgrade)
+    {
+        return UnityEngine.Random.value < (upgrade ? swapUpgradeRefuseChance : swapRefuseChance);
+    }
+
+    [Header("Sold Out Switch (15 Dec)")]
+    [Tooltip("[S4] ตรวจทุกกี่วินาทีว่าจานที่ลูกค้ารออยู่ยังทำให้ได้ไหม (ทำไม่ได้ = ลูกค้าเปลี่ยนเมนูเอง)")]
+    [Min(0.1f)] [SerializeField] private float soldOutCheckInterval = 0.5f;
+
+    private float soldOutCheckTimer;
+
     [Header("Satisfaction (step 2.6 will use these for money / reputation)")]
     [Tooltip("อารมณ์ อร่อยดี: จานปกติ หรือเปลี่ยนจานแล้วอร่อยดี")]
     [Min(0f)] [SerializeField] private float normalSatisfaction = 1f;
@@ -133,10 +174,17 @@ public class CustomerManager : MonoBehaviour
     public IReadOnlyList<SaleRecord> SalesToday => salesToday;
     public int ReputationToday { get; private set; }
 
+    // [โต๊ะหรู 14 ธ.ค.] เศษชื่อเสียงจากโบนัสโต๊ะหรูที่ยังไม่ครบ 1
+    private float reputationBonusCarry;
+
     // [2.4b] จำนวนลูกค้าที่ได้กินเมนูนิยม / ที่ถามหาเมนูนิยมที่ไม่มี / ที่เปลี่ยนจานแล้วได้กิน
     public int PopularServedToday { get; private set; }
     public int AskedForPopularToday { get; private set; }
     public int SubstituteServedToday { get; private set; }
+
+    // [15 ธ.ค.] เสิร์ฟจานแทน (ไม่ใช่ที่สั่ง) / เสิร์ฟ "ระหว่างรอ" วันนี้
+    public int ChefsChoiceServedToday { get; private set; }
+    public int WhileWaitingServedToday { get; private set; }
 
     // [2.4b] อารมณ์หลังกินของลูกค้าทุกคนที่ได้กินวันนี้
     public int LovedToday { get; private set; }
@@ -227,6 +275,26 @@ public class CustomerManager : MonoBehaviour
             GameClock.Instance.OnDayStarted += HandleDayStarted;
             isClockSubscribed = true;
         }
+
+        // [15 ธ.ค.] จบวัน (ก่อนหน้าสรุป) = ลูกค้าที่ยังกินไม่เสร็จจ่ายเลย
+        if (!isDayEndSubscribed && DayEndManager.Instance != null)
+        {
+            DayEndManager.Instance.OnDayEndStarted += HandleDayEndStarted;
+            isDayEndSubscribed = true;
+        }
+    }
+
+    private bool isDayEndSubscribed;
+
+    private void HandleDayEndStarted(DayEndReason reason)
+    {
+        foreach (Customer customer in customers)
+        {
+            if (customer != null)
+            {
+                customer.PayIfOwed();
+            }
+        }
     }
 
     private void Unsubscribe()
@@ -243,10 +311,24 @@ public class CustomerManager : MonoBehaviour
             GameClock.Instance.OnDayStarted -= HandleDayStarted;
         }
         isClockSubscribed = false;
+
+        if (isDayEndSubscribed && DayEndManager.Instance != null)
+        {
+            DayEndManager.Instance.OnDayEndStarted -= HandleDayEndStarted;
+        }
+        isDayEndSubscribed = false;
     }
 
     private void Update()
     {
+        // [15 ธ.ค. S4] ตรวจเป็นระยะว่ามีลูกค้ารอจานที่ร้านทำให้ไม่ได้แล้วไหม (ทำงานแม้หยุดรับลูกค้าแล้ว ลูกค้ายังรออยู่)
+        soldOutCheckTimer -= Time.deltaTime;
+        if (soldOutCheckTimer <= 0f)
+        {
+            soldOutCheckTimer = soldOutCheckInterval;
+            CheckUnservableOrders();
+        }
+
         ShopManager shop = ShopManager.Instance;
         if (shop == null || !shop.IsAcceptingCustomers)
         {
@@ -302,9 +384,12 @@ public class CustomerManager : MonoBehaviour
         EarnedToday = 0;
         TipsToday = 0;
         ReputationToday = 0;
+        reputationBonusCarry = 0f;
         PopularServedToday = 0;
         AskedForPopularToday = 0;
         SubstituteServedToday = 0;
+        ChefsChoiceServedToday = 0;
+        WhileWaitingServedToday = 0;
         LovedToday = 0;
         GoodToday = 0;
         MehToday = 0;
@@ -520,6 +605,69 @@ public class CustomerManager : MonoBehaviour
         return popular != null && popular.IsPopular(recipe) ? CustomerOrderKind.Popular : CustomerOrderKind.Normal;
     }
 
+    // [15 ธ.ค. S4] ลูกค้าเปลี่ยนเมนูเพราะจานที่สั่งทำให้ไม่ได้แล้ว: เลิกจองจานเดิม สุ่มจากเมนูที่ยังเหลือ (ไม่เอาจานเดิม) คืนค่า None ถ้าไม่เหลือ
+    public CustomerOrderKind TryPickReplacement(Customer customer, RecipeData old, out RecipeData recipe)
+    {
+        recipe = null;
+        ReleasePending(old);
+
+        DailyMenu menu = DailyMenu.Instance;
+        if (menu == null || !menu.IsActive)
+        {
+            return CustomerOrderKind.None;
+        }
+
+        List<RecipeData> available = GetAvailableDishes(menu);
+        available.Remove(old);
+        PopularDishes popular = PopularDishes.Instance;
+        recipe = PickWeighted(available, popular);
+        if (recipe == null)
+        {
+            return CustomerOrderKind.None;
+        }
+
+        AddPending(recipe);
+        return popular != null && popular.IsPopular(recipe) ? CustomerOrderKind.Popular : CustomerOrderKind.Normal;
+    }
+
+    // [15 ธ.ค. S4] จานไหนมีลูกค้ารอมากกว่าที่ร้านทำให้ได้ (จานในกระเป๋า + มือ + ทำเพิ่มได้ ไม่เกินยอดเหลือของเมนู)
+    // = ลูกค้าที่สั่งทีหลังสุดเปลี่ยนเมนูเอง (คนมาก่อนได้ก่อน)
+    private void CheckUnservableOrders()
+    {
+        DailyMenu menu = DailyMenu.Instance;
+        if (menu == null || !menu.IsActive || pendingOrders.Count == 0)
+        {
+            return;
+        }
+
+        List<RecipeData> recipes = new List<RecipeData>(pendingOrders.Keys);
+        foreach (RecipeData recipe in recipes)
+        {
+            if (recipe == null || !pendingOrders.TryGetValue(recipe, out int pending))
+            {
+                continue;
+            }
+
+            // นับเฉพาะลูกค้าที่สั่งแล้วและรออาหารอยู่ (คนที่ยังคิด/ถามหาเมนูนิยมยังไม่ได้จองจานนี้)
+            int waiting = 0;
+            foreach (Customer c in customers)
+            {
+                if (c != null && c.State == CustomerState.WaitingForFood && c.Order == recipe) waiting++;
+            }
+
+            int excess = Mathf.Min(pending, waiting) - menu.GetServableCount(recipe);
+            for (int i = customers.Count - 1; i >= 0 && excess > 0; i--)
+            {
+                Customer c = customers[i];
+                if (c != null && c.State == CustomerState.WaitingForFood && c.Order == recipe)
+                {
+                    c.SwitchBecauseSoldOut();
+                    excess--;
+                }
+            }
+        }
+    }
+
     // ลูกค้าที่ถามหาเมนูนิยม ยอมเปลี่ยนมากินเมนูวันนี้ (เรียกตอนผู้เล่นกด E แนะนำ) คืนค่า None ถ้าไม่มีอะไรเหลือแล้ว
     public CustomerOrderKind TryPickSubstitute(Customer customer, out RecipeData recipe)
     {
@@ -662,6 +810,32 @@ public class CustomerManager : MonoBehaviour
         return CustomerMood.Good;
     }
 
+    // [15 ธ.ค.] อารมณ์หลังกินจานแทน (ไม่ใช่ที่สั่ง) upgrade = เป็นเมนูนิยม หรือดาวสูงกว่าที่สั่ง / แล้วบวกผลของคุณภาพจานเหมือนจานปกติ
+    public CustomerMood DecideChefsChoiceMood(bool upgrade, DishQuality quality)
+    {
+        float loved = upgrade ? swapUpgradeLovedChance : swapLovedChance;
+        float meh = upgrade ? swapUpgradeMehChance : swapMehChance;
+
+        if (quality == DishQuality.Perfect)
+        {
+            loved += perfectLovedBonus;
+            meh += perfectMehBonus;
+        }
+        else if (quality == DishQuality.Ok)
+        {
+            loved += okLovedBonus;
+            meh += okMehBonus;
+        }
+
+        loved = Mathf.Clamp01(loved);
+        meh = Mathf.Clamp(meh, 0f, 1f - loved);
+
+        float roll = UnityEngine.Random.value;
+        if (roll < loved) return CustomerMood.Loved;
+        if (roll < loved + meh) return CustomerMood.Meh;
+        return CustomerMood.Good;
+    }
+
     // ความพอใจตามอารมณ์
     public float GetSatisfaction(CustomerMood mood)
     {
@@ -698,7 +872,12 @@ public class CustomerManager : MonoBehaviour
     {
         ServedToday++;
         SatisfactionTotalToday += customer.Satisfaction;
-        if (customer.OrderKind == CustomerOrderKind.Popular)
+        if (customer.ServedChefsChoice)
+        {
+            // [15 ธ.ค.] ได้จานแทน: ไม่นับเป็นได้กินเมนูนิยม/จานที่เปลี่ยนตามคำแนะนำ
+            ChefsChoiceServedToday++;
+        }
+        else if (customer.OrderKind == CustomerOrderKind.Popular)
         {
             PopularServedToday++;
         }
@@ -771,6 +950,21 @@ public class CustomerManager : MonoBehaviour
         }
 
         int reputation = GetReputation(customer.Mood);
+
+        // [15 ธ.ค.] ร้านเลี้ยงส่วนต่างของจานแทน = ชื่อเสียงเพิ่ม (Customer ตั้งไว้)
+        reputation += Mathf.Max(0, customer.BonusReputation);
+
+        // [โต๊ะหรู 14 ธ.ค.] นั่งโต๊ะหรู = ชื่อเสียงเพิ่ม % / ค่าต่อคนน้อย (1–3) จึงเก็บเศษสะสมไว้ ครบ 1 ค่อยบวก (เศษล้างตอนเริ่มวัน)
+        FurnitureData tableData = customer.SeatTableData;
+        if (tableData != null && tableData.reputationBonusPercent > 0 && reputation > 0)
+        {
+            float bonus = reputation * tableData.reputationBonusPercent / 100f + reputationBonusCarry;
+            int whole = Mathf.FloorToInt(bonus + 0.0001f);
+            reputationBonusCarry = Mathf.Max(0f, bonus - whole);
+            if (verboseLog) Debug.Log($"CustomerManager: {tableData.itemName} +{tableData.reputationBonusPercent}% reputation: +{whole} now (carry {reputationBonusCarry:0.00}).");
+            reputation += whole;
+        }
+
         ReputationToday += reputation;
         if (ShopProgress.Instance != null)
         {
@@ -779,6 +973,13 @@ public class CustomerManager : MonoBehaviour
 
         if (verboseLog) Debug.Log($"CustomerManager: {customer.name} paid {price} + tip {tip} ({customer.Mood}), reputation +{reputation}.");
         OnCustomerPaid?.Invoke(customer, total);
+    }
+
+    // [15 ธ.ค. S3 แก้ตามผู้ใช้] "ระหว่างรอ" = ร้านเลี้ยง ไม่เก็บเงิน (ไม่นับเป็นยอดขาย) แค่นับจำนวน
+    public void ReportWhileWaitingGiven(Customer customer, ItemData dish, DishQuality quality)
+    {
+        WhileWaitingServedToday++;
+        if (verboseLog) Debug.Log($"CustomerManager: Gave {dish?.itemName} ({DishQualityUtil.Label(quality)}) to {customer?.name} while waiting (on the house).");
     }
 
     public void ReportLeft(Customer customer, CustomerLeaveReason reason)

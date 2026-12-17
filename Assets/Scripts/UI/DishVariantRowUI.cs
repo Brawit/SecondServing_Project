@@ -12,6 +12,7 @@ using UnityEngine.UI;
 //   - Shift + คลิกปุ่มคุณภาพ = เลือก + ใส่จานแบบนี้คุณภาพนี้ลง Hotbar
 //   - ลากจากปุ่มคุณภาพ = ลากคุณภาพนั้น / ลากจากที่อื่นของแถว = ลากคุณภาพที่เลือก
 //   - ปุ่มคุณภาพที่ไม่มีของ = จางและกดไม่ได้
+//   - [13 ธ.ค. รอบ 5 ผู้ใช้] เมาส์ชี้ปุ่มคุณภาพที่กดได้ = ปุ่มสว่างขึ้น + กรอบบาง
 // แถววัตถุดิบ (Set) = บรรทัดเดียวแบบเดิม ไม่มีปุ่มคุณภาพ
 // - ปุ่ม Eat = กินจานแบบนี้ คุณภาพที่เลือก (InventoryUI เป็นคนเรียก PlayerStats.TryEat)
 // - ลากแถวไปวางที่ Hotbar ได้ (HotbarSlotUI.OnDrop อ่าน Item / Quality จากแถวนี้)
@@ -56,6 +57,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     private Button[] chipButtons;
     private Image[] chipImages;
     private TMP_Text[] chipTexts;
+    private HoverHighlight[] chipHovers;
     private readonly int[] chipCounts = new int[DishQualityUtil.Count];
     private int hoveredChip = -1;
     private float singleHeight;
@@ -63,12 +65,17 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     // กรอบไฮไลท์ตอนเมาส์วาง (ใส่ด้วยโค้ด)
     private HoverHighlight hover;
 
+    // [16 ธ.ค.] สีธีม cozy (พื้นกระดาษครีม)
     private static readonly Color PlaceholderColor = new Color(0.6f, 0.6f, 0.6f, 1f);
-    private static readonly Color RowColor = new Color(1f, 1f, 1f, 0.06f);
-    private static readonly Color ButtonColor = new Color(0.32f, 0.55f, 0.35f, 1f);
-    private static readonly Color ChipColor = new Color(1f, 1f, 1f, 0.08f);
-    private static readonly Color ChipSelectedColor = new Color(1f, 1f, 1f, 0.32f);
-    private static readonly Color ChipEmptyTextColor = new Color(1f, 1f, 1f, 0.35f);
+    private static readonly Color RowColor = CozyTheme.Paper;
+    private static readonly Color ButtonColor = new Color(0.48f, 0.66f, 0.3f, 1f);
+    private static readonly Color ChipColor = new Color(0.545f, 0.369f, 0.235f, 0.1f);
+    private static readonly Color ChipSelectedColor = new Color(0.949f, 0.757f, 0.306f, 0.85f);
+    // [13 ธ.ค. รอบ 5 ผู้ใช้] เมาส์ชี้ปุ่มคุณภาพที่กดได้ = สว่างขึ้น + กรอบ (บอกว่ากดได้)
+    private static readonly Color ChipHoverColor = new Color(0.545f, 0.369f, 0.235f, 0.22f);
+    private static readonly Color ChipSelectedHoverColor = new Color(0.949f, 0.757f, 0.306f, 1f);
+    private static readonly Color ChipFrameColor = new Color(0.545f, 0.369f, 0.235f, 1f);
+    private static readonly Color ChipEmptyTextColor = new Color(0.541f, 0.416f, 0.314f, 0.55f);
 
     // ความสูงแถวจาน (2 บรรทัด) เทียบกับแถวบรรทัดเดียว
     private const float VariantHeightFactor = 1.75f;
@@ -91,7 +98,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
         // พื้นหลังของแถว (รับเมาส์ ใช้เริ่มลาก)
         Image bg = go.AddComponent<Image>();
-        bg.color = RowColor;
+        CozyTheme.ApplySliced(bg, CozyTheme.InsetSprite, RowColor);
         bg.raycastTarget = true;
 
         LayoutElement rowLayout = go.AddComponent<LayoutElement>();
@@ -144,6 +151,8 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         TextMeshProUGUI label = labelGo.AddComponent<TextMeshProUGUI>();
         if (font != null) label.font = font;
         label.fontSize = fontSize;
+        label.color = CozyTheme.Text;
+        label.fontStyle = FontStyles.Bold; // [17 ธ.ค.] แถวรายการ = ตัวหนาทั้งหมด
         label.alignment = TextAlignmentOptions.MidlineLeft;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Ellipsis;
@@ -158,7 +167,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         buttonGo.transform.SetParent(topGo.transform, false);
         buttonGo.layer = go.layer;
         Image buttonImage = buttonGo.AddComponent<Image>();
-        buttonImage.color = ButtonColor;
+        CozyTheme.ApplySliced(buttonImage, CozyTheme.RoundSprite, ButtonColor);
         Button button = buttonGo.AddComponent<Button>();
         button.targetGraphic = buttonImage;
         LayoutElement buttonLayout = buttonGo.AddComponent<LayoutElement>();
@@ -166,7 +175,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         buttonLayout.preferredWidth = 72f;
         buttonLayout.minHeight = iconSize;
         buttonLayout.preferredHeight = iconSize;
-        CreateFillText(buttonGo.transform, font, fontSize, eatLabel);
+        CreateFillText(buttonGo.transform, font, fontSize, eatLabel).color = CozyTheme.RibbonText;
 
         // ---- บรรทัดล่าง: ปุ่มคุณภาพ ----
         float chipHeight = Mathf.Max(16f, height * (VariantHeightFactor - 1f) - 4f);
@@ -188,6 +197,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         row.chipButtons = new Button[ChipQualities.Length];
         row.chipImages = new Image[ChipQualities.Length];
         row.chipTexts = new TMP_Text[ChipQualities.Length];
+        row.chipHovers = new HoverHighlight[ChipQualities.Length];
 
         for (int i = 0; i < ChipQualities.Length; i++)
         {
@@ -195,7 +205,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             chipGo.transform.SetParent(chipRowGo.transform, false);
             chipGo.layer = go.layer;
             Image chipImage = chipGo.AddComponent<Image>();
-            chipImage.color = ChipColor;
+            CozyTheme.ApplySliced(chipImage, CozyTheme.RoundSprite, ChipColor);
             Button chipButton = chipGo.AddComponent<Button>();
             chipButton.targetGraphic = chipImage;
             chipButton.transition = Selectable.Transition.None;
@@ -213,6 +223,11 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             row.chipButtons[i] = chipButton;
             row.chipImages[i] = chipImage;
             row.chipTexts[i] = chipText;
+
+            // [13 ธ.ค. รอบ 5] กรอบตอนเมาส์ชี้ (เส้นบางกว่ากรอบของแถว)
+            HoverHighlight chipFrame = HoverHighlight.Ensure(chipGo);
+            chipFrame.SetLook(ChipFrameColor, 2f, 0f);
+            row.chipHovers[i] = chipFrame;
         }
 
         row.background = bg;
@@ -224,6 +239,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         row.singleHeight = height;
         button.onClick.AddListener(row.HandleEatClicked);
         row.hover = HoverHighlight.Ensure(go);
+        row.hover.SetLook(CozyTheme.Wood, 3f, 0f); // [16 ธ.ค.] กรอบน้ำตาลไม้ เห็นบนพื้นกระดาษ
         return row;
     }
 
@@ -236,6 +252,8 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         TextMeshProUGUI tmp = textGo.AddComponent<TextMeshProUGUI>();
         if (font != null) tmp.font = font;
         tmp.fontSize = fontSize;
+        tmp.color = CozyTheme.Text;
+        tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.textWrappingMode = TextWrappingModes.NoWrap;
         tmp.overflowMode = TextOverflowModes.Ellipsis;
@@ -311,7 +329,11 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         }
 
         // กรอบไฮไลท์: แถวที่มีจาน = ขึ้น (ลากลง Hotbar / กดปุ่ม Eat ได้)
-        if (hover == null) hover = HoverHighlight.Ensure(gameObject);
+        if (hover == null)
+        {
+            hover = HoverHighlight.Ensure(gameObject);
+            hover.SetLook(CozyTheme.Wood, 3f, 0f);
+        }
         hover.Interactable = item != null;
     }
 
@@ -344,9 +366,21 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             bool has = n > 0;
 
             chipButtons[i].interactable = has;
-            chipImages[i].color = has && q == Quality ? ChipSelectedColor : ChipColor;
-            chipTexts[i].text = has ? $"{DishQualityUtil.ColoredLabel(q)} x{n}" : $"{DishQualityUtil.Label(q)} x0";
-            chipTexts[i].color = has ? Color.white : ChipEmptyTextColor;
+            bool hovered = has && i == hoveredChip;
+            if (has && q == Quality)
+            {
+                chipImages[i].color = hovered ? ChipSelectedHoverColor : ChipSelectedColor;
+            }
+            else
+            {
+                chipImages[i].color = hovered ? ChipHoverColor : ChipColor;
+            }
+            if (chipHovers != null && chipHovers[i] != null)
+            {
+                chipHovers[i].Interactable = has;
+            }
+            chipTexts[i].text = has ? $"{DishQualityUtil.ColoredLabel(q, true)} x{n}" : $"{DishQualityUtil.Label(q)} x0";
+            chipTexts[i].color = has ? CozyTheme.Text : ChipEmptyTextColor;
         }
     }
 
@@ -421,6 +455,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
         isHovered = false;
         hoveredChip = -1;
+        RefreshChips();
         OnHoverExit?.Invoke(this);
     }
 
@@ -435,6 +470,9 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         {
             hoveredChip = -1;
         }
+
+        // [13 ธ.ค. รอบ 5] วาดสีปุ่มใหม่ (ไฮไลต์ปุ่มที่เมาส์ชี้)
+        RefreshChips();
     }
 
     // ---------- ลากไป Hotbar ----------

@@ -184,6 +184,7 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("ระยะห่างระหว่างข้อความรายละเอียดกับรายการแถว")]
     [Min(0f)] [SerializeField] private float dishRowListGap = 10f;
 
+
     [Tooltip("[A3] แถวกินวัตถุดิบในแผงรายละเอียด ({0} = ชื่อ, {1} = จำนวน) / แสดงเฉพาะที่กินดิบได้")]
     [SerializeField] private string ingredientRowFormat = "{0} x{1}";
 
@@ -279,6 +280,17 @@ public class InventoryUI : MonoBehaviour
     private RectTransform detailBodyRect;
     private float detailBodyOriginalBottom;
     private bool dishRowListVisible;
+
+    // [13 ธ.ค. รอบ 5] ข้อความรายละเอียดอยู่ในกรอบเลื่อนได้ (สร้างด้วยโค้ดตอนใช้ครั้งแรก ไม่แก้ฉาก)
+    private float detailBodyOriginalTop;
+    private ScrollRect detailBodyScroll;
+    private RectTransform detailBodyContent;
+
+    // ความสูงที่รายการแถวอยากได้ (ก่อนหดให้ข้อความรายละเอียดมีที่)
+    private float dishRowListWantedHeight;
+
+    // ชื่อของที่ดูอยู่ล่าสุด (เปลี่ยนของ = เลื่อนข้อความกลับบนสุด / ของเดิมวาดใหม่ เช่น หลังกิน = คงตำแหน่งเลื่อน)
+    private string lastDetailTitle;
 
     // จานในกลุ่มของช่องที่เลือก / ที่วางเมาส์ (ใช้ซ้ำ)
     private readonly List<ItemData> groupBuffer = new List<ItemData>();
@@ -1369,7 +1381,7 @@ public class InventoryUI : MonoBehaviour
             // [v2 ผู้ใช้] แสดงเฉพาะคุณภาพที่มีในกระเป๋า
             if (n <= 0) continue;
             if (sb.Length > 0) sb.Append(separator);
-            sb.Append($"{DishQualityUtil.ColoredLabel(q)} x{n}");
+            sb.Append($"{DishQualityUtil.ColoredLabel(q, true)} x{n}");
         }
         return sb.ToString();
     }
@@ -1467,14 +1479,10 @@ public class InventoryUI : MonoBehaviour
         }
         float listHeight = Mathf.Min(contentHeight, dishRowListMaxHeight);
 
-        Vector2 min = dishRowListRect.offsetMin;
-        Vector2 max = dishRowListRect.offsetMax;
-        max.y = min.y + listHeight;
-        dishRowListRect.offsetMax = max;
-        dishRowListRect.gameObject.SetActive(true);
-
-        // ดันขอบล่างของข้อความรายละเอียดขึ้น ไม่ให้ทับรายการ ([v2 งาน 3] รวมแถว Fine-dining ด้วย)
+        // [13 ธ.ค. รอบ 5] ความสูงจริงตั้งใน ApplyDetailBodyBottom (หดรายการถ้าข้อความรายละเอียดเหลือที่น้อยเกินไป)
+        dishRowListWantedHeight = listHeight;
         dishRowListHeight = listHeight;
+        dishRowListRect.gameObject.SetActive(true);
 
         if (!dishRowListVisible && dishRowScroll != null)
         {
@@ -1493,6 +1501,7 @@ public class InventoryUI : MonoBehaviour
 
         dishRowListVisible = false;
         dishRowListHeight = 0f;
+        dishRowListWantedHeight = 0f;
 
         // [v2 งาน 3] แถว Fine-dining ซ่อนพร้อมกัน (ShowDishDetails เปิดใหม่เองหลังวาดแถวจาน)
         HideMasteryLine();
@@ -1563,7 +1572,7 @@ public class InventoryUI : MonoBehaviour
 
         // พื้นหลังจางๆ (รับเมาส์ เพื่อให้เลื่อนด้วยล้อเมาส์ได้)
         Image bg = listGo.AddComponent<Image>();
-        bg.color = new Color(0f, 0f, 0f, 0.18f);
+        CozyTheme.ApplySliced(bg, CozyTheme.InsetSprite, new Color(CozyTheme.Wood.r, CozyTheme.Wood.g, CozyTheme.Wood.b, 0.14f)); // [16 ธ.ค.] ธีม cozy
         bg.raycastTarget = true;
         listGo.AddComponent<RectMask2D>();
 
@@ -1604,6 +1613,9 @@ public class InventoryUI : MonoBehaviour
     // ---------- [v2 งาน 3] บรรทัดความคืบหน้า Fine-dining ----------
 
     // จำตำแหน่งเดิมของข้อความรายละเอียดครั้งแรก (ก่อนถูกดันขึ้น)
+    // [13 ธ.ค. รอบ 5 ผู้ใช้] ย้ายข้อความรายละเอียดเข้ากรอบเลื่อนได้ "DetailBodyViewport" (ตำแหน่ง/ขนาดเดิม)
+    //   ข้อความยาวเกินกรอบ = ใช้ลูกล้อเมาส์เลื่อน ไม่ล้นลงไปทับรายการแถวจานอีก
+    //   detailBodyRect = กรอบนี้ (ขอบล่างถูกดันขึ้นตามรายการแถวจาน)
     private void EnsureDetailBodyInfo()
     {
         if (detailBodyInfoReady) return;
@@ -1613,19 +1625,102 @@ public class InventoryUI : MonoBehaviour
             detailBodyOriginalBottom = 20f;
             return;
         }
-        detailBodyRect = detailBodyText.rectTransform;
-        detailBodyOriginalBottom = detailBodyRect.offsetMin.y;
-        detailBodyLeft = detailBodyRect.offsetMin.x;
-        detailBodyRight = -detailBodyRect.offsetMax.x;
+
+        RectTransform textRect = detailBodyText.rectTransform;
+        detailBodyOriginalBottom = textRect.offsetMin.y;
+        detailBodyOriginalTop = textRect.offsetMax.y;
+        detailBodyLeft = textRect.offsetMin.x;
+        detailBodyRight = -textRect.offsetMax.x;
+
+        // กรอบเลื่อน: ตำแหน่งและขนาดเดียวกับข้อความเดิม
+        GameObject viewportGo = new GameObject("DetailBodyViewport", typeof(RectTransform));
+        viewportGo.layer = textRect.gameObject.layer;
+        RectTransform viewport = viewportGo.GetComponent<RectTransform>();
+        viewport.SetParent(textRect.parent, false);
+        viewport.SetSiblingIndex(textRect.GetSiblingIndex());
+        viewport.anchorMin = textRect.anchorMin;
+        viewport.anchorMax = textRect.anchorMax;
+        viewport.pivot = textRect.pivot;
+        viewport.offsetMin = textRect.offsetMin;
+        viewport.offsetMax = textRect.offsetMax;
+
+        // พื้นหลังใส (รับลูกล้อเมาส์) + ตัดข้อความที่เกินกรอบ
+        Image catcher = viewportGo.AddComponent<Image>();
+        catcher.color = new Color(0f, 0f, 0f, 0f);
+        catcher.raycastTarget = true;
+        viewportGo.AddComponent<RectMask2D>();
+
+        // ข้อความ = เนื้อหา ชิดบน สูงตามข้อความ
+        textRect.SetParent(viewport, false);
+        textRect.anchorMin = new Vector2(0f, 1f);
+        textRect.anchorMax = new Vector2(1f, 1f);
+        textRect.pivot = new Vector2(0.5f, 1f);
+        textRect.anchoredPosition = Vector2.zero;
+        textRect.sizeDelta = new Vector2(0f, textRect.sizeDelta.y);
+        ContentSizeFitter fitter = detailBodyText.GetComponent<ContentSizeFitter>();
+        if (fitter == null) fitter = detailBodyText.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        detailBodyScroll = viewportGo.AddComponent<ScrollRect>();
+        detailBodyScroll.viewport = viewport;
+        detailBodyScroll.content = textRect;
+        detailBodyScroll.horizontal = false;
+        detailBodyScroll.vertical = true;
+        detailBodyScroll.movementType = ScrollRect.MovementType.Clamped;
+        detailBodyScroll.inertia = false;
+        detailBodyScroll.scrollSensitivity = 30f;
+
+        detailBodyContent = textRect;
+        detailBodyRect = viewport;
     }
 
-    // ขอบล่างของข้อความรายละเอียด = เดิม + รายการแถวจาน + แถว Fine-dining (ที่แสดงอยู่)
+    // [13 ธ.ค. รอบ 5] จัดแผงรายละเอียดจากล่างขึ้นบน: รายการแถวจาน → แถว Fine-dining → ข้อความรายละเอียด (ที่เหลือทั้งหมด)
+    // - [13 ธ.ค. ดึก ผู้ใช้] ข้อความรายละเอียดต้องโผล่เต็ม (เหมือนจานธรรมดา) → รายการแถวได้แค่พื้นที่ที่เหลือ แล้วเลื่อนในรายการแทน
+    //   รายการไม่ต่ำกว่า 1 แถว / ข้อความยาวมากจนเต็มไม่ได้จริงๆ = ข้อความเลื่อนได้ (กันล้น)
     private void ApplyDetailBodyBottom()
     {
         if (detailBodyRect == null) return;
         float bottom = detailBodyOriginalBottom;
-        if (dishRowListVisible) bottom += dishRowListHeight + dishRowListGap;
-        if (masteryLineVisible) bottom += masteryIconSize + dishRowListGap;
+        float masteryBlock = masteryLineVisible ? masteryIconSize + dishRowListGap : 0f;
+
+        if (dishRowListVisible && dishRowListRect != null)
+        {
+            float listHeight = dishRowListWantedHeight > 0f ? dishRowListWantedHeight : dishRowListHeight;
+            float panelHeight = detailRect != null ? detailRect.rect.height : 0f;
+            if (panelHeight > 0f)
+            {
+                // พื้นที่ทั้งหมดของข้อความเดิม (บนถึงล่าง) ลบส่วนอื่น = ที่ที่รายการใช้ได้
+                float area = panelHeight + detailBodyOriginalTop - detailBodyOriginalBottom;
+                float bodyNeed = 0f;
+                if (detailBodyText != null)
+                {
+                    float bodyWidth = Mathf.Max(1f, detailBodyRect.rect.width);
+                    bodyNeed = detailBodyText.GetPreferredValues(detailBodyText.text, bodyWidth, 0f).y + 4f;
+                }
+                float space = area - masteryBlock - dishRowListGap - bodyNeed;
+                float oneRow = Mathf.Min(listHeight, dishRowHeight * 1.75f + 8f);
+                // [16 ธ.ค. ผู้ใช้] รายละเอียดยาว (เช่น มี Invention) ห้ามดันลิสต์เหลือแถวเดียว: ลิสต์ได้อย่างน้อยครึ่งของพื้นที่ รายละเอียดที่เกิน = เลื่อนอ่าน
+                float halfArea = (area - masteryBlock - dishRowListGap) * 0.5f;
+                float minList = Mathf.Min(listHeight, Mathf.Max(oneRow, halfArea));
+                listHeight = Mathf.Max(minList, Mathf.Min(listHeight, space));
+            }
+
+            dishRowListHeight = listHeight;
+            Vector2 min = dishRowListRect.offsetMin;
+            Vector2 max = dishRowListRect.offsetMax;
+            max.y = min.y + listHeight;
+            dishRowListRect.offsetMax = max;
+            bottom += listHeight + dishRowListGap;
+        }
+
+        if (masteryLineVisible && masteryLineRect != null)
+        {
+            masteryLineRect.offsetMin = new Vector2(detailBodyLeft, bottom);
+            masteryLineRect.offsetMax = new Vector2(-detailBodyRight, bottom + masteryIconSize);
+            bottom += masteryBlock;
+        }
+
         Vector2 bodyMin = detailBodyRect.offsetMin;
         bodyMin.y = bottom;
         detailBodyRect.offsetMin = bodyMin;
@@ -1685,10 +1780,7 @@ public class InventoryUI : MonoBehaviour
         masteryText.color = masteryColor;
         masteryPulseActive = !progress.invented;
 
-        // วางเหนือรายการแถวจาน (ไม่มีแถว = ชิดล่าง)
-        float bottom = detailBodyOriginalBottom + (dishRowListVisible ? dishRowListHeight + dishRowListGap : 0f);
-        masteryLineRect.offsetMin = new Vector2(detailBodyLeft, bottom);
-        masteryLineRect.offsetMax = new Vector2(-detailBodyRight, bottom + masteryIconSize);
+        // วางเหนือรายการแถวจาน (ไม่มีแถว = ชิดล่าง) / [13 ธ.ค. รอบ 5] ตำแหน่งจัดใน ApplyDetailBodyBottom
         masteryLineRect.gameObject.SetActive(true);
         masteryLineVisible = true;
         ApplyDetailBodyBottom();
@@ -1833,7 +1925,7 @@ public class InventoryUI : MonoBehaviour
             int n = inventory.GetCount(item, q);
             if (n <= 0) continue;
             if (sb.Length > 0) sb.Append(separator);
-            sb.Append($"{DishQualityUtil.ColoredLabel(q)} x{n}");
+            sb.Append($"{DishQualityUtil.ColoredLabel(q, true)} x{n}");
         }
         return sb.ToString();
     }
@@ -1856,7 +1948,7 @@ public class InventoryUI : MonoBehaviour
                 int n = inventory.GetCount(item, q);
                 if (n <= 0) continue;
                 if (parts.Length > 0) parts.Append(" · ");
-                parts.Append($"{DishQualityUtil.ColoredLabel(q)} {n}");
+                parts.Append($"{DishQualityUtil.ColoredLabel(q, true)} {n}");
             }
 
             if (parts.Length == 0) continue;
@@ -1897,7 +1989,7 @@ public class InventoryUI : MonoBehaviour
         }
         if (eatQuality.HasValue)
         {
-            sb.Append($" · {DishQualityUtil.ColoredLabel(eatQuality.Value)}");
+            sb.Append($" · {DishQualityUtil.ColoredLabel(eatQuality.Value, true)}");
         }
 
         RecipeData recipe = GroupRecipeOf(dish);
@@ -2006,7 +2098,7 @@ public class InventoryUI : MonoBehaviour
         StringBuilder sb = new StringBuilder();
         // [12 ธ.ค. รอบ 4] คุณภาพของปุ่มที่เมาส์ชี้อยู่ (ไม่ได้ชี้ = ที่เลือก)
         DishQuality quality = row.TooltipQuality;
-        sb.Append($"<b>{item.itemName}</b> · {DishQualityUtil.ColoredLabel(quality)}");
+        sb.Append($"<b>{item.itemName}</b> · {DishQualityUtil.ColoredLabel(quality, true)}");
 
         if (!string.IsNullOrWhiteSpace(item.description))
         {
@@ -2137,11 +2229,11 @@ public class InventoryUI : MonoBehaviour
         tooltipRect.pivot = new Vector2(0f, 1f);
 
         Image bg = box.AddComponent<Image>();
-        bg.color = new Color(0.05f, 0.05f, 0.07f, 0.92f);
+        CozyTheme.ApplySliced(bg, CozyTheme.PanelSprite, Color.white); // [16 ธ.ค.] ธีม cozy
         bg.raycastTarget = false;
 
         VerticalLayoutGroup layout = box.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(12, 12, 8, 8);
+        layout.padding = new RectOffset(16, 16, 12, 12);
         layout.childControlWidth = true;
         layout.childControlHeight = true;
         layout.childForceExpandWidth = false;
@@ -2156,6 +2248,7 @@ public class InventoryUI : MonoBehaviour
         textGo.layer = box.layer;
         TextMeshProUGUI text = textGo.AddComponent<TextMeshProUGUI>();
         text.fontSize = tooltipFontSize;
+        text.color = CozyTheme.Text;
         text.raycastTarget = false;
         tooltipText = text;
 
@@ -2172,7 +2265,16 @@ public class InventoryUI : MonoBehaviour
 
         if (detailBodyText != null)
         {
+            // [13 ธ.ค. รอบ 5] สร้างกรอบเลื่อนครั้งแรก แล้วกลับไปบนสุดทุกครั้งที่เปลี่ยนของที่ดู
+            EnsureDetailBodyInfo();
+            bool changed = title != lastDetailTitle;
+            lastDetailTitle = title;
             detailBodyText.text = body;
+            if (changed && detailBodyContent != null)
+            {
+                if (detailBodyScroll != null) detailBodyScroll.StopMovement();
+                detailBodyContent.anchoredPosition = Vector2.zero;
+            }
         }
     }
 }

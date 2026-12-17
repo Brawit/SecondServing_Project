@@ -204,32 +204,32 @@ public class ConfirmDialog : MonoBehaviour
         root.AddComponent<GraphicRaycaster>();
 
         // พื้นมืดเต็มจอ (บังคลิกข้างใต้)
-        Image backdrop = CreateImage("Backdrop", root.transform, backdropColor);
+        // [17 ธ.ค.] ธีม cozy (สีจาก CozyTheme ไม่ใช้ช่องสีเดิมด้านบนแล้ว)
+        Image backdrop = CreateImage("Backdrop", root.transform, new Color(CozyTheme.Outline.r, CozyTheme.Outline.g, CozyTheme.Outline.b, 0.45f));
         Stretch(backdrop.rectTransform);
 
         // แผงกลาง
-        Image panel = CreateImage("Panel", root.transform, panelColor);
+        Image panel = CreateImage("Panel", root.transform, Color.white);
+        CozyTheme.ApplySliced(panel, CozyTheme.PanelSprite, Color.white);
         RectTransform panelRect = panel.rectTransform;
         panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.pivot = new Vector2(0.5f, 0.5f);
         panelRect.sizeDelta = panelSize;
-        Outline outline = panel.gameObject.AddComponent<Outline>();
-        outline.effectColor = accentColor;
-        outline.effectDistance = new Vector2(3f, -3f);
 
         float top = panelSize.y * 0.5f;
-        messageLabel = CreateText("Message", panelRect, 32f, Color.white, FontStyles.Bold, new Vector2(0f, top - 75f), new Vector2(panelSize.x - 40f, 90f));
+        messageLabel = CreateText("Message", panelRect, 32f, CozyTheme.Text, FontStyles.Bold, new Vector2(0f, top - 75f), new Vector2(panelSize.x - 40f, 90f));
 
         float buttonY = -top + 85f;
-        yesLabel = CreateButton("YesButton", panelRect, accentColor, new Color(0.15f, 0.1f, 0.05f, 1f), new Vector2(-120f, buttonY), HandleYesButton);
-        noLabel = CreateButton("NoButton", panelRect, noButtonColor, Color.white, new Vector2(120f, buttonY), HandleNoButton);
+        yesLabel = CreateButton("YesButton", panelRect, CozyTheme.Ribbon, CozyTheme.RibbonText, new Vector2(-120f, buttonY), HandleYesButton);
+        noLabel = CreateButton("NoButton", panelRect, new Color(0.86f, 0.77f, 0.62f, 1f), CozyTheme.Text, new Vector2(120f, buttonY), HandleNoButton);
 
-        hintLabel = CreateText("Hint", panelRect, 18f, new Color(1f, 1f, 1f, 0.55f), FontStyles.Normal, new Vector2(0f, -top + 25f), new Vector2(panelSize.x - 40f, 24f));
+        hintLabel = CreateText("Hint", panelRect, 18f, CozyTheme.MutedText, FontStyles.Normal, new Vector2(0f, -top + 25f), new Vector2(panelSize.x - 40f, 24f));
     }
 
     private TextMeshProUGUI CreateButton(string name, RectTransform parent, Color color, Color textColor, Vector2 position, UnityEngine.Events.UnityAction onClick)
     {
         Image image = CreateImage(name, parent, color);
+        CozyTheme.ApplySliced(image, CozyTheme.RoundSprite, color);
         RectTransform rect = image.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);

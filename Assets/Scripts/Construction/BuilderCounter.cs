@@ -98,7 +98,7 @@ public class BuilderCounter : MonoBehaviour, IInteractable
     private void Update()
     {
         bool show = !string.IsNullOrEmpty(promptText) && player != null && !ConstructionUI.IsAnyOpen &&
-                    Vector2.Distance(player.position, transform.position) <= promptDistance;
+                    PlayerInteractor.ShouldShowPrompt(this, player.position, transform.position, promptDistance) /* [17 ธ.ค.] ขึ้นเฉพาะตอนกด E ได้จริง */;
         if (show != promptShown)
         {
             promptShown = show;

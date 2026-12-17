@@ -181,6 +181,12 @@ public class GridPathfinder : MonoBehaviour
                 continue;
             }
 
+            // [13 ธ.ค. รอบ 5] ตัวกันทางของลูกค้าที่นั่งอยู่ไม่นับ (กันแค่ผู้เล่น ลูกค้าคนอื่นยังหาเส้นทางผ่านได้เหมือนเดิม)
+            if (col.GetComponentInParent<Customer>() != null)
+            {
+                continue;
+            }
+
             // Collider ของ Tilemap ไม่นับ (ใช้ไทล์ตัดสินแทน)
             if (col is TilemapCollider2D || col.GetComponent<Tilemap>() != null)
             {

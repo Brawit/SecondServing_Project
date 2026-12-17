@@ -72,7 +72,7 @@ public class RecipeBook : MonoBehaviour
         }
 
         Debug.Log($"RecipeBook: Learned {recipe.recipeName}!");
-        if (notify) NotificationUI.Post($"New recipe: {recipe.recipeName}!");
+        if (notify) NotificationUI.PostMajor($"New recipe: {recipe.recipeName}!"); // [16 ธ.ค.] เรื่องใหญ่ = ป้ายกลางจอด้านบน
         OnRecipeLearned?.Invoke(recipe);
         OnChanged?.Invoke();
         return true;

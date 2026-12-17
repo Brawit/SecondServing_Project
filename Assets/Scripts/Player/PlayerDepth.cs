@@ -34,6 +34,10 @@ public class PlayerDepth : MonoBehaviour
     [Tooltip("ความเร็วในการจาง/กลับเป็นปกติ (ต่อวินาที)")]
     [Min(0.1f)] [SerializeField] private float fadeSpeed = 6f;
 
+    [Tooltip("[13 ธ.ค. รอบ 5] ภาพวัตถุต้องทับตัวผู้เล่นในแนวนอนอย่างน้อยกี่ส่วนของความกว้างตัว ถึงจะจาง\n" +
+             "(ยืนด้านข้างวัตถุ = ภาพแค่แตะขอบ ไม่จาง / 0 = แตะนิดเดียวก็จางแบบเดิม)")]
+    [Range(0f, 1f)] [SerializeField] private float minSideOverlap = 0.4f;
+
     [Header("Debug")]
     [SerializeField] private bool logSetup = true;
 
@@ -63,6 +67,38 @@ public class PlayerDepth : MonoBehaviour
     {
         // Start = หลังทุกวัตถุในฉากพร้อมแล้ว
         CollectOccluders();
+
+        // [โต๊ะหรู L2 14 ธ.ค.] เฟอร์นิเจอร์ที่สร้างใหม่ระหว่างเล่น (เช่น โต๊ะที่ซื้อมาแล้ววาง) ต้องจางได้ด้วย = เก็บรายการใหม่ทุกครั้งที่เฟอร์นิเจอร์เปลี่ยน
+        if (FurnitureManager.Instance != null)
+        {
+            FurnitureManager.Instance.OnChanged += RefreshOccluders;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (FurnitureManager.Instance != null)
+        {
+            FurnitureManager.Instance.OnChanged -= RefreshOccluders;
+        }
+    }
+
+    // [โต๊ะหรู L2] คืนความทึบเดิมให้ทุกชิ้นก่อน (ไม่ให้ชิ้นที่กำลังจางถูกจำค่าจางเป็นค่าปกติ) แล้วเก็บรายการใหม่ ไม่เขียน Console ซ้ำ
+    private void RefreshOccluders()
+    {
+        for (int i = 0; i < occluders.Count; i++)
+        {
+            if (occluders[i] == null)
+            {
+                continue;
+            }
+
+            Color color = occluders[i].color;
+            color.a = baseAlphas[i];
+            occluders[i].color = color;
+        }
+
+        CollectOccluders(false);
     }
 
     // ---------- ตั้งค่า ----------
@@ -105,7 +141,7 @@ public class PlayerDepth : MonoBehaviour
         }
     }
 
-    private void CollectOccluders()
+    private void CollectOccluders(bool log = true)
     {
         occluders.Clear();
         baseAlphas.Clear();
@@ -126,7 +162,11 @@ public class PlayerDepth : MonoBehaviour
                 }
 
                 // จุดหมุนของภาพวัตถุอยู่กลางขอบล่าง = ใช้เป็นจุดเรียง
-                spriteRenderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                // [13 ธ.ค. รอบ 5] ยกเว้นภาพตัวโต๊ะลูกค้า (เรียงที่กลางภาพ ตั้งโดย FurnitureManager)
+                if (!FurnitureManager.IsTableTopArt(spriteRenderer))
+                {
+                    spriteRenderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                }
                 occluders.Add(spriteRenderer);
                 baseAlphas.Add(spriteRenderer.color.a);
             }
@@ -149,14 +189,17 @@ public class PlayerDepth : MonoBehaviour
                         continue;
                     }
 
-                    spriteRenderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                    if (!FurnitureManager.IsTableTopArt(spriteRenderer))
+                    {
+                        spriteRenderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                    }
                     occluders.Add(spriteRenderer);
                     baseAlphas.Add(spriteRenderer.color.a);
                 }
             }
         }
 
-        if (logSetup)
+        if (logSetup && log)
         {
             Debug.Log($"PlayerDepth: Foot collider {(useFootCollider ? footSize.ToString() : "off")}, Y sorting on, {occluders.Count} objects can fade.");
         }
@@ -172,7 +215,8 @@ public class PlayerDepth : MonoBehaviour
         }
 
         Bounds playerBounds = playerRenderer.bounds;
-        float playerY = transform.position.y;
+        float playerY = SortY(playerRenderer);
+        float minOverlapX = playerBounds.size.x * minSideOverlap;
         float step = fadeSpeed * Time.deltaTime;
 
         for (int i = 0; i < occluders.Count; i++)
@@ -183,10 +227,21 @@ public class PlayerDepth : MonoBehaviour
                 continue;
             }
 
-            // บัง = ภาพทับกัน และขอบล่างของวัตถุต่ำกว่าผู้เล่น (วัตถุอยู่หน้า)
+            // บัง = วัตถุถูกวาดหน้าผู้เล่น (จุดเรียงต่ำกว่า) และภาพทับตัวผู้เล่นจริง
+            // [13 ธ.ค. รอบ 5] - จุดเรียงใช้แบบเดียวกับที่กล้องใช้วาด (ขอบล่าง หรือกลางภาพของโต๊ะลูกค้า)
+            //                - ต้องทับในแนวนอนพอสมควร (ยืนข้างๆ ภาพแค่แตะขอบ = ไม่จาง)
+            Bounds occluderBounds = occluder.bounds;
+            float overlapX = Mathf.Min(occluderBounds.max.x, playerBounds.max.x) - Mathf.Max(occluderBounds.min.x, playerBounds.min.x);
+            // [13 ธ.ค. ดึก ผู้ใช้] + กลางตัวผู้เล่นต้องอยู่ในความกว้างของภาพวัตถุ
+            //   (โต๊ะแนวตั้ง: ยืนข้างครึ่งบนของโต๊ะ ภาพโต๊ะกว้างกว่าตัวกันทางเลยทับตัวเกิน 40% แต่กลางตัวอยู่นอกภาพ = ยืนข้างๆ ไม่ใช่ข้างหลัง)
+            float playerCenterX = playerBounds.center.x;
             bool covering = occluder.isVisible
-                && occluder.transform.position.y < playerY
-                && occluder.bounds.Intersects(playerBounds);
+                && SortY(occluder) < playerY
+                && occluderBounds.Intersects(playerBounds)
+                && overlapX > 0f
+                && overlapX >= minOverlapX
+                && playerCenterX > occluderBounds.min.x
+                && playerCenterX < occluderBounds.max.x;
 
             float target = covering ? baseAlphas[i] * fadedAlpha : baseAlphas[i];
             Color color = occluder.color;
@@ -196,6 +251,14 @@ public class PlayerDepth : MonoBehaviour
                 occluder.color = color;
             }
         }
+    }
+
+    // [13 ธ.ค. รอบ 5] ตำแหน่ง Y ที่กล้องใช้เรียงภาพนี้ (เรียงที่จุดหมุน = ตำแหน่งวัตถุ / ไม่งั้น = กลางภาพ)
+    private static float SortY(SpriteRenderer spriteRenderer)
+    {
+        return spriteRenderer.spriteSortPoint == SpriteSortPoint.Pivot
+            ? spriteRenderer.transform.position.y
+            : spriteRenderer.bounds.center.y;
     }
 
     private void OnValidate()

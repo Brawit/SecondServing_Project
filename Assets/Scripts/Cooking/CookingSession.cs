@@ -284,7 +284,7 @@ public class CookingSession : MonoBehaviour
         // แถบกระพริบสีตามผล + ชื่อผล
         view.FlashBar(DishQualityUtil.GetColor(result));
         view.SetBarVisible(true);
-        view.SetLabel($"{DishQualityUtil.Label(result)}!", DishQualityUtil.GetColor(result));
+        view.SetLabel($"{DishQualityUtil.Label(result)}!", CozyTheme.QualityOnPaper(result)); // [17 ธ.ค.] พื้นกระดาษ
 
         phase = Phase.Flash;
         phaseTimer = settings.resultFlashDuration;

@@ -346,6 +346,7 @@ public class SaveManager : MonoBehaviour
             data.reputation = shopProgress.Reputation;
             data.lifetimeReputation = shopProgress.LifetimeReputation;
             data.reputationBarSpent = shopProgress.BarSpent;
+            data.chefsWhimLoved = shopProgress.ChefsWhimLoved;
         }
 
         // [v8] เงิน + งานก่อสร้าง
@@ -606,6 +607,7 @@ public class SaveManager : MonoBehaviour
             int lifetime = data.version >= 8 ? data.lifetimeReputation : data.reputation;
             bool barSpent = data.version >= 8 && data.reputationBarSpent;
             shopProgress.SetAll(data.shopLevel, data.reputation, lifetime, barSpent);
+            shopProgress.SetChefsWhimLoved(data.chefsWhimLoved);
         }
 
         // 7) [v5] เมนูที่ตั้งไว้ล่าสุด (เซฟ v1–v4 = เมนูว่าง) จำนวนจานจะถูกตรวจกับของในกระเป๋าตอนเปิดหน้าต่างเมนู

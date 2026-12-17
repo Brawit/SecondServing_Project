@@ -63,11 +63,14 @@ public class PlayerActionController : MonoBehaviour
     [Tooltip("กลับทิศลูกกลิ้งเมาส์ (เลื่อนลง = ช่องซ้าย)")]
     [SerializeField] private bool invertScroll = false;
 
-    [Tooltip("[13 ธ.ค.] ข้อความตอน Shift + ลูกล้อ สลับแบบจานหมวดใน Hotbar ({0} = ชื่อจาน, {1} = คุณภาพ / ไม่ระบุ = ว่าง)")]
+    [Tooltip("[13 ธ.ค.] ข้อความตอน Shift + ลูกล้อ สลับแบบ/คุณภาพจานหมวดใน Hotbar ({0} = ชื่อจาน, {1} = คุณภาพ / ไม่ระบุ = ว่าง)")]
     [SerializeField] private string variantSwitchedFormat = "{0}{1}";
 
     [Tooltip("[13 ธ.ค.] ข้อความตอนไม่มีแบบอื่นให้สลับ ({0} = ชื่อจาน)")]
     [SerializeField] private string noOtherVariantFormat = "No other kind of {0} to switch to.";
+
+    [Tooltip("[13 ธ.ค. รอบ 5] ข้อความตอนไม่มีคุณภาพอื่นให้สลับ ({0} = ชื่อจาน)")]
+    [SerializeField] private string noOtherQualityFormat = "No other quality of {0} to switch to.";
 
     [Header("Messages")]
     [Tooltip("ข้อความตอนกดใช้ของระหว่างเปิดร้าน")]
@@ -80,13 +83,15 @@ public class PlayerActionController : MonoBehaviour
     [SerializeField] private string noItemLeftFormat = "No {0} left.";
 
     private Hotbar hotbar;
-    private PlayerController playerController;
     private PlayerStats stats;
     private InventoryUI inventoryUI;
     private PlayerInteractor interactor; // [A2] ถามว่าคลิกขวาถูกใช้กับของแล้วหรือยัง
 
     private float nextActionTime;
     private float lastLockedMessageTime = -10f;
+
+    // [13 ธ.ค. รอบ 5] Shift ที่กดค้างอยู่ใช้เลื่อนช่องไปแล้ว = เลื่อนผ่านช่องจานหมวดตามปกติ จนกว่าจะปล่อย Shift
+    private bool shiftScrollPassThrough;
 
     // ---------- ข้อมูลให้ระบบอื่นอ่าน ----------
 
@@ -114,7 +119,6 @@ public class PlayerActionController : MonoBehaviour
     {
         hotbar = GetComponent<Hotbar>();
         stats = GetComponent<PlayerStats>();
-        playerController = GetComponent<PlayerController>();
         interactor = GetComponent<PlayerInteractor>();
     }
 
@@ -167,53 +171,85 @@ public class PlayerActionController : MonoBehaviour
             else if (keyboard.digit0Key.wasPressedThisFrame) hotbar.Select(9);
         }
 
+        bool shift = keyboard != null && keyboard.shiftKey.isPressed;
+        if (!shift)
+        {
+            shiftScrollPassThrough = false;
+        }
+
         if (mouse != null)
         {
             float scroll = mouse.scroll.ReadValue().y;
             if (Mathf.Abs(scroll) > 0.01f)
             {
-                // เลื่อนขึ้น = ช่องขวา (ปรับกลับทิศได้ใน Inspector)
-                int direction = scroll > 0f ? 1 : -1;
-                if (invertScroll) direction = -direction;
-
-                // [13 ธ.ค. รอบ 4 งาน 4] Shift + ลูกล้อ ที่ช่องจานหมวด = สลับแบบ (วัตถุดิบ) ในคุณภาพเดียวกัน ไม่เปลี่ยนช่อง
-                bool shift = keyboard != null && keyboard.shiftKey.isPressed;
-                if (shift && TryCycleSelectedVariant(direction))
+                // [13 ธ.ค. รอบ 5 ผู้ใช้] Shift + ลูกล้อ ที่ช่องจานหมวด "ที่เลือกอยู่ก่อนแล้ว" (ไม่เปลี่ยนช่อง):
+                //   เลื่อนขึ้น = สลับวัตถุดิบ (ใช้คุณภาพต่ำสุดที่มี) / เลื่อนลง = สลับคุณภาพ
+                //   ถ้า Shift ครั้งนี้เลื่อนช่องมาแล้ว = เลื่อนผ่านช่องจานหมวดไปตามปกติ (ไม่ติดที่ช่องจานหมวด)
+                //   (ไม่ยกเลิกการสลับเดิน/วิ่งจาก Shift แล้ว ผู้ใช้: วิ่งไปสลับไปได้)
+                if (shift && !shiftScrollPassThrough && TryCycleSelectedCategoryDish(scroll > 0f))
                 {
                     return;
                 }
 
+                // เลื่อนขึ้น = ช่องขวา (ปรับกลับทิศได้ใน Inspector)
+                int direction = scroll > 0f ? 1 : -1;
+                if (invertScroll) direction = -direction;
+
                 hotbar.SelectOffset(direction);
+                if (shift)
+                {
+                    shiftScrollPassThrough = true;
+                }
             }
         }
     }
 
-    // [13 ธ.ค.] สลับแบบจานหมวดในช่องที่เลือก คืน false = ช่องนี้ไม่ใช่จานหมวด
-    private bool TryCycleSelectedVariant(int direction)
+    // [13 ธ.ค. รอบ 5] ช่องที่เลือกเป็นจานหมวด: ขึ้น = สลับวัตถุดิบ / ลง = สลับคุณภาพ คืน false = ไม่ใช่จานหมวด (ให้เลื่อนช่องตามปกติ)
+    private bool TryCycleSelectedCategoryDish(bool scrollUp)
     {
         ItemData before = hotbar.SelectedItem;
-        if (!hotbar.CycleDishVariant(hotbar.SelectedIndex, direction, out ItemData newItem))
+        string beforeName = before != null ? before.itemName : "";
+
+        if (scrollUp)
+        {
+            if (!hotbar.CycleDishVariant(hotbar.SelectedIndex, out ItemData newItem))
+            {
+                return false;
+            }
+
+            if (newItem == null)
+            {
+                NotificationUI.Post(string.Format(noOtherVariantFormat, beforeName));
+                return true;
+            }
+
+            PostSwitched(newItem);
+            Debug.Log($"PlayerAction: Hotbar slot {hotbar.SelectedIndex + 1} switched to {newItem.itemName} ({hotbar.SelectedQuality}).");
+            return true;
+        }
+
+        if (!hotbar.CycleDishQuality(hotbar.SelectedIndex, out DishQuality? newQuality))
         {
             return false;
         }
 
-        // Shift ครั้งนี้ใช้สลับแบบแล้ว ไม่ต้องสลับเดิน/วิ่ง
-        if (playerController != null)
+        if (!newQuality.HasValue)
         {
-            playerController.CancelShiftRunToggle();
-        }
-
-        if (newItem == null)
-        {
-            NotificationUI.Post(string.Format(noOtherVariantFormat, before != null ? before.itemName : ""));
+            NotificationUI.Post(string.Format(noOtherQualityFormat, beforeName));
             return true;
         }
 
+        PostSwitched(hotbar.SelectedItem);
+        Debug.Log($"PlayerAction: Hotbar slot {hotbar.SelectedIndex + 1} switched to quality {newQuality.Value}.");
+        return true;
+    }
+
+    // ข้อความมุมจอหลังสลับ: ชื่อจาน · คุณภาพ
+    private void PostSwitched(ItemData item)
+    {
         DishQuality? quality = hotbar.SelectedQuality;
         string qualityText = quality.HasValue ? $" · {DishQualityUtil.ColoredLabel(quality.Value)}" : "";
-        NotificationUI.Post(string.Format(variantSwitchedFormat, newItem.itemName, qualityText));
-        Debug.Log($"PlayerAction: Hotbar slot {hotbar.SelectedIndex + 1} switched to {newItem.itemName}.");
-        return true;
+        NotificationUI.Post(string.Format(variantSwitchedFormat, item != null ? item.itemName : "", qualityText));
     }
 
     // ---------- ใช้ของ ----------

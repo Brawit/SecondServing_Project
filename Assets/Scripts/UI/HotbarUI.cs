@@ -6,6 +6,7 @@ using UnityEngine;
 // - อัปเดตเมื่อช่องเปลี่ยน เลือกช่องใหม่ หรือจำนวนของในกระเป๋าเปลี่ยน
 // - จางลงตอนเปิดร้าน (ล็อก ใช้ของไม่ได้)
 // - แสดงชื่อไอเทมที่เลือกอยู่เหนือแถบ
+// - [13 ธ.ค. ดึก ผู้ใช้] ช่องจานหมวดมีป้ายลูกศรขึ้นลง + เลือกช่องนั้นอยู่ = บรรทัดคำใบ้ปุ่มเหนือชื่อ (สร้างด้วยโค้ด ไม่แก้ฉาก)
 // - ลาก/วางของ จัดการที่ HotbarSlotUI แต่ละช่อง
 // สร้างให้อัตโนมัติได้จากเมนู Tools > Second Serving > Build Hotbar HUD
 [RequireComponent(typeof(CanvasGroup))]
@@ -29,6 +30,21 @@ public class HotbarUI : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float lockedAlpha = 0.45f;
 
+    [Header("Switch Hint")]
+    [Tooltip("[13 ธ.ค. ดึก] เลือกช่องจานหมวดอยู่ = แสดงคำใบ้ปุ่มสลับวัตถุดิบ/คุณภาพ เหนือชื่อไอเทม")]
+    [SerializeField] private bool showSwitchHint = true;
+
+    [Tooltip("ข้อความคำใบ้ (ฟอนต์ในเกมไม่มีตัวลูกศร ใช้คำแทน)")]
+    [SerializeField] private string switchHintText = "Shift + Scroll:  up = ingredient  ·  down = quality";
+
+    [Tooltip("ขนาดตัวอักษรคำใบ้")]
+    [Min(8f)] [SerializeField] private float switchHintFontSize = 17f;
+
+    [Tooltip("สีคำใบ้")]
+    [SerializeField] private Color switchHintColor = new Color(1f, 0.86f, 0.45f, 0.9f);
+
+    private TMP_Text switchHint;
+
     private CanvasGroup canvasGroup;
     private Inventory inventory;
     private bool wasLocked;
@@ -49,6 +65,7 @@ public class HotbarUI : MonoBehaviour
         }
 
         inventory = hotbar.GetComponent<Inventory>();
+        CreateSwitchHint();
 
         if (slots.Count != Hotbar.SlotCount)
         {
@@ -128,6 +145,7 @@ public class HotbarUI : MonoBehaviour
             if (slots[i] == null) continue;
             slots[i].SetItem(hotbar.GetSlot(i), hotbar.GetCount(i), hotbar.GetQuality(i));
             slots[i].SetSelected(i == hotbar.SelectedIndex);
+            slots[i].SetSwitchable(hotbar.IsCategoryDishSlot(i));
         }
 
         UpdateSelectedName();
@@ -156,6 +174,16 @@ public class HotbarUI : MonoBehaviour
 
     private void UpdateSelectedName()
     {
+        // [13 ธ.ค. ดึก] คำใบ้ปุ่มสลับ: เฉพาะตอนเลือกช่องจานหมวด
+        if (switchHint != null && hotbar != null)
+        {
+            bool show = showSwitchHint && hotbar.IsCategoryDishSlot(hotbar.SelectedIndex);
+            if (switchHint.gameObject.activeSelf != show)
+            {
+                switchHint.gameObject.SetActive(show);
+            }
+        }
+
         if (selectedNameText == null || hotbar == null)
         {
             return;
@@ -168,6 +196,54 @@ public class HotbarUI : MonoBehaviour
         if (item == null) selectedNameText.text = "";
         else if (quality.HasValue) selectedNameText.text = $"{item.itemName} · {DishQualityUtil.ColoredLabel(quality.Value)}";
         else selectedNameText.text = item.itemName;
+    }
+
+    // [13 ธ.ค. ดึก] บรรทัดคำใบ้ อยู่เหนือข้อความชื่อไอเทม (ไม่มีข้อความชื่อ = อยู่เหนือแถบ)
+    private void CreateSwitchHint()
+    {
+        if (switchHint != null)
+        {
+            return;
+        }
+
+        GameObject go = new GameObject("SwitchHint", typeof(RectTransform));
+        go.layer = gameObject.layer;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(transform, false);
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(0.5f, 0f);
+
+        float y = 4f;
+        if (selectedNameText != null)
+        {
+            RectTransform nameRect = selectedNameText.rectTransform;
+            if (nameRect.parent == transform)
+            {
+                y = nameRect.anchoredPosition.y + nameRect.sizeDelta.y;
+            }
+            else
+            {
+                y = 38f;
+            }
+        }
+        rect.anchoredPosition = new Vector2(0f, y);
+        rect.sizeDelta = new Vector2(0f, switchHintFontSize + 8f);
+
+        TextMeshProUGUI text = go.AddComponent<TextMeshProUGUI>();
+        if (selectedNameText != null)
+        {
+            text.font = selectedNameText.font;
+        }
+        text.fontSize = switchHintFontSize;
+        text.color = switchHintColor;
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.raycastTarget = false;
+        text.text = switchHintText;
+
+        switchHint = text;
+        go.SetActive(false);
     }
 
     private static bool IsLocked()

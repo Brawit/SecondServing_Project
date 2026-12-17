@@ -99,6 +99,9 @@ public class MailSystem : MonoBehaviour
     [Tooltip("แจ้งเตือนเมื่อมีจดหมายใหม่ ({0} = จำนวนฉบับ) เว้นว่าง = ไม่แจ้ง")]
     [SerializeField] private string newMailFormat = "You've got mail! ({0})";
 
+    [Tooltip("[16 ธ.ค.] แจ้งเตือนตอนเช้า/ตอนเข้าเกม เมื่อไม่มีจดหมายใหม่ แต่ยังมีฉบับที่ไม่ได้อ่าน ({0} = จำนวนฉบับ) เว้นว่าง = ไม่แจ้ง")]
+    [SerializeField] private string unreadReminderFormat = "Unread letters in your mailbox: {0}";
+
     [Tooltip("รับไอเทมสำเร็จ ({0} = จำนวน, {1} = ชื่อ)")]
     [SerializeField] private string itemClaimedFormat = "Got {1} x{0}!";
 
@@ -244,6 +247,12 @@ public class MailSystem : MonoBehaviour
         int delivered = DeliverPending();
         delivered += DeliverChefLetters(true);
         Announce(delivered);
+
+        // [16 ธ.ค. ผู้ใช้] ไม่มีจดหมายใหม่ แต่ยังมีฉบับที่ไม่ได้อ่าน = เตือนจำนวน (มีฉบับใหม่ = ใช้ข้อความจดหมายใหม่อย่างเดียว)
+        if (delivered <= 0 && UnreadCount > 0 && !string.IsNullOrEmpty(unreadReminderFormat))
+        {
+            NotificationUI.Post(string.Format(unreadReminderFormat, UnreadCount));
+        }
     }
 
     private int DeliverPending()

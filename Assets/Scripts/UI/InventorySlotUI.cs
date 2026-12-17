@@ -71,7 +71,19 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
 
     // [v2] กรอบไฮไลท์ตอนเมาส์วาง (ใส่ด้วยโค้ดตอนวาดครั้งแรก)
     private HoverHighlight hover;
-    private HoverHighlight Hover => hover != null ? hover : (hover = HoverHighlight.Ensure(gameObject));
+    // [16 ธ.ค.] กรอบตอนเมาส์ชี้ = น้ำตาลไม้ (เห็นบนช่องกระดาษ)
+    private HoverHighlight Hover
+    {
+        get
+        {
+            if (hover == null)
+            {
+                hover = HoverHighlight.Ensure(gameObject);
+                hover.SetLook(CozyTheme.Wood, 3f, 0f);
+            }
+            return hover;
+        }
+    }
 
     // [v2] สีเดิมของชื่อ (จำไว้ตอนวาดครั้งแรก)
     private Color baseNameColor = Color.white;

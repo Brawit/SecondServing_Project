@@ -33,7 +33,6 @@ public class PlayerController : MonoBehaviour
     private Vector2 moveInput;        // ทิศทางที่ผู้เล่นกดอยู่ในเฟรมนี้
     private float runStaminaTimer;    // นับเวลาถึงการหัก Stamina ครั้งถัดไป
     private float stillTimer;         // [v2] ยืนนิ่งมานานเท่าไรแล้วระหว่างโหมดวิ่ง
-    private bool runToggledByShift;   // [13 ธ.ค.] Shift ที่กดค้างอยู่สลับเดิน/วิ่งไปแล้ว (ยกเลิกได้ด้วย CancelShiftRunToggle)
     private bool movedSinceRunOn;     // [v2] ขยับตัวแล้วหลังเปิดโหมดวิ่ง (กด Shift ตอนยืนอยู่ = ยังไม่ล้างจนกว่าจะเริ่มเดิน)
     private float movementPauseTimer; // [เก็บของ] เวลาที่เหลือของการหยุดเดินชั่วคราว (แยกจาก CanMove)
 
@@ -122,14 +121,10 @@ public class PlayerController : MonoBehaviour
         }
 
         // กด Shift = สลับเดิน/วิ่ง
+        // [13 ธ.ค. รอบ 5 ผู้ใช้] Shift + ลูกล้อ (สลับจานใน Hotbar) ก็สลับเดิน/วิ่งด้วย ไม่ยกเลิกแล้ว (วิ่งไปสลับไปได้)
         if (runToggleAction.WasPressedThisFrame())
         {
             SetRunMode(!IsRunMode);
-            runToggledByShift = true;
-        }
-        else if (!runToggleAction.IsPressed())
-        {
-            runToggledByShift = false;
         }
 
         // [เก็บของ] ระหว่างหยุดชั่วคราว: ยืนนิ่ง แต่ไม่นับเป็น "ยืนนิ่งหลังวิ่ง"
@@ -239,18 +234,6 @@ public class PlayerController : MonoBehaviour
         {
             SetRunMode(false);
         }
-    }
-
-    // [13 ธ.ค. รอบ 4] Shift ที่กดค้างอยู่ถูกใช้กับอย่างอื่น (เช่น Shift + ลูกล้อ สลับแบบจานใน Hotbar) = ยกเลิกการสลับเดิน/วิ่งจากการกด Shift ครั้งนี้
-    public void CancelShiftRunToggle()
-    {
-        if (!runToggledByShift)
-        {
-            return;
-        }
-
-        runToggledByShift = false;
-        SetRunMode(!IsRunMode);
     }
 
     // เปิด/ปิดโหมดวิ่ง

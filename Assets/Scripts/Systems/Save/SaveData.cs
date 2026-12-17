@@ -121,6 +121,9 @@ public class SaveData
     public List<int> furnitureY = new List<int>();
     public List<int> furnitureRotations = new List<int>();
     public List<bool> furniturePlaced = new List<bool>();
+
+    // [15 ธ.ค. ต่อท้าย v9] เสิร์ฟจานแทนแล้วลูกค้า Loved กี่ครั้ง (Achievement "ตามใจเจ้าของร้าน") เซฟเก่าไม่มี = 0
+    public int chefsWhimLoved = 0;
 }
 
 // ของหนึ่งชนิดในกระเป๋า

@@ -23,8 +23,8 @@ public class HoverHighlight : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private const string RightName = "Right";
 
     [Header("Look")]
-    [Tooltip("สีกรอบ (ค่าเริ่มต้น ขาวนวล โปร่งเล็กน้อย)")]
-    [SerializeField] private Color frameColor = new Color(1f, 0.96f, 0.85f, 0.9f);
+    [Tooltip("สีกรอบ (ค่าเริ่มต้น น้ำตาลไม้ ธีม cozy เห็นบนพื้นกระดาษ)")]
+    [SerializeField] private Color frameColor = new Color(0.545f, 0.369f, 0.235f, 1f); // [17 ธ.ค.] เดิมขาวนวล (สำหรับพื้นเข้ม)
 
     [Tooltip("ความหนาเส้นกรอบ (px)")]
     [Min(1f)] [SerializeField] private float thickness = 3f;

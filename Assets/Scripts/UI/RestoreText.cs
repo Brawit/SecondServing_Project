@@ -5,11 +5,12 @@ using UnityEngine;
 // ตัวเลขมาจาก DishPricing.EatValues = ตัวเลขเดียวกับตอนกินจริง
 public static class RestoreText
 {
-    public const string HealthColor = "#FF7A7A";
-    public const string StaminaColor = "#FFD166";
-    public const string ManaColor = "#7AB8FF";
-    public const string FeverColor = "#FF9BE0";
-    public const string DimColor = "#FFFFFF99";
+    // [16 ธ.ค.] สีเข้ม อ่านบนพื้นกระดาษครีม (ธีม cozy) ได้
+    public const string HealthColor = "#B8452F";
+    public const string StaminaColor = "#5F8A2F";
+    public const string ManaColor = "#386699";
+    public const string FeverColor = "#B5532A";
+    public const string DimColor = "#8A6A50";
 
     // ต่อบรรทัดค่าที่ได้ (แต่ละบรรทัดขึ้นต้นด้วย \n) คืน true ถ้ามีอย่างน้อย 1 บรรทัด
     public static bool AppendLines(StringBuilder sb, ItemData item, DishQuality? quality)

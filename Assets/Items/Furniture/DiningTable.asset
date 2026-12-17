@@ -25,7 +25,7 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
-  sellPrice: 0
+  sellPrice: 1500
   restoreHealth: 0
   restoreStamina: 0
   restoreMana: 0
@@ -43,5 +43,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: fc30a07fbb721f04d88e76a0fb1f6d3c, type: 3}
   - {fileID: 21300000, guid: 2ea6cf9b235f7be46abcf869e2fe61d8, type: 3}
   pivotAtCenter: 1
-  prefab: {fileID: 0}
+  prefab: {fileID: 4580743868550404860, guid: ca16abb510fd63b4692ff5ae9233d403, type: 3}
   storedWarning: 
+  priceBonusPercent: 0
+  reputationBonusPercent: 0
+  artTint: {r: 1, g: 1, b: 1, a: 1}

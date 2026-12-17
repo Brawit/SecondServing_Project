@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 // [2.5] เตาทำอาหาร (กด E) ใช้ได้ทุกเวลา วางกี่เตาก็ได้
 // - ตอนเปิดร้าน: แถบเลือกเมนูเหนือเตา เฉพาะเมนูวันนี้ที่ยังทำได้ ตามลำดับช่องในเมนู เช่น "< [Som Tam (2 waiting)]  Lemonade >"
 //   - มีเมนูเดียว = เริ่มทำเลย / scroll = เลื่อน (ขึ้น = ซ้าย) / คลิกตัวเลือก = เลือก / คลิกซ้ำหรือ E = เริ่มทำ / Esc หรือเดินห่าง = ปิด
+//   - [14 ธ.ค. ผู้ใช้] ใช้คีย์บอร์ดอย่างเดียวได้แบบเดียวกับแถบเสิร์ฟ: แถบเปิด = ตัวละครหยุดเดิน / A, ลูกศรซ้าย = ซ้าย / D, ลูกศรขวา = ขวา / E = เลือก (เริ่มทำ) / Esc = ย้อนกลับหรือปิด
 //   - [v2] แบบ carousel: แสดงทีละ Visible Options ตัวรอบตัวที่เลือก + ตำแหน่ง "4/12" / คลิกลูกศร < > = เลื่อนไป 1 ตัว
 //   - ถือจานอยู่ = ทำใหม่ไม่ได้ (ต้องเสิร์ฟหรือกด Q เก็บก่อน)
 //   - [v2 ผู้ใช้] แถบ 2 ชั้น: ชั้นแรก = ชื่อเมนู ตามลำดับช่องในเมนูที่ตั้งก่อนเปิดร้าน
@@ -49,7 +50,7 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private string waitingFormat = "{0} ({1} waiting)";
 
     [Tooltip("บรรทัดวิธีใช้ใต้ตัวเลือก (เว้นว่าง = ไม่แสดง)")]
-    [SerializeField] private string pickerHint = "Scroll / click to pick · Click again or E to cook · Esc to cancel";
+    [SerializeField] private string pickerHint = "A / D or scroll to pick · E to cook · Esc to cancel";
 
     [Tooltip("ถือจานอยู่ ({0} = ชื่อจาน)")]
     [SerializeField] private string handsFullFormat = "Hands full! Serve {0} or press Q to stash it.";
@@ -76,7 +77,7 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private string choiceHeaderFormat = "<size=80%>{0}:</size> ";
 
     [Tooltip("[v2] ชั้นเลือกวัตถุดิบ: บรรทัดวิธีใช้ (เว้นว่าง = ไม่แสดง)")]
-    [SerializeField] private string choiceHint = "Scroll / click to pick · Click again or E to cook · Esc to go back";
+    [SerializeField] private string choiceHint = "A / D or scroll to pick · E to cook · Esc to go back";
 
     // [v2] สูตรที่กำลังเลือกวัตถุดิบ (null = ชั้นแรก เลือกเมนู)
     private RecipeData pickedRecipe;
@@ -85,6 +86,14 @@ public class Stove : MonoBehaviour, IInteractable
     private int selectedIndex;
     private Transform player;
     private bool pickerOpen;
+
+    [Header("Keyboard (14 Dec)")]
+    [Tooltip("[14 ธ.ค.] ระหว่างแถบเลือกเปิด ตัวละครหยุดเดิน (A/D ใช้เลื่อนตัวเลือกแทน)")]
+    [SerializeField] private bool lockMovementWhileOpen = true;
+
+    // [14 ธ.ค.] ตัวละครที่แถบนี้สั่งหยุดเดินไว้ / เฟรมที่เปิดแถบ (E ที่กดเปิดต้องไม่เลือกทันทีในเฟรมเดียวกัน)
+    private PlayerController lockedController;
+    private int openedFrame = -1;
 
     private void Awake()
     {
@@ -239,7 +248,20 @@ public class Stove : MonoBehaviour, IInteractable
 
         pickerOpen = true;
         OpenPicker = this;
+        openedFrame = Time.frameCount;
         selectedIndex = Mathf.Clamp(firstIndex, 0, Mathf.Max(0, options.Count - 1));
+
+        // [14 ธ.ค.] หยุดเดินระหว่างเลือก (A/D ใช้เลื่อนตัวเลือก)
+        if (lockMovementWhileOpen && lockedController == null && player != null)
+        {
+            PlayerController controller = player.GetComponent<PlayerController>();
+            if (controller != null && controller.CanMove)
+            {
+                controller.SetCanMove(false);
+                lockedController = controller;
+            }
+        }
+
         RefreshBubble();
     }
 
@@ -253,6 +275,18 @@ public class Stove : MonoBehaviour, IInteractable
         pickerOpen = false;
         pickedRecipe = null;
         if (OpenPicker == this) OpenPicker = null;
+
+        // [14 ธ.ค.] คืนการเดิน (ยกเว้นกำลังจบวัน) / เริ่มทำอาหารต่อ = CookingSession ล็อกการเดินเองอีกครั้ง
+        if (lockedController != null)
+        {
+            bool dayEnding = DayEndManager.Instance != null && DayEndManager.Instance.IsDayEnding;
+            if (!dayEnding)
+            {
+                lockedController.SetCanMove(true);
+            }
+            lockedController = null;
+        }
+
         RefreshBubble();
     }
 
@@ -448,6 +482,25 @@ public class Stove : MonoBehaviour, IInteractable
             return;
         }
 
+        if (keyboard != null)
+        {
+            // [14 ธ.ค. ผู้ใช้] E = เลือก (รับเองที่นี่ เพราะตอนหยุดเดิน ระบบปุ่ม E ของตัวละครไม่ทำงาน) / ไม่นับ E ที่กดเปิดแถบในเฟรมเดียวกัน
+            if (keyboard.eKey.wasPressedThisFrame && Time.frameCount != openedFrame)
+            {
+                ConfirmPicker();
+                return;
+            }
+
+            // A / ลูกศรซ้าย = ซ้าย, D / ลูกศรขวา = ขวา
+            int keyDirection = 0;
+            if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) keyDirection = -1;
+            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) keyDirection = 1;
+            if (keyDirection != 0)
+            {
+                selectedIndex = Mathf.Clamp(selectedIndex + keyDirection, 0, options.Count - 1);
+            }
+        }
+
         Mouse mouse = Mouse.current;
         if (mouse != null)
         {
@@ -483,7 +536,7 @@ public class Stove : MonoBehaviour, IInteractable
     private void UpdatePrompt()
     {
         bool show = !string.IsNullOrEmpty(promptText) && player != null && !CookingSession.IsBusy &&
-                    Vector2.Distance(player.position, transform.position) <= promptDistance;
+                    PlayerInteractor.ShouldShowPrompt(this, player.position, transform.position, promptDistance) /* [17 ธ.ค.] ขึ้นเฉพาะตอนกด E ได้จริง */;
         if (show != promptShown)
         {
             promptShown = show;

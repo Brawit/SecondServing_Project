@@ -76,8 +76,27 @@ public class PlayerInteractor : MonoBehaviour
     private int rightClickFrame = -1;
     private Target rightClickTarget;
 
+    // [17 ธ.ค. ผู้ใช้] ของที่กด E ตอนนี้แล้วจะใช้ได้จริง (คิดทุกเฟรม) → ป้าย "[E] ..." ขึ้นเฉพาะของชิ้นนี้
+    // เดิมป้ายขึ้นตามระยะ แต่ E ใช้ช่องข้างหน้า → เห็นป้ายแต่กดแล้วไม่เกิดอะไร
+    public static PlayerInteractor Instance { get; private set; }
+    private IInteractable eTarget;
+
+    // ของชิ้นนี้คือเป้าหมายของ E ตอนนี้ไหม
+    public static bool IsETarget(IInteractable interactable)
+    {
+        return Instance != null && interactable != null && Instance.eTarget != null && ReferenceEquals(Instance.eTarget, interactable);
+    }
+
+    // ป้าย [E] ควรขึ้นไหม (ไม่มีผู้เล่นในฉาก = ใช้ระยะแบบเดิม)
+    public static bool ShouldShowPrompt(IInteractable interactable, Vector3 playerPosition, Vector3 objectPosition, float fallbackDistance)
+    {
+        if (Instance != null) return IsETarget(interactable);
+        return Vector2.Distance(playerPosition, objectPosition) <= fallbackDistance;
+    }
+
     private void Awake()
     {
+        if (Instance == null || Instance == this) Instance = this;
         Inventory = GetComponent<Inventory>();
         PlayerController = GetComponent<PlayerController>();
         Teleporter = GetComponent<PlayerTeleporter>();
@@ -112,6 +131,7 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instance == this) Instance = null;
         if (targetFrame != null)
         {
             Destroy(targetFrame.gameObject);
@@ -152,6 +172,10 @@ public class PlayerInteractor : MonoBehaviour
         }
 
         UpdateTargetFrame(canAct);
+
+        // เป้าหมายของ E (ใช้กับป้าย [E])
+        Target eTargetNow = canAct ? GetInteractTarget() : default;
+        eTarget = eTargetNow.IsValid ? eTargetNow.Interactable : null;
     }
 
     // ตอนนี้ใช้งานของได้ไหม

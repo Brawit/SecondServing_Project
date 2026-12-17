@@ -127,7 +127,7 @@ public class CookingMinigameView : MonoBehaviour
         SetTimer(1f);
         needlePulseTimer = 0f;
         if (needleImage != null) needleImage.color = needleColor;
-        if (labelText != null) labelText.color = Color.white;
+        if (labelText != null) labelText.color = CozyTheme.Text; // [17 ธ.ค.] พื้นกระดาษ
     }
 
     // ---------- ข้อความ ----------
@@ -139,7 +139,7 @@ public class CookingMinigameView : MonoBehaviour
 
     public void SetLabel(string text)
     {
-        SetLabel(text, Color.white);
+        SetLabel(text, CozyTheme.Text);
     }
 
     public void SetLabel(string text, Color color)

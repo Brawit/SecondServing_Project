@@ -28,6 +28,9 @@ public class ShopEntry
     [Tooltip("ราคาตายตัว (0 = คิดเองจากราคาขาย)")]
     [Min(0)] public int priceOverride;
 
+    [Tooltip("[โต๊ะหรู L3 14 ธ.ค.] ซื้อได้เมื่อร้านอาหารถึงเลเวลนี้ (0 = ซื้อได้ตั้งแต่ต้น) / ยังไม่ถึง = แถวยังแสดง แต่กดซื้อไม่ได้ พร้อมบอกเลเวลที่ต้องการ")]
+    [Min(0)] public int requiredShopLevel;
+
     // ชื่อที่แสดงในร้าน
     public string DisplayName
     {

@@ -238,21 +238,21 @@ public class FineDiningInventionPopup : MonoBehaviour
         root.AddComponent<GraphicRaycaster>();
 
         // พื้นมืดเต็มจอ (บังคลิกข้างใต้)
-        Image backdrop = CreateImage("Backdrop", root.transform, backdropColor);
+        // [17 ธ.ค.] ธีม cozy (สีจาก CozyTheme / ช่องสีทองเดิมใช้แค่ไอคอนสำรอง)
+        Color gold = new Color(0.72f, 0.47f, 0.06f, 1f);
+        Image backdrop = CreateImage("Backdrop", root.transform, new Color(CozyTheme.Outline.r, CozyTheme.Outline.g, CozyTheme.Outline.b, 0.75f));
         Stretch(backdrop.rectTransform);
 
         // แผงกลาง
-        Image panel = CreateImage("Panel", root.transform, panelColor);
+        Image panel = CreateImage("Panel", root.transform, Color.white);
+        CozyTheme.ApplySliced(panel, CozyTheme.PanelSprite, Color.white);
         RectTransform panelRect = panel.rectTransform;
         panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.pivot = new Vector2(0.5f, 0.5f);
         panelRect.sizeDelta = panelSize;
-        Outline outline = panel.gameObject.AddComponent<Outline>();
-        outline.effectColor = goldColor;
-        outline.effectDistance = new Vector2(3f, -3f);
 
         float top = panelSize.y * 0.5f;
-        titleLabel = CreateText("Title", panelRect, 44f, goldColor, FontStyles.Bold, new Vector2(0f, top - 50f), new Vector2(panelSize.x - 40f, 60f));
+        titleLabel = CreateText("Title", panelRect, 44f, gold, FontStyles.Bold, new Vector2(0f, top - 50f), new Vector2(panelSize.x - 40f, 60f));
 
         iconImage = CreateImage("Icon", panelRect, goldColor);
         iconRect = iconImage.rectTransform;
@@ -262,9 +262,9 @@ public class FineDiningInventionPopup : MonoBehaviour
         iconRect.anchoredPosition = new Vector2(0f, top - 100f - iconSize * 0.5f - 10f);
 
         float y = top - 100f - iconSize - 20f;
-        nameLabel = CreateText("DishName", panelRect, 34f, Color.white, FontStyles.Bold, new Vector2(0f, y - 22f), new Vector2(panelSize.x - 40f, 48f));
-        starsLabel = CreateText("Stars", panelRect, 28f, goldColor, FontStyles.Normal, new Vector2(0f, y - 62f), new Vector2(panelSize.x - 40f, 36f));
-        inspiredLabel = CreateText("Inspired", panelRect, 24f, new Color(0.9f, 0.88f, 0.82f, 1f), FontStyles.Italic, new Vector2(0f, y - 98f), new Vector2(panelSize.x - 60f, 36f));
+        nameLabel = CreateText("DishName", panelRect, 34f, CozyTheme.Text, FontStyles.Bold, new Vector2(0f, y - 22f), new Vector2(panelSize.x - 40f, 48f));
+        starsLabel = CreateText("Stars", panelRect, 28f, gold, FontStyles.Normal, new Vector2(0f, y - 62f), new Vector2(panelSize.x - 40f, 36f));
+        inspiredLabel = CreateText("Inspired", panelRect, 24f, CozyTheme.MutedText, FontStyles.Italic, new Vector2(0f, y - 98f), new Vector2(panelSize.x - 60f, 36f));
 
         // [v2 งาน 4] จำตำแหน่งเดิมไว้สลับกับแบบข้อความ
         nameRect = nameLabel.rectTransform;
@@ -275,7 +275,8 @@ public class FineDiningInventionPopup : MonoBehaviour
         inspiredSizeDefault = inspiredRect.sizeDelta;
 
         // ปุ่ม
-        Image buttonImage = CreateImage("Button", panelRect, goldColor);
+        Image buttonImage = CreateImage("Button", panelRect, CozyTheme.Ribbon);
+        CozyTheme.ApplySliced(buttonImage, CozyTheme.RoundSprite, CozyTheme.Ribbon);
         RectTransform buttonRect = buttonImage.rectTransform;
         buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
         buttonRect.pivot = new Vector2(0.5f, 0.5f);
@@ -288,10 +289,10 @@ public class FineDiningInventionPopup : MonoBehaviour
         colors.disabledColor = colors.normalColor;
         closeButton.colors = colors;
         closeButton.onClick.AddListener(HandleButton);
-        TextMeshProUGUI buttonLabel = CreateText("Label", buttonRect, 26f, new Color(0.15f, 0.1f, 0.05f, 1f), FontStyles.Bold, Vector2.zero, new Vector2(240f, 56f));
+        TextMeshProUGUI buttonLabel = CreateText("Label", buttonRect, 26f, CozyTheme.RibbonText, FontStyles.Bold, Vector2.zero, new Vector2(240f, 56f));
         buttonLabel.text = buttonText;
 
-        hintLabel = CreateText("Hint", panelRect, 18f, new Color(1f, 1f, 1f, 0.55f), FontStyles.Normal, new Vector2(0f, -top + 20f), new Vector2(panelSize.x - 40f, 24f));
+        hintLabel = CreateText("Hint", panelRect, 18f, CozyTheme.MutedText, FontStyles.Normal, new Vector2(0f, -top + 20f), new Vector2(panelSize.x - 40f, 24f));
     }
 
     private static Image CreateImage(string name, Transform parent, Color color)

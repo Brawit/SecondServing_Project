@@ -466,14 +466,13 @@ MonoBehaviour:
   promptText: '[E] Cook'
   promptDistance: 1.6
   waitingFormat: '{0} ({1} waiting)'
-  pickerHint: "Scroll / click to pick \xB7 Click again or E to cook \xB7 Esc to cancel"
+  pickerHint: "A / D or scroll to pick \xB7 E to cook \xB7 Esc to cancel"
   handsFullFormat: Hands full! Serve {0} or press Q to stash it.
   nothingToCookMessage: Nothing to cook. Today's menu is cooked or sold out.
   noWindowMessage: No cooking window in the scene. Run Build Cooking System.
   choiceOptionFormat: '{1} x{2} <size=80%>{3}</size>'
   choiceHeaderFormat: '<size=80%>{0}:</size> '
-  choiceHint: "Scroll / click to pick \xB7 Click again or E to cook \xB7 Esc to go
-    back"
+  choiceHint: "A / D or scroll to pick \xB7 E to cook \xB7 Esc to go back"
 --- !u!1 &7087865138623659325
 GameObject:
   m_ObjectHideFlags: 0

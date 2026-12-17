@@ -46,6 +46,16 @@ public class FurnitureData : ItemData
     [Tooltip("ข้อความตอนเก็บของจำเป็นเข้ากระเป๋า (เว้นว่าง = ไม่แจ้ง)")]
     public string storedWarning = "";
 
+    [Header("Dining Table Bonus")]
+    [Tooltip("[โต๊ะหรู 14 ธ.ค.] ลูกค้าที่นั่งโต๊ะนี้จ่ายราคาจานเพิ่มกี่ % (0 = โต๊ะธรรมดา) / ทิปคิดจากราคาที่เพิ่มแล้ว / ใช้กับโต๊ะลูกค้าเท่านั้น")]
+    [Range(0, 100)] public int priceBonusPercent;
+
+    [Tooltip("[โต๊ะหรู 14 ธ.ค.] ลูกค้าที่นั่งโต๊ะนี้ให้ชื่อเสียงเพิ่มกี่ % (เศษสะสมไว้ ครบ 1 ค่อยเข้าหลอด)")]
+    [Range(0, 100)] public int reputationBonusPercent;
+
+    [Tooltip("[โต๊ะหรู 14 ธ.ค.] สีย้อมภาพตัวโต๊ะ (ภาพชั่วคราว ขาว = สีเดิม)")]
+    public Color artTint = Color.white;
+
     // ของจำเป็น: เก็บได้ แต่ระบบนั้นใช้ไม่ได้จนกว่าจะวางคืน
     public bool IsEssential =>
         role == FurnitureRole.Stove || role == FurnitureRole.ShopCounter ||

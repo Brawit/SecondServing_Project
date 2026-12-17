@@ -14,6 +14,7 @@ using UnityEngine.UI;
 // ลากไม่ได้ระหว่างเปิดร้าน
 // [v2] วางแถวจาน (แบบ × คุณภาพ) จากแผงรายละเอียดของกระเป๋า = ช่องจำคุณภาพนั้น / ของหมด = ไอคอนสีเทา (ช่องยังอยู่)
 // [v2] วางเมาส์บนช่อง = กล่องบอกชื่อ + ค่าที่ได้เมื่อกิน (วัตถุดิบ/จาน) ไม่แสดงตอนเปิดร้านและตอนลาก
+// [13 ธ.ค. ดึก ผู้ใช้] ช่องจานหมวด (สลับวัตถุดิบ/คุณภาพด้วย Shift + ลูกล้อได้) = ป้ายลูกศรขึ้นลงเล็กๆ มุมขวาบน (HotbarUI เรียก SetSwitchable)
 public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("References")]
@@ -171,7 +172,7 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
                 baseCountColor = countText.color;
                 countColorCached = true;
             }
-            countText.color = tintCountByQuality && CurrentQuality.HasValue ? DishQualityUtil.GetColor(CurrentQuality.Value) : baseCountColor;
+            countText.color = tintCountByQuality && CurrentQuality.HasValue ? CozyTheme.QualityOnPaper(CurrentQuality.Value) : baseCountColor; // [16 ธ.ค.] สีเข้มสำหรับช่องพื้นครีม
         }
 
         // [v2] กรอบไฮไลท์: ช่องที่มีทางลัด = ขึ้น (รวมช่องสีเทาที่ของหมด เพราะยังเลือก/ลากได้) / ช่องว่าง = ไม่ขึ้น
@@ -184,6 +185,113 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
         {
             selectionFrame.SetActive(selected);
         }
+    }
+
+    // ---------- [13 ธ.ค. ดึก] ป้ายช่องจานหมวด ----------
+
+    // ป้ายลูกศรขึ้น/ลง (สร้างด้วยโค้ดครั้งแรกที่ต้องใช้ ไม่แก้ prefab/ฉาก)
+    private GameObject switchBadge;
+
+    private static Sprite badgeUpSprite;
+    private static Sprite badgeDownSprite;
+
+    private static readonly Color BadgeColor = new Color(1f, 0.86f, 0.45f, 1f);
+
+    // ช่องนี้สลับวัตถุดิบ/คุณภาพได้ (จานหมวด) = แสดงป้าย
+    public void SetSwitchable(bool switchable)
+    {
+        if (!switchable)
+        {
+            if (switchBadge != null && switchBadge.activeSelf)
+            {
+                switchBadge.SetActive(false);
+            }
+            return;
+        }
+
+        if (switchBadge == null)
+        {
+            CreateSwitchBadge();
+        }
+
+        if (!switchBadge.activeSelf)
+        {
+            switchBadge.SetActive(true);
+        }
+        switchBadge.transform.SetAsLastSibling();
+    }
+
+    private void CreateSwitchBadge()
+    {
+        if (badgeUpSprite == null) badgeUpSprite = MakeTriangleSprite(true);
+        if (badgeDownSprite == null) badgeDownSprite = MakeTriangleSprite(false);
+
+        switchBadge = new GameObject("SwitchBadge", typeof(RectTransform));
+        switchBadge.layer = gameObject.layer;
+        RectTransform badge = switchBadge.GetComponent<RectTransform>();
+        badge.SetParent(transform, false);
+        badge.anchorMin = new Vector2(1f, 1f);
+        badge.anchorMax = new Vector2(1f, 1f);
+        badge.pivot = new Vector2(1f, 1f);
+        badge.anchoredPosition = new Vector2(-4f, -4f);
+        badge.sizeDelta = new Vector2(14f, 18f);
+
+        // ไม่ให้ Layout Group ของช่อง (ถ้ามี) มาจัดตำแหน่ง
+        LayoutElement layout = switchBadge.AddComponent<LayoutElement>();
+        layout.ignoreLayout = true;
+
+        AddTriangle(badge, "Up", badgeUpSprite, new Vector2(0.5f, 1f));
+        AddTriangle(badge, "Down", badgeDownSprite, new Vector2(0.5f, 0f));
+    }
+
+    private static void AddTriangle(RectTransform parent, string objectName, Sprite sprite, Vector2 anchor)
+    {
+        GameObject go = new GameObject(objectName, typeof(RectTransform));
+        go.layer = parent.gameObject.layer;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = anchor;
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(14f, 8f);
+
+        Image image = go.AddComponent<Image>();
+        image.sprite = sprite;
+        image.color = BadgeColor;
+        image.raycastTarget = false;
+
+        // เงาดำ ให้เห็นชัดบนไอคอนทุกสี
+        Shadow shadow = go.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        shadow.effectDistance = new Vector2(1f, -1f);
+    }
+
+    // สามเหลี่ยมแบบพิกเซล 7 × 4 (ฟอนต์ในเกมไม่มีตัว ▲ ▼)
+    private static Sprite MakeTriangleSprite(bool up)
+    {
+        const int width = 7;
+        const int height = 4;
+        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Point;
+        texture.wrapMode = TextureWrapMode.Clamp;
+        texture.hideFlags = HideFlags.DontSave;
+
+        for (int y = 0; y < height; y++)
+        {
+            // แถวล่าง (y = 0) ของสามเหลี่ยมชี้ขึ้น = กว้างสุด
+            int half = up ? (height - 1 - y) : y;
+            for (int x = 0; x < width; x++)
+            {
+                bool filled = Mathf.Abs(x - width / 2) <= half;
+                texture.SetPixel(x, y, filled ? Color.white : new Color(1f, 1f, 1f, 0f));
+            }
+        }
+        texture.Apply();
+
+        Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 16f);
+        sprite.hideFlags = HideFlags.DontSave;
+        return sprite;
     }
 
     // ---------- [v2] กล่องตอนวางเมาส์ ----------
@@ -246,7 +354,7 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
         sb.Append($"<b>{item.itemName}</b>");
         if (eatQuality.HasValue)
         {
-            sb.Append($" · {DishQualityUtil.ColoredLabel(eatQuality.Value)}");
+            sb.Append($" · {DishQualityUtil.ColoredLabel(eatQuality.Value, true)}"); // [16 ธ.ค.] กล่องรายละเอียดพื้นกระดาษ
         }
 
         if (!isFood)

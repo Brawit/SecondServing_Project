@@ -40,7 +40,7 @@ public class BoxEntryRowUI : MonoBehaviour
         hover.Interactable = true;
 
         string itemName = entry.item != null ? entry.item.itemName : "(missing)";
-        if (Inventory.TracksQuality(entry.item)) itemName = string.Format(dishNameFormat, itemName, DishQualityUtil.ColoredLabel(entry.quality));
+        if (Inventory.TracksQuality(entry.item)) itemName = string.Format(dishNameFormat, itemName, DishQualityUtil.ColoredLabel(entry.quality, true));
 
         if (nameText != null) nameText.text = $"{itemName} x{entry.amount}";
         if (priceText != null) priceText.text = PlayerWallet.Format(SalesLedger.UnitSellPrice(entry.item, entry.quality) * entry.amount);

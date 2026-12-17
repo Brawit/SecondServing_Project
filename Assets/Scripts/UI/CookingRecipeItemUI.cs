@@ -61,7 +61,18 @@ public class CookingRecipeItemUI : MonoBehaviour
 
     // [v2] กรอบไฮไลท์ตอนเมาส์วาง (ใส่ด้วยโค้ด)
     private HoverHighlight hover;
-    private HoverHighlight Hover => hover != null ? hover : (hover = HoverHighlight.Ensure(gameObject));
+    private HoverHighlight Hover
+    {
+        get
+        {
+            if (hover == null)
+            {
+                hover = HoverHighlight.Ensure(gameObject);
+                hover.SetLook(CozyTheme.Wood, 3f, 0f); // [17 ธ.ค.] กรอบน้ำตาลไม้ เห็นบนพื้นกระดาษ
+            }
+            return hover;
+        }
+    }
 
     private void Awake()
     {
@@ -240,6 +251,8 @@ public class CookingRecipeItemUI : MonoBehaviour
         TextMeshProUGUI label = labelGo.AddComponent<TextMeshProUGUI>();
         ApplyFont(label);
         label.fontSize = 18f;
+        label.color = CozyTheme.Text;
+        label.fontStyle = FontStyles.Bold; // [17 ธ.ค.] แถวรายการ = ตัวหนา
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Ellipsis;
@@ -260,7 +273,7 @@ public class CookingRecipeItemUI : MonoBehaviour
         rt.sizeDelta = new Vector2(size, size);
 
         Image image = go.AddComponent<Image>();
-        image.color = new Color(1f, 1f, 1f, 0.18f);
+        CozyTheme.ApplySliced(image, CozyTheme.RoundSprite, new Color(CozyTheme.Wood.r, CozyTheme.Wood.g, CozyTheme.Wood.b, 0.2f)); // [17 ธ.ค.] ธีม cozy
 
         Button arrow = go.AddComponent<Button>();
         arrow.targetGraphic = image;
@@ -278,6 +291,8 @@ public class CookingRecipeItemUI : MonoBehaviour
         label.richText = false; // ให้ "<" แสดงเป็นตัวอักษร ไม่ถูกอ่านเป็นแท็ก
         label.text = text;
         label.fontSize = 20f;
+        label.color = CozyTheme.Text;
+        label.fontStyle = FontStyles.Bold; // [17 ธ.ค.] แถวรายการ = ตัวหนา
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
         return arrow;

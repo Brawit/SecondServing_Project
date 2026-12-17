@@ -261,11 +261,11 @@ public class ConstructionManager : MonoBehaviour, IDayEndScreen
                 if (ShopProgress.Instance != null)
                 {
                     ShopProgress.Instance.LevelUp();
-                    if (notify) NotificationUI.Post(string.Format(shopLevelUpFormat, ShopProgress.Instance.Level));
+                    if (notify) NotificationUI.PostMajor(string.Format(shopLevelUpFormat, ShopProgress.Instance.Level)); // [16 ธ.ค.] เรื่องใหญ่
                 }
                 break;
             default:
-                NotificationUI.Post(string.Format(finishedFormat, project.displayName));
+                NotificationUI.PostMajor(string.Format(finishedFormat, project.displayName)); // [16 ธ.ค.] เรื่องใหญ่
                 break;
         }
     }

@@ -166,6 +166,9 @@ public class PlacedFurniture : MonoBehaviour
             {
                 tableArt.sprite = sprite;
             }
+
+            // [โต๊ะหรู 14 ธ.ค.] ย้อมสีตามข้อมูลโต๊ะ
+            ApplyTableTint();
             art.localPosition = new Vector3(0f, vertical ? -1f : -0.5f, 0f);
         }
 
@@ -217,6 +220,37 @@ public class PlacedFurniture : MonoBehaviour
                 if (front != null) chairArt.sprite = front;
                 chairArt.flipX = !isLeft;
             }
+        }
+    }
+
+    // [โต๊ะหรู 14 ธ.ค.] โต๊ะลูกค้าที่วางอยู่ตั้งแต่เริ่มเกม: ย้อมสี + บอกโบนัสใน Console (เดิมย้อมแค่ตอนวาง/หมุน)
+    private void Start()
+    {
+        if (data == null || data.role != FurnitureRole.DiningTable)
+        {
+            return;
+        }
+
+        ApplyTableTint();
+        if (data.priceBonusPercent > 0 || data.reputationBonusPercent > 0)
+        {
+            Debug.Log($"PlacedFurniture '{name}': {data.itemName} bonus +{data.priceBonusPercent}% price, +{data.reputationBonusPercent}% reputation.", this);
+        }
+    }
+
+    // [โต๊ะหรู 14 ธ.ค.] ย้อมสีภาพตัวโต๊ะตามข้อมูล (คงความโปร่งเดิม ไม่ชนกับการจางของ PlayerDepth)
+    public void ApplyTableTint()
+    {
+        if (data == null || data.role != FurnitureRole.DiningTable)
+        {
+            return;
+        }
+
+        Transform art = transform.Find("Art");
+        if (art != null && art.TryGetComponent(out SpriteRenderer tableArt))
+        {
+            Color tint = data.artTint;
+            tableArt.color = new Color(tint.r, tint.g, tint.b, tableArt.color.a);
         }
     }
 

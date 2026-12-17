@@ -52,6 +52,11 @@ public class FurnitureManager : MonoBehaviour
     [SerializeField] private string bagFullMessage = "Your bag can't hold another {0}.";
     [SerializeField] private string noPieceMessage = "No {0} left to place.";
 
+    [Header("Bed Wake Point")]
+    [Tooltip("[13 ธ.ค. รอบ 5 ผู้ใช้] จุดตื่นข้างเตียงขยับขึ้นจากกลางช่องล่างสุดกี่ช่อง (ห่างปลายเตียงมากขึ้น)\n" +
+             "0 = กลางช่องล่างสุดแบบเดิม / 0.5 = ครึ่งช่อง (เตียง 2 ช่อง = กลางความยาวเตียง) / ไม่เกินกลางช่องบนสุดของด้านนั้น")]
+    [Min(0f)] [SerializeField] private float wakePointRaise = 0.5f;
+
     [Header("Depth")]
     [Tooltip("[13 ธ.ค.] ให้ภาพเฟอร์นิเจอร์ที่กันทาง (ยกเว้นโต๊ะลูกค้า) เรียงหน้า/หลังกับผู้เล่นตามแกน Y")]
     [SerializeField] private bool sortWithPlayer = true;
@@ -168,6 +173,9 @@ public class FurnitureManager : MonoBehaviour
     // - ปรับเฉพาะ SpriteRenderer ชื่อ "Art" ที่ลำดับการวาด 1–4 → ลำดับเดียวกับผู้เล่น (World Object Order) + เรียงที่จุดหมุน (ขอบล่าง)
     // - [13 ธ.ค. ผู้ใช้เลือกทาง ข.] โต๊ะลูกค้า: ภาพโต๊ะ (Art ของตัวโต๊ะ) เรียงตาม Y / ภาพเก้าอี้ (Seat_Left/Seat_Right > Art) คงลำดับเดิม = อยู่ใต้ลูกค้าที่นั่งเสมอ
     // - พรม (ไม่กันทาง) ไม่ปรับ
+    // - [13 ธ.ค. รอบ 5] ภาพตัวโต๊ะลูกค้าเรียงที่ "กลางภาพ" แทนขอบล่าง: ขอบล่างของภาพโต๊ะต่ำกว่าตัวกันทาง
+    //   ผู้เล่นยืนชิดด้านหน้าโต๊ะ (กลางตัวอยู่ที่ขอบตัวกันทาง) เลยถูกนับว่าอยู่หลังโต๊ะ = โต๊ะจาง + ทับผู้เล่น
+    //   กลางภาพโต๊ะอยู่ระหว่าง "ยืนชิดด้านหน้า" กับ "ยืนชิดด้านหลัง" ทั้งแนวนอนและแนวตั้ง
     private void ApplyDepthSorting(PlacedFurniture piece)
     {
         if (!sortWithPlayer || piece == null || piece.Data == null || !piece.Data.blocksMovement)
@@ -175,23 +183,35 @@ public class FurnitureManager : MonoBehaviour
             return;
         }
 
-        bool isTable = piece.Data.role == FurnitureRole.DiningTable;
         foreach (SpriteRenderer spriteRenderer in piece.GetComponentsInChildren<SpriteRenderer>(true))
         {
-            if (spriteRenderer.name != "Art" || spriteRenderer.sortingOrder < 1 || spriteRenderer.sortingOrder >= worldObjectOrder)
+            if (spriteRenderer.name != "Art" || spriteRenderer.sortingOrder < 1 || spriteRenderer.sortingOrder > worldObjectOrder)
             {
                 continue;
             }
 
             // โต๊ะ: เอาเฉพาะภาพตัวโต๊ะที่เป็นลูกตรงของโต๊ะ (ไม่เอาเก้าอี้)
-            if (isTable && spriteRenderer.transform.parent != piece.transform)
+            bool tableTop = IsTableTopArt(spriteRenderer);
+            if (piece.Data.role == FurnitureRole.DiningTable && !tableTop)
             {
                 continue;
             }
 
             spriteRenderer.sortingOrder = worldObjectOrder;
-            spriteRenderer.spriteSortPoint = SpriteSortPoint.Pivot;
+            spriteRenderer.spriteSortPoint = tableTop ? SpriteSortPoint.Center : SpriteSortPoint.Pivot;
         }
+    }
+
+    // [13 ธ.ค. รอบ 5] ภาพตัวโต๊ะลูกค้า (Art ลูกตรงของโต๊ะ) = เรียงที่กลางภาพ (PlayerDepth ใช้เช็กด้วย ไม่ตั้งทับเป็นขอบล่าง)
+    public static bool IsTableTopArt(SpriteRenderer spriteRenderer)
+    {
+        if (spriteRenderer == null || spriteRenderer.name != "Art" || spriteRenderer.transform.parent == null)
+        {
+            return false;
+        }
+
+        PlacedFurniture piece = spriteRenderer.transform.parent.GetComponent<PlacedFurniture>();
+        return piece != null && piece.Data != null && piece.Data.role == FurnitureRole.DiningTable;
     }
 
     // ---------- หาเฟอร์นิเจอร์ ----------
@@ -720,6 +740,9 @@ public class FurnitureManager : MonoBehaviour
             if (AllReached(left, 0, left.Count, needReached)) { best = left[0]; found = true; break; }
         }
 
+        // [13 ธ.ค. รอบ 5] เจอด้านที่ว่างครบ = ขยับจุดตื่นขึ้นจากช่องล่างสุด (ทั้งด้านว่างอยู่แล้ว ขยับได้ไม่เกินกลางช่องบนสุด)
+        float raise = found ? Mathf.Clamp(wakePointRaise, 0f, Mathf.Max(0f, bed.height - 1f)) : 0f;
+
         // เซฟเก่า (วางก่อนกฎนี้): ช่องว่างช่องแรกด้านขวา → ซ้าย
         if (!found)
         {
@@ -762,12 +785,12 @@ public class FurnitureManager : MonoBehaviour
 
         for (int i = 0; i < piece.FollowerCount; i++)
         {
-            piece.MoveFollower(i, new Vector2(best.x + 0.5f, best.y + 0.5f));
+            piece.MoveFollower(i, new Vector2(best.x + 0.5f, best.y + 0.5f + raise));
         }
 
         if (verboseLog)
         {
-            Debug.Log($"FurnitureManager: Wake point next to {piece.Data.itemName} set to {best}.");
+            Debug.Log($"FurnitureManager: Wake point next to {piece.Data.itemName} set to {best} (raised {raise:0.##}).");
         }
     }
 

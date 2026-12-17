@@ -19,7 +19,8 @@ public enum CustomerLeaveReason
     Finished,     // กินเสร็จ จ่ายเงินแล้ว
     NoFoodLeft,   // ไม่มีเมนูเหลือให้สั่ง
     OutOfPatience,// รอนานเกินไป
-    ShopClosed    // ร้านปิดระหว่างที่ยังอยู่ (ถูกเก็บออกทันที)
+    ShopClosed,   // ร้านปิดระหว่างที่ยังอยู่ (ถูกเก็บออกทันที)
+    SoldOutPolite // [15 ธ.ค. S4] จานที่สั่งทำให้ไม่ได้แล้ว และไม่เหลือเมนูอื่น = กลับบ้านอย่างสุภาพ (ไม่นับว่าไม่พอใจ)
 }
 
 // [2.4b] ลูกค้าสั่งอาหารแบบไหน (CustomerManager.TryPickOrder คืนค่านี้ ใช้คิดความพอใจ)
@@ -61,6 +62,17 @@ public class Customer : MonoBehaviour, IInteractable
 
     [Tooltip("ระยะที่ถือว่าถึงจุดแล้ว")]
     [Min(0.01f)] [SerializeField] private float arriveDistance = 0.05f;
+
+    [Header("Seated Blocker")]
+    [Tooltip("[13 ธ.ค. รอบ 5 ผู้ใช้] ลูกค้านั่งที่โต๊ะแล้ว (คิด / ถาม / รอ / กิน) = กันทางผู้เล่น เดินทะลุไม่ได้\n" +
+             "ตอนเดินเข้า/ออกจากร้านไม่กันทาง (ไม่ขวางผู้เล่นกลางทาง)")]
+    [SerializeField] private bool blockWhenSeated = true;
+
+    [Tooltip("ขนาดตัวกันทางตอนนั่ง (หน่วยโลก 1 = 1 ช่อง) บริเวณเท้า แบบเดียวกับผู้เล่น")]
+    [SerializeField] private Vector2 seatedBlockerSize = new Vector2(0.6f, 0.4f);
+
+    [Tooltip("ตำแหน่งตัวกันทางจากกลางตัวลูกค้า (หน่วยโลก)")]
+    [SerializeField] private Vector2 seatedBlockerOffset = new Vector2(0f, -0.2f);
 
     [Header("Timing (seconds)")]
     [Tooltip("เวลาคิดก่อนสั่ง หลังนั่งลง")]
@@ -123,8 +135,42 @@ public class Customer : MonoBehaviour, IInteractable
     [Tooltip("ข้อความแจ้งเตือนตอนเสิร์ฟไม่ได้ ({0} = ชื่อเมนู)")]
     [SerializeField] private string cannotServeFormat = "Can't serve {0} right now.";
 
-    [Tooltip("[2.5] ถือจานที่ลูกค้าไม่ได้สั่ง ({0} = จานที่ลูกค้าสั่ง, {1} = จานในมือ)")]
-    [SerializeField] private string wrongDishFormat = "This customer ordered {0}, not {1}.";
+    [Header("Chef's Choice (15 Dec)")]
+    [Tooltip("[15 ธ.ค. S3] เสิร์ฟจานคนละประเภท (\"ระหว่างรอ\") แล้วลูกค้าได้เวลารอเพิ่มกี่วินาที (หลอดเวลายืดตาม)")]
+    [Min(0f)] [SerializeField] private float whileWaitingPatienceBonus = 20f;
+
+    [Tooltip("ลูกค้ารับจานคนละประเภทไว้ระหว่างรอ (ร้านเลี้ยง ไม่เก็บเงิน)")]
+    [SerializeField] private string whileWaitingText = "Ooh, something while I wait! Thank you!";
+
+    [Tooltip("[15 ธ.ค. ผู้ใช้] รับจาน \"ระหว่างรอ\" เฉพาะตอนรอมานานแล้ว: ความอดทนเหลือน้อยกว่าสัดส่วนนี้ (0.5 = ไม่ถึงครึ่ง)")]
+    [Range(0f, 1f)] [SerializeField] private float whileWaitingAcceptBelow = 0.5f;
+
+    [Tooltip("ยังไม่ได้รอนาน = ปฏิเสธจาน \"ระหว่างรอ\" อย่างสุภาพ (จานไม่หาย)")]
+    [SerializeField] private string whileWaitingDeclineText = "I'm fine, thanks! Just my order.";
+
+    [Tooltip("[15 ธ.ค. ผู้ใช้] ลูกค้าไม่รับจานแทน (จานไม่หาย ความอดทนลดลง)")]
+    [SerializeField] private string chefsChoiceRefuseText = "That's not what I ordered...";
+
+    [Tooltip("[15 ธ.ค. ผู้ใช้] เงินที่ได้ แสดงในฟองตอนลูกค้าลุกจากเก้าอี้ ({0} = เงินรวมทิป)")]
+    [SerializeField] private string paidFormat = "<color=#FFD966>+{0}</color>";
+
+    [Tooltip("เสิร์ฟจานคนละประเภทซ้ำ (ได้คนละ 1 จาน) = ลูกค้าปฏิเสธ")]
+    [SerializeField] private string stillWaitingText = "I'm still waiting for my order.";
+
+    [Tooltip("[15 ธ.ค. S4] จานที่สั่งทำให้ไม่ได้แล้ว ลูกค้าเปลี่ยนเมนูเอง ({0} = เมนูใหม่)")]
+    [SerializeField] private string soldOutSwitchFormat = "Oh, sold out? Then I'll have the {0}!";
+
+    [Tooltip("[15 ธ.ค. S4] จานที่สั่งทำให้ไม่ได้ และไม่เหลือเมนูอื่น = กลับบ้านอย่างสุภาพ")]
+    [SerializeField] private string soldOutPoliteText = "No worries, I'll come back another day!";
+
+    [Tooltip("ได้จานแทนแล้วชอบมาก (ข้อความตอนกินเสร็จ)")]
+    [SerializeField] private string chefsChoiceLovedText = "I didn't order this... but wow!";
+
+    [Tooltip("ได้จานแทนที่แพงกว่า แล้วชอบมาก = ยอมจ่ายเต็ม (ข้อความตอนกิน)")]
+    [SerializeField] private string worthItText = "Worth every coin!";
+
+    [Tooltip("แจ้งผู้เล่นตอนร้านเลี้ยงส่วนต่าง ({0} = ราคาที่ลูกค้าจ่าย, {1} = ชื่อเสียงที่ได้เพิ่ม)")]
+    [SerializeField] private string treatNoticeFormat = "On the house! They paid {0} for their order. Reputation +{1}.";
 
     [Tooltip("[2.5] ไม่มีจานนี้ทั้งในมือและในกระเป๋า ({0} = ชื่อเมนู)")]
     [SerializeField] private string cookFirstFormat = "Cook {0} at the stove first.";
@@ -153,6 +199,38 @@ public class Customer : MonoBehaviour, IInteractable
 
     // [v2] ไอเทมจานที่ได้จริง (จานแม่ หรือจานแบบ เช่น "Sushi (Salmon)") ใช้คิดเงิน
     public ItemData ServedItem { get; private set; }
+
+    // [15 ธ.ค. S2] ได้จานแทน (ประเภทเดียวกับที่สั่ง แต่ไม่ใช่จานที่สั่ง)
+    public bool ServedChefsChoice { get; private set; }
+
+    // [15 ธ.ค. S2] ชื่อเสียงที่ได้เพิ่มจากลูกค้าคนนี้ (ร้านเลี้ยงส่วนต่าง) CustomerManager.ReportPaid บวกให้
+    public int BonusReputation { get; private set; }
+
+    // [15 ธ.ค. S3] ได้จาน "ระหว่างรอ" ไปแล้ว (ได้คนละ 1 จาน)
+    public bool HadWhileWaitingDish { get; private set; }
+
+    // [15 ธ.ค. S2] จานแทนเป็นเมนูนิยม หรือดาวสูงกว่าที่สั่ง
+    private bool chefsChoiceUpgrade;
+
+    // [15 ธ.ค. ผู้ใช้] จ่ายเงินตอนลุกจากเก้าอี้ (คิดราคาไว้ตอนเสิร์ฟ จ่ายจริงตอนกินเสร็จ)
+    private bool paymentOwed;
+    private int owedPrice;
+    private int owedTip;
+
+    // [โต๊ะหรู 14 ธ.ค.] ข้อมูลโต๊ะที่นั่งอยู่ (หาจากเก้าอี้ขึ้นไปหาโต๊ะที่เป็นเฟอร์นิเจอร์) null = ไม่มีที่นั่ง / โต๊ะไม่ใช่เฟอร์นิเจอร์
+    public FurnitureData SeatTableData
+    {
+        get
+        {
+            if (Seat == null)
+            {
+                return null;
+            }
+
+            PlacedFurniture piece = Seat.GetComponentInParent<PlacedFurniture>();
+            return piece != null ? piece.Data : null;
+        }
+    }
 
     // สั่งไปแล้วหรือยัง (ใช้ให้ CustomerManager นับลูกค้าที่ยังไม่ได้สั่ง)
     public bool HasOrdered { get; private set; }
@@ -187,6 +265,9 @@ public class Customer : MonoBehaviour, IInteractable
     private CustomerLeaveReason leaveReason;
     private bool finished;
 
+    // [13 ธ.ค. รอบ 5] ตัวกันทางตอนนั่ง (ลูกชื่อ "SeatedBlocker" สร้างตอน Awake / ไม่ใช่ Trigger)
+    private BoxCollider2D seatedBlocker;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -214,6 +295,46 @@ public class Customer : MonoBehaviour, IInteractable
         {
             bodyRenderer.color = Color.HSVToRGB(Random.value, 0.45f, 0.95f);
         }
+
+        CreateSeatedBlocker();
+    }
+
+    // [13 ธ.ค. รอบ 5] สร้างตัวกันทางตอนนั่ง (ปิดไว้ก่อน เปิดเมื่อนั่งลง)
+    // อยู่บนลูก ไม่ใช่ตัวเอง: ระบบอื่นที่หา Collider2D ของลูกค้า (Trigger สำหรับกด E) จะยังเจอตัวเดิม
+    private void CreateSeatedBlocker()
+    {
+        if (!blockWhenSeated)
+        {
+            return;
+        }
+
+        GameObject blockerGo = new GameObject("SeatedBlocker");
+        blockerGo.layer = gameObject.layer;
+        blockerGo.transform.SetParent(transform, false);
+        seatedBlocker = blockerGo.AddComponent<BoxCollider2D>();
+        seatedBlocker.isTrigger = false;
+
+        Vector3 scale = transform.lossyScale;
+        float sx = Mathf.Max(0.0001f, Mathf.Abs(scale.x));
+        float sy = Mathf.Max(0.0001f, Mathf.Abs(scale.y));
+        seatedBlocker.size = new Vector2(seatedBlockerSize.x / sx, seatedBlockerSize.y / sy);
+        seatedBlocker.offset = new Vector2(seatedBlockerOffset.x / sx, seatedBlockerOffset.y / sy);
+        seatedBlocker.enabled = false;
+    }
+
+    // [13 ธ.ค. รอบ 5] เปิดตัวกันทางเฉพาะตอนนั่งอยู่ (ไม่ได้เดินเข้า/เดินออก)
+    private void UpdateSeatedBlocker()
+    {
+        if (seatedBlocker == null)
+        {
+            return;
+        }
+
+        bool seated = State != CustomerState.WalkingToSeat && State != CustomerState.Leaving && !finished;
+        if (seatedBlocker.enabled != seated)
+        {
+            seatedBlocker.enabled = seated;
+        }
     }
 
     // CustomerManager เรียกหลังสร้าง: ตั้งที่นั่ง จุดทางออก แล้วเริ่มเดิน
@@ -230,6 +351,8 @@ public class Customer : MonoBehaviour, IInteractable
 
     private void Update()
     {
+        UpdateSeatedBlocker();
+
         switch (State)
         {
             case CustomerState.Ordering:
@@ -573,14 +696,18 @@ public class Customer : MonoBehaviour, IInteractable
         State = CustomerState.Eating;
 
         // สุ่มอารมณ์หลังกินและตั้งความพอใจก่อนรายงาน ให้ CustomerManager นับรวมได้ (แสดงอารมณ์ตอนกินเสร็จ)
-        Mood = manager != null ? manager.DecideMood(OrderKind, served) : CustomerMood.Good;
+        // [15 ธ.ค. S2] จานแทน = ตารางโอกาสของจานแทน
+        if (manager == null) Mood = CustomerMood.Good;
+        else if (ServedChefsChoice) Mood = manager.DecideChefsChoiceMood(chefsChoiceUpgrade, served);
+        else Mood = manager.DecideMood(OrderKind, served);
         Satisfaction = manager != null ? manager.GetSatisfaction(Mood) : 1f;
 
-        // [2.5b] จานยาก (★) ลูกค้าพอใจมากขึ้น (ตัวคูณใน CookingSettings)
+        // [2.5b] จานยาก (★) ลูกค้าพอใจมากขึ้น (ตัวคูณใน CookingSettings) / จานแทน = ดาวของจานที่ได้จริง
+        RecipeData eatenRecipe = ServedChefsChoice ? DishVariantRegistry.RecipeOf(ServedItem) : Order;
         CookingSettings cooking = CookingSession.Instance != null ? CookingSession.Instance.Settings : null;
-        if (cooking != null && Order != null)
+        if (cooking != null && eatenRecipe != null)
         {
-            Satisfaction *= cooking.SatisfactionScale(Order.Difficulty);
+            Satisfaction *= cooking.SatisfactionScale(eatenRecipe.Difficulty);
         }
         acceptTextTimer = 0f;
 
@@ -592,24 +719,287 @@ public class Customer : MonoBehaviour, IInteractable
             // [2.6] ราคาจาน + ทิปตามความพอใจ (ตั้งค่าใน CustomerManager)
             // [v2] ราคาจานที่ได้จริง (จานแบบ) × ตัวคูณ ดาว × คุณภาพ / ทิปคิดจากราคานี้
             int price = ServedItem != null ? DishPricing.SalePrice(ServedItem, served) : Order.sellPrice;
-            manager.ReportPaid(this, price, manager.ComputeTip(price, Satisfaction));
+
+            // [15 ธ.ค. S2 ผู้ใช้เลือกแบบ ง.] จานแทนแพงกว่าที่สั่ง: ชอบมาก = จ่ายเต็ม / ไม่งั้น = จ่ายแค่ราคาที่สั่ง ร้านเลี้ยงส่วนต่าง ได้ชื่อเสียงเพิ่ม
+            if (ServedChefsChoice)
+            {
+                price = ChefsChoicePrice(price, served);
+            }
+
+            price = ApplyTableBonus(price);
+
+            // [15 ธ.ค. ผู้ใช้] ยังไม่จ่าย: จ่ายตอนกินเสร็จแล้วลุกจากเก้าอี้ (PayNow)
+            owedPrice = price;
+            owedTip = manager.ComputeTip(price, Satisfaction);
+            paymentOwed = true;
         }
 
         timer = eatDuration;
-        SetBubble(OrderKind == CustomerOrderKind.Popular ? popularEatingText : eatingText);
+        if (!ServedChefsChoice || !worthItShown)
+        {
+            SetBubble(OrderKind == CustomerOrderKind.Popular && !ServedChefsChoice ? popularEatingText : eatingText);
+        }
         if (bubbleText != null) bubbleText.color = bubbleBaseColor;
+    }
+
+    // [15 ธ.ค. S2] ราคาจานแทน (แบบ ง.): ถูกกว่าหรือเท่าที่สั่ง = ราคาจานที่ได้ / แพงกว่า: ชอบมาก = เต็ม, ไม่งั้น = ราคาที่สั่ง + ร้านเลี้ยง
+    private bool worthItShown;
+
+    private int ChefsChoicePrice(int servedPrice, DishQuality served)
+    {
+        worthItShown = false;
+        int orderedPrice = Order != null && Order.dishItem != null ? DishPricing.SalePrice(Order.dishItem, served) : (Order != null ? Order.sellPrice : servedPrice);
+
+        if (Mood == CustomerMood.Loved && ShopProgress.Instance != null)
+        {
+            // Achievement "ตามใจเจ้าของร้าน" (เฟส 4)
+            ShopProgress.Instance.RecordChefsWhimLoved();
+        }
+
+        if (servedPrice <= orderedPrice)
+        {
+            Debug.Log($"Customer '{name}': Chef's choice {ServedItem?.itemName} ({servedPrice}) instead of {Order?.recipeName} ({orderedPrice}), mood {Mood}, pays {servedPrice}.");
+            return servedPrice;
+        }
+
+        if (Mood == CustomerMood.Loved)
+        {
+            worthItShown = true;
+            SetBubble(worthItText);
+            Debug.Log($"Customer '{name}': Chef's choice {ServedItem?.itemName} loved, pays full {servedPrice} (ordered {orderedPrice}).");
+            return servedPrice;
+        }
+
+        int bonus = manager != null ? manager.TreatReputationBonus : 0;
+        BonusReputation += bonus;
+        NotificationUI.Post(string.Format(treatNoticeFormat, orderedPrice, bonus));
+        Debug.Log($"Customer '{name}': Chef's choice {ServedItem?.itemName} ({servedPrice}), mood {Mood}, pays ordered price {orderedPrice}. On the house: reputation +{bonus}.");
+        return orderedPrice;
+    }
+
+    // [โต๊ะหรู 14 ธ.ค.] นั่งโต๊ะหรู = ราคาจานเพิ่ม % (ทิปคิดจากราคาที่เพิ่มแล้ว)
+    private int ApplyTableBonus(int price)
+    {
+        FurnitureData tableData = SeatTableData;
+        if (tableData == null || tableData.priceBonusPercent <= 0)
+        {
+            return price;
+        }
+
+        int before = price;
+        price = Mathf.RoundToInt(price * (1f + tableData.priceBonusPercent / 100f));
+        Debug.Log($"Customer '{name}': {tableData.itemName} +{tableData.priceBonusPercent}% price ({before} -> {price}).");
+        return price;
+    }
+
+    // ---------- [15 ธ.ค.] เสิร์ฟจานที่เลือก (จานที่สั่ง / จานแทน / ระหว่างรอ) ----------
+
+    // จากแถบเสิร์ฟ (hand = null) หรือจานในมือ (hand = มือ) คืนค่า true ถ้าลูกค้ารับจาน
+    public bool TryServeChoice(ItemData dish, DishQuality quality, CarriedDish hand)
+    {
+        if (State != CustomerState.WaitingForFood || Order == null || dish == null)
+        {
+            return false;
+        }
+
+        RecipeData recipe = DishVariantRegistry.RecipeOf(dish);
+
+        // จานที่สั่ง = เสิร์ฟปกติ
+        if (recipe == Order)
+        {
+            return hand != null ? TryServeFromHand(hand) : TryServe(dish, quality);
+        }
+
+        // ประเภทเดียวกัน = จานแทน / คนละประเภท = ระหว่างรอ
+        if (recipe != null && recipe.course == Order.course)
+        {
+            return TryServeChefsChoice(recipe, dish, quality, hand);
+        }
+        return TryServeWhileWaiting(dish, quality, hand);
+    }
+
+    // [15 ธ.ค. S4] จานที่สั่งทำให้ไม่ได้แล้ว (CustomerManager ตรวจ) = เปลี่ยนไปสั่งเมนูอื่นที่ยังเหลือ เวลารอเริ่มใหม่เต็ม / ไม่เหลือ = กลับบ้านอย่างสุภาพ
+    public void SwitchBecauseSoldOut()
+    {
+        if (State != CustomerState.WaitingForFood || Order == null)
+        {
+            return;
+        }
+
+        RecipeData old = Order;
+        if (ServePicker.Instance != null && ServePicker.Instance.IsOpenFor(this))
+        {
+            ServePicker.Instance.Close();
+        }
+
+        RecipeData next = null;
+        CustomerOrderKind kind = manager != null ? manager.TryPickReplacement(this, old, out next) : CustomerOrderKind.None;
+        if (kind == CustomerOrderKind.None || next == null)
+        {
+            Debug.Log($"Customer '{name}': {old.recipeName} can't be made anymore and nothing else is left. Leaving politely.");
+            SetBubble(soldOutPoliteText);
+            Leave(CustomerLeaveReason.SoldOutPolite);
+            return;
+        }
+
+        Order = next;
+        OrderKind = kind;
+        patienceLeft = patienceMax;
+        acceptTextTimer = acceptTextDuration;
+        SetBubble(string.Format(soldOutSwitchFormat, next.recipeName));
+        Debug.Log($"Customer '{name}': {old.recipeName} can't be made anymore. Switched to {next.recipeName} ({kind}, patience reset to {patienceMax:0}s).");
+    }
+
+    // [S2] จานแทน: กินแทนจานที่สั่ง แล้วจบที่จานนั้น
+    private bool TryServeChefsChoice(RecipeData recipe, ItemData dish, DishQuality quality, CarriedDish hand)
+    {
+        PopularDishes popularCheck = PopularDishes.Instance;
+        bool upgrade = (popularCheck != null && popularCheck.IsPopular(recipe)) || recipe.Difficulty > Order.Difficulty;
+
+        // [15 ธ.ค. ผู้ใช้] ลูกค้าอาจไม่รับจานที่ไม่ได้สั่ง (จานไม่หาย ความอดทนลดลง)
+        if (manager != null && manager.RollChefsChoiceRefusal(upgrade))
+        {
+            float penalty = manager.ChefsChoiceRefusePenalty;
+            patienceLeft = Mathf.Max(1f, patienceLeft - penalty);
+            acceptTextTimer = acceptTextDuration;
+            SetBubble(chefsChoiceRefuseText);
+            if (ServePicker.Instance != null && ServePicker.Instance.IsOpenFor(this))
+            {
+                ServePicker.Instance.Close();
+            }
+            Debug.Log($"Customer '{name}': Refused {dish.itemName} (ordered {Order.recipeName}). Patience -{penalty:0}s.");
+            return false;
+        }
+
+        DailyMenu menu = DailyMenu.Instance;
+        if (menu == null || !menu.TryTakeOtherDish(dish, quality, hand != null))
+        {
+            NotificationUI.Post(string.Format(cannotServeFormat, dish.itemName));
+            return false;
+        }
+
+        if (hand != null)
+        {
+            hand.Clear();
+        }
+
+        chefsChoiceUpgrade = upgrade;
+        ServedChefsChoice = true;
+        Debug.Log($"Customer '{name}': Ordered {Order.recipeName}, served {dish.itemName} instead (upgrade {chefsChoiceUpgrade}).");
+        ApplyServed(dish, quality);
+        return true;
+    }
+
+    // [S3] ระหว่างรอ: รับจานคนละประเภทไว้ก่อน (คนละ 1 จาน) จ่ายราคาจานนั้น เวลารอเพิ่ม แล้วยังรอจานที่สั่งต่อ
+    private bool TryServeWhileWaiting(ItemData dish, DishQuality quality, CarriedDish hand)
+    {
+        if (HadWhileWaitingDish)
+        {
+            NotificationUI.Post(stillWaitingText);
+            acceptTextTimer = acceptTextDuration;
+            SetBubble(stillWaitingText);
+            return false;
+        }
+
+        // [15 ธ.ค. ผู้ใช้] ยังไม่ได้รอนาน = ไม่ต้องการ (จานไม่หาย ไม่นับว่าได้ไปแล้ว)
+        if (PatienceRatio >= whileWaitingAcceptBelow)
+        {
+            acceptTextTimer = acceptTextDuration;
+            SetBubble(whileWaitingDeclineText);
+            if (ServePicker.Instance != null && ServePicker.Instance.IsOpenFor(this))
+            {
+                ServePicker.Instance.Close();
+            }
+            Debug.Log($"Customer '{name}': Declined {dish.itemName} while waiting (patience {PatienceRatio:P0} left, accepts below {whileWaitingAcceptBelow:P0}).");
+            return false;
+        }
+
+        DailyMenu menu = DailyMenu.Instance;
+        if (menu == null || !menu.TryTakeOtherDish(dish, quality, hand != null))
+        {
+            NotificationUI.Post(string.Format(cannotServeFormat, dish.itemName));
+            return false;
+        }
+
+        if (hand != null)
+        {
+            hand.Clear();
+        }
+
+        if (ServePicker.Instance != null && ServePicker.Instance.IsOpenFor(this))
+        {
+            ServePicker.Instance.Close();
+        }
+
+        // [15 ธ.ค. ผู้ใช้] ร้านเลี้ยง ไม่เก็บเงิน (ปลอบใจที่ให้รอนาน) = ได้แค่เวลารอเพิ่ม
+        HadWhileWaitingDish = true;
+        if (manager != null)
+        {
+            manager.ReportWhileWaitingGiven(this, dish, quality);
+        }
+
+        if (whileWaitingPatienceBonus > 0f)
+        {
+            patienceLeft += whileWaitingPatienceBonus;
+            patienceMax += whileWaitingPatienceBonus;
+        }
+
+        acceptTextTimer = acceptTextDuration;
+        SetBubble(whileWaitingText);
+        Debug.Log($"Customer '{name}': Took {dish.itemName} while waiting for {Order.recipeName} (on the house, {patienceLeft:0}s patience left).");
+        return true;
     }
 
     private void FinishMeal()
     {
-        switch (Mood)
+        // [15 ธ.ค. ผู้ใช้] จ่ายเงินตอนลุกจากเก้าอี้ + ตัวเลขเงินในฟอง
+        int paid = PayNow();
+
+        string text;
+        if (ServedChefsChoice && Mood == CustomerMood.Loved)
         {
-            case CustomerMood.Loved: SetBubble(lovedLeaveText); break;
-            case CustomerMood.Meh: SetBubble(mehLeaveText); break;
-            case CustomerMood.Good: SetBubble(goodLeaveText); break;
-            default: SetBubble(happyLeaveText); break;
+            // [15 ธ.ค.] ได้จานแทนแล้วชอบมาก = ข้อความพิเศษ
+            text = chefsChoiceLovedText;
         }
+        else
+        {
+            switch (Mood)
+            {
+                case CustomerMood.Loved: text = lovedLeaveText; break;
+                case CustomerMood.Meh: text = mehLeaveText; break;
+                case CustomerMood.Good: text = goodLeaveText; break;
+                default: text = happyLeaveText; break;
+            }
+        }
+
+        if (paid > 0 && !string.IsNullOrEmpty(paidFormat))
+        {
+            text += "\n" + string.Format(paidFormat, paid);
+        }
+        SetBubble(text);
         Leave(CustomerLeaveReason.Finished);
+    }
+
+    // [15 ธ.ค.] จ่ายเงินที่ค้างไว้ (ครั้งเดียว) คืนค่าเงินรวมทิปที่จ่าย / ไม่มีค้าง = 0
+    private int PayNow()
+    {
+        if (!paymentOwed)
+        {
+            return 0;
+        }
+
+        paymentOwed = false;
+        if (manager != null)
+        {
+            manager.ReportPaid(this, owedPrice, owedTip);
+        }
+        return owedPrice + owedTip;
+    }
+
+    // [15 ธ.ค.] จบวันตอนลูกค้ายังกินไม่เสร็จ (CustomerManager เรียกก่อนหน้าสรุปวัน) = จ่ายเลย เงินจะได้นับในวันนี้
+    public void PayIfOwed()
+    {
+        PayNow();
     }
 
     // ---------- ออกจากร้าน ----------
@@ -624,6 +1014,8 @@ public class Customer : MonoBehaviour, IInteractable
         }
 
         State = CustomerState.Leaving;
+        // [13 ธ.ค. รอบ 5] ลุกแล้ว = ปิดตัวกันทางก่อนหาเส้นทาง (ไม่ให้ช่องที่นั่งถูกนับว่าเดินไม่ได้)
+        UpdateSeatedBlocker();
         StartPathTo(exitPosition);
     }
 
@@ -656,6 +1048,10 @@ public class Customer : MonoBehaviour, IInteractable
         }
 
         finished = true;
+
+        // [15 ธ.ค.] ได้อาหารแล้วแต่ยังไม่ได้จ่าย = จ่ายก่อนหาย (เงินไม่หาย)
+        PayNow();
+
         if (Seat != null)
         {
             Seat.Release(this);
@@ -698,14 +1094,8 @@ public class Customer : MonoBehaviour, IInteractable
         CarriedDish hand = CarriedDish.Instance;
         if (hand != null && hand.HasDish && Order != null)
         {
-            if (hand.IsHolding(Order))
-            {
-                TryServeFromHand(hand);
-            }
-            else
-            {
-                NotificationUI.Post(string.Format(wrongDishFormat, Order.recipeName, hand.Item.itemName));
-            }
+            // [15 ธ.ค.] จานในมือ: จานที่สั่ง = เสิร์ฟ / จานอื่น = จานแทนหรือระหว่างรอ (เดิม = แค่ข้อความเตือน)
+            TryServeChoice(hand.Item, hand.Quality, hand);
             return;
         }
 
@@ -714,22 +1104,21 @@ public class Customer : MonoBehaviour, IInteractable
 
         if (bag != null && Order != null && interactor != null)
         {
-            // [v2] ตัวเลือก = แบบ × คุณภาพ ของสูตรนี้ที่มีในกระเป๋า (จานแม่ + จานแบบ)
-            List<ServePicker.Option> options = new List<ServePicker.Option>();
-            int optionCount = ServePicker.BuildOptions(Order, bag, options);
+            // [15 ธ.ค. S1] ตัวเลือก = ทุกจานในกระเป๋า (จาน × คุณภาพ)
+            int optionCount = ServePicker.CountOptions(Order, bag, out ItemData onlyDish, out DishQuality onlyQuality, out bool onlyIsOrder);
 
-            if (optionCount >= 2)
+            // ตัวเลือกเดียวและเป็นจานที่สั่ง = เสิร์ฟทันที (เหมือนเดิม)
+            if (optionCount == 1 && onlyIsOrder)
+            {
+                TryServe(onlyDish, onlyQuality);
+                return;
+            }
+
+            if (optionCount >= 1)
             {
                 // แถบเลือกของเตาใช้ scroll เหมือนกัน ปิดก่อน
                 Stove.CloseAnyPicker();
                 ServePicker.GetOrCreate().Open(this, interactor.transform, bag);
-                return;
-            }
-
-            // ตัวเลือกเดียว = เสิร์ฟทันที
-            if (optionCount == 1)
-            {
-                TryServe(options[0].dish, options[0].quality);
                 return;
             }
         }

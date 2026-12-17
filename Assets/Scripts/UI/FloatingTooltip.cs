@@ -158,11 +158,11 @@ public class FloatingTooltip : MonoBehaviour
         boxRect.pivot = new Vector2(0f, 0f);
 
         Image bg = box.AddComponent<Image>();
-        bg.color = new Color(0.05f, 0.05f, 0.07f, 0.92f);
+        CozyTheme.ApplySliced(bg, CozyTheme.PanelSprite, Color.white); // [16 ธ.ค.] ธีม cozy
         bg.raycastTarget = false;
 
         VerticalLayoutGroup layout = box.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(12, 12, 8, 8);
+        layout.padding = new RectOffset(16, 16, 12, 12);
         layout.childControlWidth = true;
         layout.childControlHeight = true;
         layout.childForceExpandWidth = false;
@@ -176,6 +176,7 @@ public class FloatingTooltip : MonoBehaviour
         textGo.transform.SetParent(box.transform, false);
         textGo.layer = box.layer;
         TextMeshProUGUI label = textGo.AddComponent<TextMeshProUGUI>();
+        label.color = CozyTheme.Text;
         label.raycastTarget = false;
 
         FloatingTooltip tooltip = box.AddComponent<FloatingTooltip>();

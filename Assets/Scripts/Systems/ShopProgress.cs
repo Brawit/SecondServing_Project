@@ -52,6 +52,21 @@ public class ShopProgress : MonoBehaviour
     // ชื่อเสียงรวมตลอดเกม (นับทุกแต้ม รวมตอนหลอดเต็ม)
     public int LifetimeReputation { get; private set; }
 
+    // [15 ธ.ค.] จำนวนครั้งที่เสิร์ฟจานแทน (ไม่ใช่ที่สั่ง) แล้วลูกค้า Loved ตลอดเกม ไว้ใช้กับ Achievement "ตามใจเจ้าของร้าน" (เฟส 4)
+    public int ChefsWhimLoved { get; private set; }
+
+    public void RecordChefsWhimLoved()
+    {
+        ChefsWhimLoved++;
+        Debug.Log($"ShopProgress: Chef's whim loved x{ChefsWhimLoved}.");
+    }
+
+    // โหลดเซฟ
+    public void SetChefsWhimLoved(int count)
+    {
+        ChefsWhimLoved = Mathf.Max(0, count);
+    }
+
     // จ่ายหลอดของเลเวลนี้ไปเริ่มอัปเกรดแล้ว (รอช่างสร้างเสร็จ) = นับว่าหลอดเลเวลนี้เคยเต็ม
     public bool BarSpent { get; private set; }
 

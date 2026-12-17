@@ -140,13 +140,9 @@ public class Hotbar : MonoBehaviour
         return true;
     }
 
-    // [13 ธ.ค. รอบ 4 งาน 4 ผู้ใช้] ช่องจานหมวด: สลับไปจานแบบถัดไป (direction +1 / -1) ของสูตรเดียวกัน ในคุณภาพเดียวกับช่อง
-    // - เรียงตามชื่อวัตถุดิบของแบบ (A → Z) วนรอบ
-    // - นับเฉพาะแบบที่มีของในคุณภาพนั้น (ช่องไม่ระบุคุณภาพ = คุณภาพใดก็ได้) และไม่ได้อยู่ช่องอื่นด้วยคุณภาพเดียวกัน
-    // - คืน false = ช่องนี้ไม่ใช่จานหมวด (ผู้เรียกใช้การเลื่อนแบบปกติแทน) / true = จัดการแล้ว (newItem = null ถ้าไม่มีแบบอื่นให้สลับ)
-    public bool CycleDishVariant(int index, int direction, out ItemData newItem)
+    // [13 ธ.ค. รอบ 5 ผู้ใช้] ช่องนี้เป็นจานหมวด (สูตรที่มีช่องหมวด เช่น Sushi ปลาอะไรก็ได้) หรือไม่
+    public bool IsCategoryDishSlot(int index)
     {
-        newItem = null;
         ItemData item = GetSlot(index);
         if (item == null || item.itemType != ItemType.Dish || inventory == null)
         {
@@ -154,22 +150,27 @@ public class Hotbar : MonoBehaviour
         }
 
         RecipeData recipe = DishPricing.RecipeOf(item);
-        if (recipe == null || !recipe.HasCategorySlot)
+        return recipe != null && recipe.HasCategorySlot;
+    }
+
+    // [13 ธ.ค. รอบ 5 ผู้ใช้] Shift + เลื่อนลูกล้อขึ้น: ช่องจานหมวดสลับไปจานแบบถัดไป (วัตถุดิบถัดไปตามตัวอักษร A → Z วนรอบ)
+    // - เปลี่ยนแล้วใช้คุณภาพต่ำสุดที่มีของแบบใหม่ (ข้ามคุณภาพที่อยู่ช่องอื่นแล้ว)
+    // - นับเฉพาะแบบที่มีของในกระเป๋าอย่างน้อย 1 คุณภาพที่ยังไม่อยู่ช่องอื่น
+    // - คืน false = ช่องนี้ไม่ใช่จานหมวด / true = จัดการแล้ว (newItem = null ถ้าไม่มีแบบอื่นให้สลับ)
+    public bool CycleDishVariant(int index, out ItemData newItem)
+    {
+        newItem = null;
+        if (!IsCategoryDishSlot(index))
         {
             return false;
         }
 
-        DishQuality? quality = qualities[index];
+        ItemData item = slots[index];
+        RecipeData recipe = DishPricing.RecipeOf(item);
         List<ItemData> candidates = new List<ItemData>();
         foreach (ItemData variant in DishVariantRegistry.DishItemsIn(recipe, inventory))
         {
-            if (variant == item)
-            {
-                continue;
-            }
-
-            int count = quality.HasValue ? inventory.GetCount(variant, quality.Value) : inventory.GetCount(variant);
-            if (count > 0 && IndexOf(variant, quality) < 0)
+            if (variant != item && LowestFreeQuality(variant, index).HasValue)
             {
                 candidates.Add(variant);
             }
@@ -185,12 +186,89 @@ public class Hotbar : MonoBehaviour
         candidates.Sort((a, b) => string.Compare(VariantSortName(a), VariantSortName(b), System.StringComparison.OrdinalIgnoreCase));
 
         int current = candidates.IndexOf(item);
-        int next = ((current + direction) % candidates.Count + candidates.Count) % candidates.Count;
-        newItem = candidates[next];
+        newItem = candidates[(current + 1) % candidates.Count];
 
         slots[index] = newItem;
-        qualities[index] = quality;
+        qualities[index] = LowestFreeQuality(newItem, index);
         OnSlotsChanged?.Invoke();
+        return true;
+    }
+
+    // [13 ธ.ค. รอบ 5 ผู้ใช้] Shift + เลื่อนลูกล้อลง: ช่องจานหมวดสลับคุณภาพของแบบเดิม (OK → Good → Perfect → OK วนรอบ)
+    // - เฉพาะคุณภาพที่มีของ และยังไม่อยู่ช่องอื่น / ช่องไม่ระบุคุณภาพ = ถือว่าอยู่ที่คุณภาพต่ำสุดที่มี
+    // - คืน false = ช่องนี้ไม่ใช่จานหมวด / true = จัดการแล้ว (newQuality = null ถ้าไม่มีคุณภาพอื่นให้สลับ)
+    public bool CycleDishQuality(int index, out DishQuality? newQuality)
+    {
+        newQuality = null;
+        if (!IsCategoryDishSlot(index))
+        {
+            return false;
+        }
+
+        ItemData item = slots[index];
+        DishQuality? currentQuality = qualities[index];
+        if (!currentQuality.HasValue)
+        {
+            currentQuality = LowestFreeQuality(item, index);
+        }
+
+        int current = currentQuality.HasValue ? (int)currentQuality.Value : -1;
+        for (int step = 1; step <= DishQualityUtil.Count; step++)
+        {
+            int q = ((current + step) % DishQualityUtil.Count + DishQualityUtil.Count) % DishQualityUtil.Count;
+            if (q == current)
+            {
+                continue;
+            }
+
+            DishQuality quality = (DishQuality)q;
+            if (inventory.GetCount(item, quality) > 0 && IsQualityFree(item, quality, index))
+            {
+                newQuality = quality;
+                break;
+            }
+        }
+
+        // ไม่มีคุณภาพอื่น แต่ช่องยังไม่ระบุคุณภาพ = ไม่นับว่าสลับ (ช่องไม่เปลี่ยน)
+        if (!newQuality.HasValue)
+        {
+            return true;
+        }
+
+        qualities[index] = newQuality;
+        OnSlotsChanged?.Invoke();
+        return true;
+    }
+
+    // คุณภาพต่ำสุดที่มีของ และยังไม่อยู่ช่องอื่น (null = ไม่มี) / ignoreIndex = ช่องที่กำลังแก้ (ไม่นับว่าซ้ำ)
+    private DishQuality? LowestFreeQuality(ItemData item, int ignoreIndex)
+    {
+        if (item == null || inventory == null)
+        {
+            return null;
+        }
+
+        for (int q = 0; q < DishQualityUtil.Count; q++)
+        {
+            DishQuality quality = (DishQuality)q;
+            if (inventory.GetCount(item, quality) > 0 && IsQualityFree(item, quality, ignoreIndex))
+            {
+                return quality;
+            }
+        }
+        return null;
+    }
+
+    // จานนี้ + คุณภาพนี้ ยังไม่อยู่ช่องอื่น (นอกจาก ignoreIndex)
+    private bool IsQualityFree(ItemData item, DishQuality quality, int ignoreIndex)
+    {
+        for (int i = 0; i < SlotCount; i++)
+        {
+            if (i != ignoreIndex && slots[i] == item && qualities[i] == quality)
+            {
+                return false;
+            }
+        }
         return true;
     }
 

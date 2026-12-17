@@ -21,7 +21,7 @@ MonoBehaviour:
   category: 0
   source: 2
   originType: 0
-  seasons: 15
+  seasons: -1
   inStore: 0
   earlyGame: 0
   equipType: 0
@@ -41,3 +41,6 @@ MonoBehaviour:
   pivotAtCenter: 0
   prefab: {fileID: 1617450515459877932, guid: 4ebbaa909b25e4a4fa783fca8d62a47c, type: 3}
   storedWarning: 
+  priceBonusPercent: 0
+  reputationBonusPercent: 0
+  artTint: {r: 1, g: 1, b: 1, a: 1}
