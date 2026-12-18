@@ -9,10 +9,13 @@ using UnityEngine.InputSystem;
 // [15 ธ.ค. ผู้ใช้] หน้าตา = หน้าต่าง ServeBarUI กลางล่างจอ (บน: วัตถุดิบ W / กลาง: จาน 3 ช่อง A D / ล่าง: คุณภาพ 3 ระดับเรียงลง S)
 //   ไม่มีหน้าต่าง (หาจอ UI ไม่เจอ) = แสดงเป็นข้อความเหนือหัวลูกค้าแบบเดิม
 //   - A / ลูกศรซ้าย, D / ลูกศรขวา = เลือกชนิดจาน (สูตร) / จานที่ลูกค้าสั่งอยู่ตัวแรก มีป้าย Ordered / ที่เหลือเรียงตามเมนูวันนี้ แล้วตามชื่อ
-//   - W / ลูกศรขึ้น = เลือกวัตถุดิบของจานหมวด (A → Z วนรอบ) เปลี่ยนแล้วใช้คุณภาพต่ำสุดที่มี (เหมือน Shift + ลูกล้อขึ้นใน Hotbar)
-//   - S / ลูกศรลง = เลือกคุณภาพ OK → Good → Perfect วนรอบ เฉพาะที่มีของ (เหมือน Shift + ลูกล้อลงใน Hotbar)
+//   - [17 ธ.ค. ผู้ใช้] W / S (ลูกศรขึ้น / ลง) = เลือกคุณภาพขึ้น / ลง (เรียงบนลงล่าง OK → Good → Perfect) ข้ามระดับที่ไม่มีของ
+//   - [17 ธ.ค. ผู้ใช้] Shift + W / Shift + S = เลือกวัตถุดิบของจานหมวดขึ้น / ลง (วงล้อเรียง A → Z จากล่างขึ้นบน: ขึ้น = ตัวถัดไป)
+//     จานหมวดมีไม่บ่อย จึงใช้ Shift (เหมือนพิมพ์ที่ไม่ค่อยกด Shift) / เปลี่ยนวัตถุดิบแล้วใช้คุณภาพต่ำสุดที่มี
+//   - ทั้งสองแบบไม่วนรอบ สุดแล้วหยุด (กันกดลนแล้ววนกลับ)
 //   - E = เสิร์ฟ (จานที่สั่ง / จานแทน / ระหว่างรอ ตัดสินที่ Customer.TryServeChoice) / Esc = ปิด
-//   - เปิดแถบ = เลือกจานที่สั่งไว้ให้ (คุณภาพดีสุด ราคาสูงสุด) / ไม่มีจานที่สั่ง = จานแรกในรายการ
+//   - เปิดแถบ = เลือกจานที่สั่งไว้ให้ / ไม่มีจานที่สั่ง = จานแรกในรายการ
+//   - [17 ธ.ค. ผู้ใช้] เลือกชนิดจาน = เริ่มที่วัตถุดิบตัวแรก (A → Z) คุณภาพต่ำสุดที่มี (ไม่วนรอบ จึงไปถึงทุกตัวด้วย W / S อย่างเดียว)
 //   - เมาส์: scroll = A/D / คลิกลูกศร < > = A/D / คลิกชื่อจาน = เสิร์ฟ
 // - [14 ธ.ค.] ระหว่างแถบเปิด ตัวละครหยุดเดิน / รับ E เอง (ตอนหยุดเดิน ระบบปุ่ม E ของตัวละครไม่ทำงาน)
 // - ปิดเอง: ลูกค้าไม่ได้รออาหารแล้ว / เดินห่าง / ไม่มีจานในกระเป๋าแล้ว
@@ -41,7 +44,7 @@ public class ServePicker : MonoBehaviour
 
     [Header("Text")]
     [Tooltip("ข้อความบอกวิธีใช้ใต้ตัวเลือก (เว้นว่าง = ไม่แสดง)")]
-    [SerializeField] private string hintText = "A/D dish · W ingredient · S quality · E serve · Esc";
+    [SerializeField] private string hintText = "A/D dish · W/S quality · Shift+W/S ingredient · E serve · Esc";
 
     [Tooltip("ตัวเลือก {0} = ชื่อจาน (รวมวัตถุดิบ), {1} = คุณภาพ, {2} = จำนวน")]
     [SerializeField] private string optionFormat = "{0} · {1} x{2}";
@@ -210,25 +213,18 @@ public class ServePicker : MonoBehaviour
         return dish.variantIngredient != null ? dish.variantIngredient.itemName : dish.itemName;
     }
 
-    // จานดีสุดของกลุ่ม: คุณภาพสูงสุดก่อน แล้วราคาสูงสุด
-    private void SelectBestOf(Group group)
+    // [17 ธ.ค. ผู้ใช้] จานเริ่มต้นของกลุ่ม: แบบแรกตามชื่อวัตถุดิบ (A → Z) ที่มีของ + คุณภาพต่ำสุดที่มี
+    private void SelectStartOf(Group group)
     {
         selectedDish = null;
-        int bestPrice = -1;
-        foreach (DishQuality q in DishQualityUtil.BestFirst)
+        foreach (ItemData dish in group.variants)
         {
-            foreach (ItemData dish in group.variants)
+            if (TryLowestQuality(dish, out DishQuality q))
             {
-                if (inventory.GetCount(dish, q) <= 0) continue;
-                int price = DishPricing.SalePrice(dish, q);
-                if (price > bestPrice)
-                {
-                    bestPrice = price;
-                    selectedDish = dish;
-                    selectedQuality = q;
-                }
+                selectedDish = dish;
+                selectedQuality = q;
+                return;
             }
-            if (selectedDish != null) return;
         }
     }
 
@@ -271,7 +267,7 @@ public class ServePicker : MonoBehaviour
         Target = customer;
         player = playerTransform;
         groupIndex = 0;
-        SelectBestOf(groups[0]);
+        SelectStartOf(groups[0]);
         openedFrame = Time.frameCount;
         if (previous != null && previous != customer) previous.RefreshBubble();
 
@@ -361,18 +357,19 @@ public class ServePicker : MonoBehaviour
         int next = Mathf.Clamp(groupIndex + direction, 0, groups.Count - 1);
         if (next == groupIndex) return;
         groupIndex = next;
-        SelectBestOf(groups[groupIndex]);
+        SelectStartOf(groups[groupIndex]);
     }
 
-    // W: วัตถุดิบถัดไปของจานหมวด (วนรอบ) ใช้คุณภาพต่ำสุดที่มี
-    private void NextVariant()
+    // [17 ธ.ค. ผู้ใช้] Shift + W: วัตถุดิบถัดไป (direction = 1) / Shift + S: ก่อนหน้า (direction = -1)
+    // ไม่วนรอบ: สุดรายการแล้วไม่ทำอะไร / ข้ามแบบที่ไม่มีของ / เปลี่ยนแล้วใช้คุณภาพต่ำสุดที่มี
+    private void StepVariant(int direction)
     {
         Group group = CurrentGroup;
         if (group == null || group.variants.Count < 2) return;
         int index = group.variants.IndexOf(selectedDish);
-        for (int step = 1; step <= group.variants.Count; step++)
+        for (int i = index + direction; i >= 0 && i < group.variants.Count; i += direction)
         {
-            ItemData candidate = group.variants[(index + step + group.variants.Count) % group.variants.Count];
+            ItemData candidate = group.variants[i];
             if (TryLowestQuality(candidate, out DishQuality q))
             {
                 selectedDish = candidate;
@@ -382,14 +379,14 @@ public class ServePicker : MonoBehaviour
         }
     }
 
-    // S: คุณภาพถัดไปที่มีของ OK → Good → Perfect (วนรอบ)
-    private void NextQuality()
+    // [17 ธ.ค. ผู้ใช้] S: คุณภาพระดับล่างที่มีของ OK → Good → Perfect (direction = 1) / W: ระดับบน (direction = -1)
+    // ไม่วนรอบ: สุดแล้วไม่ทำอะไร
+    private void StepQuality(int direction)
     {
-        if (selectedDish == null) return;
-        int current = (int)selectedQuality;
-        for (int step = 1; step < DishQualityUtil.Count; step++)
+        if (selectedDish == null || inventory == null) return;
+        for (int i = (int)selectedQuality + direction; i >= 0 && i < DishQualityUtil.Count; i += direction)
         {
-            DishQuality q = (DishQuality)((current + step) % DishQualityUtil.Count);
+            DishQuality q = (DishQuality)i;
             if (inventory.GetCount(selectedDish, q) > 0)
             {
                 selectedQuality = q;
@@ -428,17 +425,17 @@ public class ServePicker : MonoBehaviour
         if (kept < 0)
         {
             groupIndex = Mathf.Clamp(groupIndex, 0, groups.Count - 1);
-            SelectBestOf(groups[groupIndex]);
+            SelectStartOf(groups[groupIndex]);
         }
         else
         {
             groupIndex = kept;
             if (selectedDish == null || !groups[kept].variants.Contains(selectedDish) || inventory.GetCount(selectedDish, selectedQuality) <= 0)
             {
-                // แบบเดิมยังอยู่แต่คุณภาพนั้นหมด = ใช้คุณภาพต่ำสุดที่เหลือของแบบเดิม / แบบหมด = ดีสุดของกลุ่ม
+                // แบบเดิมยังอยู่แต่คุณภาพนั้นหมด = ใช้คุณภาพต่ำสุดที่เหลือของแบบเดิม / แบบหมด = ตัวเริ่มต้นของกลุ่ม
                 if (!(groups[kept].variants.Contains(selectedDish) && TryLowestQuality(selectedDish, out selectedQuality)))
                 {
-                    SelectBestOf(groups[kept]);
+                    SelectStartOf(groups[kept]);
                 }
             }
         }
@@ -461,10 +458,22 @@ public class ServePicker : MonoBehaviour
                 return;
             }
 
+            // [17 ธ.ค. ผู้ใช้] W / S = คุณภาพ / Shift + W / S = วัตถุดิบ
+            bool shift = keyboard.shiftKey.isPressed;
             if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) { MoveGroup(-1); changed = true; }
             else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) { MoveGroup(1); changed = true; }
-            else if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame) { NextVariant(); changed = true; }
-            else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame) { NextQuality(); changed = true; }
+            else if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
+            {
+                // ขึ้น: วัตถุดิบตัวถัดไป (อยู่บนในวงล้อ) / คุณภาพระดับบน (ไปทาง OK)
+                if (shift) StepVariant(1); else StepQuality(-1);
+                changed = true;
+            }
+            else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
+            {
+                // ลง: วัตถุดิบตัวก่อนหน้า (อยู่ล่างในวงล้อ) / คุณภาพระดับล่าง (ไปทาง Perfect)
+                if (shift) StepVariant(-1); else StepQuality(1);
+                changed = true;
+            }
         }
 
         Mouse mouse = Mouse.current;
@@ -520,6 +529,13 @@ public class ServePicker : MonoBehaviour
         view.ingredient = selectedDish.variantIngredient;
         view.variantIndex = group.variants.IndexOf(selectedDish);
         view.variantCount = group.variants.Count;
+        // [17 ธ.ค.] วงล้อวัตถุดิบ: แบบก่อนหน้า / ถัดไป (ไม่วนรอบ สุดแล้ว = null) + จำนวนรวมทุกคุณภาพ
+        int variantIndex = view.variantIndex;
+        view.previousVariant = variantIndex > 0 ? group.variants[variantIndex - 1] : null;
+        view.nextVariant = variantIndex >= 0 && variantIndex < group.variants.Count - 1 ? group.variants[variantIndex + 1] : null;
+        view.variantTotal = inventory.GetCount(selectedDish);
+        view.previousVariantTotal = inventory.GetCount(view.previousVariant);
+        view.nextVariantTotal = inventory.GetCount(view.nextVariant);
         view.groupIndex = groupIndex;
         view.groupCount = groups.Count;
         view.selectedQuality = selectedQuality;
