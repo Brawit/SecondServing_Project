@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 // แถวช่องเมนู 1 ช่องในหน้าต่างเลือกเมนู: ชื่อเมนู, ที่มาของจาน, ปุ่ม − / + , จำนวน และปุ่มเอาออก
 // MenuSelectionUI สร้างแถวนี้จากแม่แบบ (template) ตามจำนวนช่องเมนู
+// [19 ธ.ค. ผู้ใช้] ป้ายประเภทสีหน้าชื่อ + เมนูนิยม = เครื่องหมายหน้าชื่อ + ป้ายทอง Popular (MenuRowDecor)
 public class MenuSlotRowUI : MonoBehaviour
 {
     [Header("References")]
@@ -27,6 +28,8 @@ public class MenuSlotRowUI : MonoBehaviour
     [Tooltip("ข้อความในช่องว่าง ({0} = เลขช่อง)")]
     [SerializeField] private string emptyFormat = "Slot {0} — pick a recipe on the right";
 
+    private MenuRowDecor decor;
+
     // ช่องนี้คือช่องที่เท่าไร (0 = ช่องแรก)
     public int Index { get; private set; }
 
@@ -48,16 +51,21 @@ public class MenuSlotRowUI : MonoBehaviour
     }
 
     // แสดงข้อมูลช่อง: entry = ข้อมูลช่อง, max = ตั้งได้สูงสุด, dishesInBag = จานที่ทำไว้แล้ว
-    public void Show(DailyMenu.MenuEntry entry, int max, int dishesInBag)
+    // [19 ธ.ค.] popular = เมนูนิยมวันนี้ / marker = เครื่องหมายหน้าชื่อเมนูนิยม
+    public void Show(DailyMenu.MenuEntry entry, int max, int dishesInBag, bool popular = false, string marker = "*")
     {
         bool empty = entry == null || entry.IsEmpty;
 
         if (nameText != null)
         {
-            nameText.text = empty ? string.Format(emptyFormat, Index + 1) : entry.Recipe.recipeName;
+            string recipeName = empty ? "" : (popular ? $"{marker} {entry.Recipe.recipeName}" : entry.Recipe.recipeName);
+            nameText.text = empty ? string.Format(emptyFormat, Index + 1) : recipeName;
             Color c = nameText.color;
             c.a = empty ? 0.5f : 1f;
             nameText.color = c;
+
+            if (decor == null) decor = new MenuRowDecor(nameText);
+            decor.Apply(!empty, empty ? DishCourse.Main : entry.Recipe.course, !empty && popular);
         }
 
         if (infoText != null)

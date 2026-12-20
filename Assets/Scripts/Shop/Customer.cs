@@ -50,6 +50,9 @@ public enum CustomerMood
 // ถ้ารอนานเกินไป หรือไม่มีเมนูเหลือ จะเดินออกเลย
 // ได้อาหารแล้ว = ไม่นับเป็นลูกค้าที่ร้านต้องรอ (ร้านปิดได้ทันทีหลังเสิร์ฟคนสุดท้าย ส่วนลูกค้าจะกินจนเสร็จแล้วเดินออกทีหลัง)
 // ต้องมี Collider2D แบบ Trigger (ให้ผู้เล่นกด E ได้) และ Rigidbody2D แบบ Kinematic บนตัวเดียวกัน
+// [19 ธ.ค. S5] ลูกค้าหิวพิเศษ (CustomerManager สุ่มตอนเข้าร้าน ผู้เล่นไม่รู้ล่วงหน้า): กินจานแรกเสร็จ = จ่ายเงินจานแรกทันที
+//   แล้วขึ้น "Still hungry! One more..." สั่งจานที่ 2 (ไม่เอาจานเดิมถ้ายังมีจานอื่น) เวลารอเริ่มใหม่เต็ม / จาน "ระหว่างรอ" ได้คนละครั้งตลอดการมา
+//   จานที่ 2 คิดอารมณ์ เงิน ชื่อเสียงแยกจากจานแรก / ร้านปิดหรือไม่เหลือเมนู = กลับบ้านแบบกินเสร็จตามปกติ
 // CustomerManager เป็นคนสร้างลูกค้าและเรียก Init
 public class Customer : MonoBehaviour, IInteractable
 {
@@ -151,6 +154,9 @@ public class Customer : MonoBehaviour, IInteractable
     [Tooltip("[15 ธ.ค. ผู้ใช้] ลูกค้าไม่รับจานแทน (จานไม่หาย ความอดทนลดลง)")]
     [SerializeField] private string chefsChoiceRefuseText = "That's not what I ordered...";
 
+    [Tooltip("[19 ธ.ค. ผู้ใช้] ปฏิเสธจานแทนไปแล้ว เสิร์ฟจานแทนอีก (จานไหนก็ได้) = ปฏิเสธทุกครั้ง ({0} = จานที่สั่ง)")]
+    [SerializeField] private string waitForOrderFormat = "I'll just wait for my {0}.";
+
     [Tooltip("[15 ธ.ค. ผู้ใช้] เงินที่ได้ แสดงในฟองตอนลูกค้าลุกจากเก้าอี้ ({0} = เงินรวมทิป)")]
     [SerializeField] private string paidFormat = "<color=#FFD966>+{0}</color>";
 
@@ -174,6 +180,13 @@ public class Customer : MonoBehaviour, IInteractable
 
     [Tooltip("[2.5] ไม่มีจานนี้ทั้งในมือและในกระเป๋า ({0} = ชื่อเมนู)")]
     [SerializeField] private string cookFirstFormat = "Cook {0} at the stove first.";
+
+    [Header("Extra Hungry (19 Dec S5)")]
+    [Tooltip("ข้อความตอนกินจานแรกเสร็จแล้วจะสั่งจานที่ 2 (ต่อท้ายข้อความอารมณ์ + เงิน)")]
+    [SerializeField] private string stillHungryText = "Still hungry! One more...";
+
+    [Tooltip("เวลาคิดก่อนสั่งจานที่ 2 (วินาที) ให้ผู้เล่นอ่านฟองเงินกับข้อความทัน")]
+    [Min(0f)] [SerializeField] private float secondOrderThinkTime = 2.5f;
 
     // ---------- สถานะ ----------
 
@@ -212,6 +225,10 @@ public class Customer : MonoBehaviour, IInteractable
     // [15 ธ.ค. S2] จานแทนเป็นเมนูนิยม หรือดาวสูงกว่าที่สั่ง
     private bool chefsChoiceUpgrade;
 
+    // [19 ธ.ค. ผู้ใช้เลือกแบบ ข] ปฏิเสธจานแทนไปแล้วสำหรับออเดอร์นี้ = รอแต่จานที่สั่ง (ไม่สุ่มใหม่ กันเสิร์ฟซ้ำจนผ่าน)
+    // ล้างเมื่อเริ่มออเดอร์ใหม่ (สั่งครั้งแรก / จานที่ 2 / เปลี่ยนเมนูเพราะของหมด)
+    private bool refusedChefsChoice;
+
     // [15 ธ.ค. ผู้ใช้] จ่ายเงินตอนลุกจากเก้าอี้ (คิดราคาไว้ตอนเสิร์ฟ จ่ายจริงตอนกินเสร็จ)
     private bool paymentOwed;
     private int owedPrice;
@@ -231,6 +248,16 @@ public class Customer : MonoBehaviour, IInteractable
             return piece != null ? piece.Data : null;
         }
     }
+
+    // [19 ธ.ค. S5] ลูกค้าหิวพิเศษ (CustomerManager ตั้งตอนเข้าร้าน) / จานที่เท่าไรของการมาครั้งนี้ (1 หรือ 2)
+    public bool IsExtraHungry { get; private set; }
+    public int MealNumber { get; private set; } = 1;
+
+    // จะสั่งจานที่ 2 ต่อหลังกินจานนี้ (CustomerManager ใช้ตัดสินว่ายังต้องรอลูกค้าคนนี้อยู่ ร้านยังไม่ปิด)
+    public bool WillOrderAgain => IsExtraHungry && MealNumber == 1;
+
+    // จานแรกที่กินไปแล้ว (ใช้เลี่ยงสั่งซ้ำ)
+    private RecipeData firstMeal;
 
     // สั่งไปแล้วหรือยัง (ใช้ให้ CustomerManager นับลูกค้าที่ยังไม่ได้สั่ง)
     public bool HasOrdered { get; private set; }
@@ -455,10 +482,38 @@ public class Customer : MonoBehaviour, IInteractable
         }
     }
 
+    // [19 ธ.ค. S5] CustomerManager ตั้งตอนเข้าร้าน (หรือเมนู Debug)
+    public void SetExtraHungry(bool hungry)
+    {
+        if (MealNumber != 1)
+        {
+            return;
+        }
+        IsExtraHungry = hungry;
+    }
+
     // ---------- สั่ง / รอ / กิน ----------
 
     private void ChooseOrder()
     {
+        // [19 ธ.ค. S5] จานที่ 2 ของลูกค้าหิวพิเศษ: ไม่ถามหาเมนูนิยม / ไม่เหลือเมนู = กลับบ้านแบบกินเสร็จ (ได้กินจานแรกแล้ว ไม่นับไม่พอใจ)
+        if (MealNumber == 2)
+        {
+            RecipeData next = null;
+            CustomerOrderKind nextKind = manager != null ? manager.TryPickSecondOrder(this, firstMeal, out next) : CustomerOrderKind.None;
+            if (nextKind == CustomerOrderKind.None || next == null)
+            {
+                Debug.Log($"Customer '{name}': Wanted a second dish but nothing is left. Leaving happy.");
+                SetBubble(happyLeaveText);
+                Leave(CustomerLeaveReason.Finished);
+                return;
+            }
+
+            StartWaiting(next, nextKind);
+            Debug.Log($"Customer '{name}': Second order {next.recipeName} ({nextKind}, patience {patienceMax:0}s).");
+            return;
+        }
+
         RecipeData recipe = null;
         RecipeData wanted = null;
         CustomerOrderKind kind = manager != null ? manager.TryPickOrder(this, out recipe, out wanted) : CustomerOrderKind.None;
@@ -545,6 +600,7 @@ public class Customer : MonoBehaviour, IInteractable
     {
         Order = recipe;
         OrderKind = kind;
+        refusedChefsChoice = false;
         StartPatience();
         State = CustomerState.WaitingForFood;
         UpdateWaitingBubble();
@@ -844,6 +900,7 @@ public class Customer : MonoBehaviour, IInteractable
 
         Order = next;
         OrderKind = kind;
+        refusedChefsChoice = false;
         patienceLeft = patienceMax;
         acceptTextTimer = acceptTextDuration;
         SetBubble(string.Format(soldOutSwitchFormat, next.recipeName));
@@ -856,18 +913,22 @@ public class Customer : MonoBehaviour, IInteractable
         PopularDishes popularCheck = PopularDishes.Instance;
         bool upgrade = (popularCheck != null && popularCheck.IsPopular(recipe)) || recipe.Difficulty > Order.Difficulty;
 
+        // [19 ธ.ค. ผู้ใช้ แบบ ข] เคยปฏิเสธจานแทนในออเดอร์นี้แล้ว = ปฏิเสธเลยไม่สุ่ม (ความอดทนลดทุกครั้ง)
+        bool alreadyRefused = refusedChefsChoice;
+
         // [15 ธ.ค. ผู้ใช้] ลูกค้าอาจไม่รับจานที่ไม่ได้สั่ง (จานไม่หาย ความอดทนลดลง)
-        if (manager != null && manager.RollChefsChoiceRefusal(upgrade))
+        if (alreadyRefused || (manager != null && manager.RollChefsChoiceRefusal(upgrade)))
         {
-            float penalty = manager.ChefsChoiceRefusePenalty;
+            refusedChefsChoice = true;
+            float penalty = manager != null ? manager.ChefsChoiceRefusePenalty : 0f;
             patienceLeft = Mathf.Max(1f, patienceLeft - penalty);
             acceptTextTimer = acceptTextDuration;
-            SetBubble(chefsChoiceRefuseText);
+            SetBubble(alreadyRefused ? string.Format(waitForOrderFormat, Order.recipeName) : chefsChoiceRefuseText);
             if (ServePicker.Instance != null && ServePicker.Instance.IsOpenFor(this))
             {
                 ServePicker.Instance.Close();
             }
-            Debug.Log($"Customer '{name}': Refused {dish.itemName} (ordered {Order.recipeName}). Patience -{penalty:0}s.");
+            Debug.Log($"Customer '{name}': Refused {dish.itemName} (ordered {Order.recipeName}{(alreadyRefused ? ", already refused once" : "")}). Patience -{penalty:0}s.");
             return false;
         }
 
@@ -976,8 +1037,47 @@ public class Customer : MonoBehaviour, IInteractable
         {
             text += "\n" + string.Format(paidFormat, paid);
         }
+
+        // [19 ธ.ค. S5] ลูกค้าหิวพิเศษกินจานแรกเสร็จ (จ่ายแล้วข้างบน) + ร้านยังรับออเดอร์ได้ = สั่งจานที่ 2
+        if (WillOrderAgain && manager != null && manager.CanTakeSecondOrder())
+        {
+            BeginSecondMeal(text);
+            return;
+        }
+
         SetBubble(text);
         Leave(CustomerLeaveReason.Finished);
+    }
+
+    // [19 ธ.ค. S5] เริ่มรอบจานที่ 2: ล้างข้อมูลจานแรก (จ่ายไปแล้ว) แล้วกลับไปคิดเลือกเมนู
+    // จาน "ระหว่างรอ" ไม่ล้าง (คนละครั้งตลอดการมา) / ความอดทนสุ่มใหม่เต็มตอนสั่ง
+    private void BeginSecondMeal(string paidText)
+    {
+        firstMeal = Order;
+        MealNumber = 2;
+
+        Order = null;
+        OrderKind = CustomerOrderKind.None;
+        AskedFor = null;
+        Mood = CustomerMood.None;
+        Satisfaction = 0f;
+        ServedItem = null;
+        ServedChefsChoice = false;
+        chefsChoiceUpgrade = false;
+        BonusReputation = 0;
+        worthItShown = false;
+        paymentOwed = false;
+        owedPrice = 0;
+        owedTip = 0;
+        patienceMax = 0f;
+        patienceLeft = 0f;
+        acceptTextTimer = 0f;
+
+        State = CustomerState.Ordering;
+        timer = secondOrderThinkTime;
+        SetBubble(string.IsNullOrEmpty(paidText) ? stillHungryText : $"{paidText}\n{stillHungryText}");
+        if (bubbleText != null) bubbleText.color = bubbleBaseColor;
+        Debug.Log($"Customer '{name}': Finished {firstMeal?.recipeName}. Still hungry, ordering a second dish.");
     }
 
     // [15 ธ.ค.] จ่ายเงินที่ค้างไว้ (ครั้งเดียว) คืนค่าเงินรวมทิปที่จ่าย / ไม่มีค้าง = 0

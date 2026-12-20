@@ -136,6 +136,10 @@ public class CustomerManager : MonoBehaviour
     [Tooltip("ชื่อเสียงที่ได้เมื่อลูกค้าเฉยๆ (ลูกค้าเดินออก = 0 ไม่หัก)")]
     [Min(0)] [SerializeField] private int reputationMeh = 1;
 
+    [Header("Extra Hungry (19 Dec S5)")]
+    [Tooltip("โอกาสที่ลูกค้าที่เข้าร้านเป็นคนหิวพิเศษ (กินจานแรกเสร็จแล้วสั่งจานที่ 2) 0.15 = 15% / ตั้ง 1 ไว้ทดสอบได้")]
+    [Range(0f, 1f)] [SerializeField] private float extraHungryChance = 0.15f;
+
     [Header("Debug")]
     [Tooltip("แสดง Log ทุกครั้งที่ลูกค้าเข้า/ออก")]
     [SerializeField] private bool verboseLog = true;
@@ -185,6 +189,9 @@ public class CustomerManager : MonoBehaviour
     // [15 ธ.ค.] เสิร์ฟจานแทน (ไม่ใช่ที่สั่ง) / เสิร์ฟ "ระหว่างรอ" วันนี้
     public int ChefsChoiceServedToday { get; private set; }
     public int WhileWaitingServedToday { get; private set; }
+
+    // [19 ธ.ค. S5] ลูกค้าหิวพิเศษที่ได้สั่งจานที่ 2 วันนี้
+    public int SecondOrdersToday { get; private set; }
 
     // [2.4b] อารมณ์หลังกินของลูกค้าทุกคนที่ได้กินวันนี้
     public int LovedToday { get; private set; }
@@ -390,6 +397,7 @@ public class CustomerManager : MonoBehaviour
         SubstituteServedToday = 0;
         ChefsChoiceServedToday = 0;
         WhileWaitingServedToday = 0;
+        SecondOrdersToday = 0;
         LovedToday = 0;
         GoodToday = 0;
         MehToday = 0;
@@ -524,6 +532,13 @@ public class CustomerManager : MonoBehaviour
         Vector3 exit = exitPoint != null ? exitPoint.position : entryPoint.position;
         customer.Init(this, seat, exit);
 
+        // [19 ธ.ค. S5] สุ่มลูกค้าหิวพิเศษ (ผู้เล่นไม่รู้ล่วงหน้า)
+        if (UnityEngine.Random.value < extraHungryChance)
+        {
+            customer.SetExtraHungry(true);
+            if (verboseLog) Debug.Log($"CustomerManager: {customer.name} is extra hungry (will order a second dish).");
+        }
+
         if (verboseLog) Debug.Log($"CustomerManager: {customer.name} came in ({customers.Count} inside, {FreeServings} free servings).");
         OnCustomerSpawned?.Invoke(customer);
         return true;
@@ -627,6 +642,53 @@ public class CustomerManager : MonoBehaviour
         }
 
         AddPending(recipe);
+        return popular != null && popular.IsPopular(recipe) ? CustomerOrderKind.Popular : CustomerOrderKind.Normal;
+    }
+
+    // [19 ธ.ค. S5] ร้านยังรับจานที่ 2 ของลูกค้าหิวพิเศษได้ไหม (ร้านยังเปิด รวมช่วง Last call / เมนูยังมีจานเหลือ)
+    public bool CanTakeSecondOrder()
+    {
+        if (ShopManager.Instance == null || !ShopManager.Instance.IsServing)
+        {
+            return false;
+        }
+
+        DailyMenu menu = DailyMenu.Instance;
+        return menu != null && menu.IsActive && GetAvailableDishes(menu).Count > 0;
+    }
+
+    // [19 ธ.ค. S5] จานที่ 2 ของลูกค้าหิวพิเศษ: สุ่มจากเมนูที่ยังเหลือ ไม่เอาจานแรกถ้ายังมีจานอื่น (ไม่ถามหาเมนูนิยม)
+    // คืนค่า None ถ้าไม่เหลือ / ร้านปิดแล้ว
+    public CustomerOrderKind TryPickSecondOrder(Customer customer, RecipeData previous, out RecipeData recipe)
+    {
+        recipe = null;
+        if (ShopManager.Instance == null || !ShopManager.Instance.IsServing)
+        {
+            return CustomerOrderKind.None;
+        }
+
+        DailyMenu menu = DailyMenu.Instance;
+        if (menu == null || !menu.IsActive)
+        {
+            return CustomerOrderKind.None;
+        }
+
+        List<RecipeData> available = GetAvailableDishes(menu);
+        if (previous != null && available.Count > 1 && available.Contains(previous))
+        {
+            available.Remove(previous);
+        }
+
+        PopularDishes popular = PopularDishes.Instance;
+        recipe = PickWeighted(available, popular);
+        if (recipe == null)
+        {
+            return CustomerOrderKind.None;
+        }
+
+        AddPending(recipe);
+        SecondOrdersToday++;
+        if (verboseLog) Debug.Log($"CustomerManager: {customer?.name} ordered a second dish: {recipe.recipeName} (first was {previous?.recipeName}).");
         return popular != null && popular.IsPopular(recipe) ? CustomerOrderKind.Popular : CustomerOrderKind.Normal;
     }
 
@@ -894,7 +956,11 @@ public class CustomerManager : MonoBehaviour
         }
 
         // ได้อาหารแล้ว: ร้านไม่ต้องรอคนนี้ (หมดเวลาแล้วและเสิร์ฟครบ = ร้านปิดได้เลย)
-        ReleaseServiceSlot(customer);
+        // [19 ธ.ค. S5] ลูกค้าหิวพิเศษที่กำลังกินจานแรก = ยังต้องรอ (จะสั่งจานที่ 2) ร้านไม่ปิดตัดหน้า / ปล่อยตอนเดินออก (ReportLeft)
+        if (!customer.WillOrderAgain)
+        {
+            ReleaseServiceSlot(customer);
+        }
 
         if (verboseLog) Debug.Log($"CustomerManager: Served {recipe.recipeName} ({DishQualityUtil.Label(customer.ServedQuality)}) to {customer.name} " +
                                   $"({customer.OrderKind}, mood {customer.Mood}, satisfaction {customer.Satisfaction:0.00}).");
@@ -1076,12 +1142,28 @@ public class CustomerManager : MonoBehaviour
         }
     }
 
+    // [19 ธ.ค. S5] ทุกคนในร้านที่ยังอยู่จานแรก = หิวพิเศษ (ทดสอบจานที่ 2 ได้ทันที)
+    [ContextMenu("Debug: Make Everyone Inside Extra Hungry")]
+    private void DebugMakeExtraHungry()
+    {
+        int count = 0;
+        foreach (Customer customer in customers)
+        {
+            if (customer != null && customer.MealNumber == 1 && customer.State != CustomerState.Leaving && !customer.IsExtraHungry)
+            {
+                customer.SetExtraHungry(true);
+                count++;
+            }
+        }
+        Debug.Log($"CustomerManager: {count} customer(s) are now extra hungry.");
+    }
+
     [ContextMenu("Debug: Print Status")]
     private void DebugPrint()
     {
         Debug.Log($"CustomerManager: {customers.Count} inside, {seats.Count} seats, {FreeServings} free servings, " +
                   $"served {ServedToday} ({PopularServedToday} popular), unhappy {LeftUnhappyToday} " +
                   $"(asked {AskedForPopularToday}, substitutes {SubstituteServedToday}), loved {LovedToday} / good {GoodToday} / meh {MehToday}, " +
-                  $"loved chance {LovedChance:P0}, earned {EarnedToday}, avg satisfaction {AverageSatisfactionToday:0.00}.");
+                  $"loved chance {LovedChance:P0}, earned {EarnedToday}, avg satisfaction {AverageSatisfactionToday:0.00}, second orders {SecondOrdersToday}.");
     }
 }

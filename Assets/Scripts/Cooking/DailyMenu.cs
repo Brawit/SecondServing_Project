@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// เมนูประจำวันของร้าน (ข้อมูล) ช่องเมนูเริ่มต้น 3 ช่อง อัปเกรดเพิ่มได้
+// เมนูประจำวันของร้าน (ข้อมูล) ช่องเมนูเริ่มต้น 4 ช่อง (19 ธ.ค. ผู้ใช้: เดิม 3) ร้านขึ้นเลเวลละ +1 ช่อง
+// [19 ธ.ค. ผู้ใช้] เปิดร้านได้ต่อเมื่อมี Main / Dessert / Drink อย่างน้อยประเภทละ 1 จาน (ตั้งจำนวนไว้ ≥ 1) — ไม่มีเพดานจำนวนรวม
 // แต่ละช่อง = สูตร 1 สูตร + จำนวนจานที่จะขาย
 // - จำนวนจานนับจาก "จานที่ทำไว้แล้วในกระเป๋า" + "จานที่วัตถุดิบในกระเป๋าพอทำ" (หักวัตถุดิบที่ช่องอื่นจองไว้แล้ว)
 // - ของยังอยู่ในกระเป๋า (จองไว้เฉยๆ) [2.5 รอบ 2] วัตถุดิบหักตอนทำที่เตา (CookingSession) จานในกระเป๋าหักตอนเสิร์ฟ
@@ -42,8 +43,15 @@ public class DailyMenu : MonoBehaviour
     [SerializeField] private RecipeBook recipeBook;
 
     [Header("Slots")]
-    [Tooltip("จำนวนช่องเมนูตอนเริ่มเกม")]
-    [Min(1)] [SerializeField] private int baseSlotCount = 3;
+    [Tooltip("[19 ธ.ค.] จำนวนช่องเมนูของร้าน Lv 1 (ช่องที่ได้เพิ่มตามเลเวลตั้งใน ShopProgress) / เปลี่ยนชื่อจาก baseSlotCount ให้ค่าใหม่ 4 ใช้แทนค่าเดิม 3 ที่เก็บในฉาก")]
+    [Min(1)] [SerializeField] private int startSlotCount = 4;
+
+    [Header("Course Rule (19 Dec)")]
+    [Tooltip("ต้องมีจานครบทุกประเภท (Main / Dessert / Drink) อย่างน้อยประเภทละ 1 จาน ถึงจะเปิดร้านได้")]
+    [SerializeField] private bool requireEveryCourse = true;
+
+    [Tooltip("ข้อความตอนกดเปิดร้านแต่ยังขาดประเภท ({0} = ประเภทที่ขาด เช่น \"a dessert\")")]
+    [SerializeField] private string missingCourseFormat = "Today's menu still needs {0}.";
 
     [Tooltip("จำนวนจานสูงสุดต่อเมนู (กันตัวเลขยาวเกินไปใน UI)")]
     [Min(1)] [SerializeField] private int maxServingsPerDish = 99;
@@ -61,7 +69,7 @@ public class DailyMenu : MonoBehaviour
     [Tooltip("ข้อความตอนกดเปิดร้านแต่ยังไม่มีจานในเมนู")]
     [SerializeField] private string emptyMenuMessage = "Add at least one dish to the menu first.";
 
-    // ช่องเมนู (จำนวนช่อง = baseSlotCount + bonusSlots)
+    // ช่องเมนู (จำนวนช่อง = startSlotCount + bonusSlots)
     private readonly List<MenuEntry> entries = new List<MenuEntry>();
 
     // ช่องที่ได้เพิ่มจากการอัปเกรด (ร้านค้า/ของสวมใส่ ขั้นถัดๆ ไป)
@@ -82,7 +90,66 @@ public class DailyMenu : MonoBehaviour
     public Inventory Inventory => inventory;
     public RecipeBook RecipeBook => recipeBook;
 
-    public int SlotCount => Mathf.Max(1, baseSlotCount + bonusSlots);
+    public int SlotCount => Mathf.Max(1, startSlotCount + bonusSlots);
+
+    // [19 ธ.ค.] ประเภทที่ต้องมีก่อนเปิดร้าน (เรียงตามที่แสดงในหน้าต่าง)
+    public static readonly DishCourse[] RequiredCourses = { DishCourse.Main, DishCourse.Dessert, DishCourse.Drink };
+
+    public bool RequireEveryCourse => requireEveryCourse;
+
+    // [19 ธ.ค.] เมนูตอนนี้มีจานประเภทนี้ (มีสูตรในช่อง + ตั้งจำนวน ≥ 1) ไหม
+    public bool HasCourse(DishCourse course)
+    {
+        foreach (MenuEntry entry in entries)
+        {
+            if (!entry.IsEmpty && entry.Planned > 0 && entry.Recipe.course == course)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // [19 ธ.ค.] ประเภทที่ยังขาด (ใส่ลง result) / ปิดกติกา = ไม่ขาดอะไร
+    public void GetMissingCourses(List<DishCourse> result)
+    {
+        result.Clear();
+        if (!requireEveryCourse)
+        {
+            return;
+        }
+
+        foreach (DishCourse course in RequiredCourses)
+        {
+            if (!HasCourse(course))
+            {
+                result.Add(course);
+            }
+        }
+    }
+
+    // [19 ธ.ค.] ชื่อประเภทในประโยค เช่น "a main dish", "a dessert", "a drink"
+    public static string CourseNoun(DishCourse course)
+    {
+        switch (course)
+        {
+            case DishCourse.Main: return "a main dish";
+            case DishCourse.Dessert: return "a dessert";
+            case DishCourse.Drink: return "a drink";
+            default: return course.ToString();
+        }
+    }
+
+    // [19 ธ.ค.] รวมประเภทที่ขาดเป็นประโยค เช่น "a dessert and a drink"
+    public static string JoinCourses(List<DishCourse> courses)
+    {
+        if (courses == null || courses.Count == 0) return "";
+        if (courses.Count == 1) return CourseNoun(courses[0]);
+        if (courses.Count == 2) return $"{CourseNoun(courses[0])} and {CourseNoun(courses[1])}";
+        return $"{CourseNoun(courses[0])}, {CourseNoun(courses[1])} and {CourseNoun(courses[2])}";
+    }
+
+    private readonly List<DishCourse> missingBuffer = new List<DishCourse>();
     public int MaxServingsPerDish => maxServingsPerDish;
     public IReadOnlyList<MenuEntry> Entries => entries;
 
@@ -515,6 +582,15 @@ public class DailyMenu : MonoBehaviour
         if (TotalPlanned <= 0)
         {
             NotificationUI.Post(emptyMenuMessage);
+            return false;
+        }
+
+        // [19 ธ.ค. ผู้ใช้] ต้องมีครบทุกประเภท
+        GetMissingCourses(missingBuffer);
+        if (missingBuffer.Count > 0)
+        {
+            NotificationUI.Post(string.Format(missingCourseFormat, JoinCourses(missingBuffer)));
+            Debug.Log($"DailyMenu: Can't open yet. Missing {JoinCourses(missingBuffer)}.");
             return false;
         }
 

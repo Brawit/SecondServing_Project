@@ -121,9 +121,10 @@ public class ShopProgress : MonoBehaviour
         }
 
         levels.Add(new ShopLevelInfo { barSize = 500, unlockText = "" });
+        // [19 ธ.ค. ผู้ใช้] ช่องเมนู +1 ทุกเลเวล: Lv1 4 / Lv2 5 / Lv3 6 / Lv4 7 (ช่องเริ่มต้นอยู่ที่ DailyMenu.startSlotCount)
         levels.Add(new ShopLevelInfo { barSize = 1500, bonusMenuSlots = 1, unlockText = "+1 menu slot" });
-        levels.Add(new ShopLevelInfo { barSize = 3000, bonusMenuSlots = 1, bonusPopular = 1, bonusLovedChance = 0.05f, unlockText = "+1 popular dish, +5% chance customers love their meal" });
-        levels.Add(new ShopLevelInfo { barSize = 3000, bonusMenuSlots = 2, bonusPopular = 1, bonusLovedChance = 0.10f, unlockText = "+1 menu slot, +5% chance customers love their meal" });
+        levels.Add(new ShopLevelInfo { barSize = 3000, bonusMenuSlots = 2, bonusPopular = 1, bonusLovedChance = 0.05f, unlockText = "+1 menu slot, +1 popular dish, +5% chance customers love their meal" });
+        levels.Add(new ShopLevelInfo { barSize = 3000, bonusMenuSlots = 3, bonusPopular = 1, bonusLovedChance = 0.10f, unlockText = "+1 menu slot, +5% chance customers love their meal" });
     }
 
     public ShopLevelInfo GetInfo(int level)

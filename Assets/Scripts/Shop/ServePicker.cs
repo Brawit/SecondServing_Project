@@ -8,13 +8,15 @@ using UnityEngine.InputSystem;
 // [15 ธ.ค. ผู้ใช้ S1] เลือกได้ทุกจานในกระเป๋าที่อยู่ในเมนูวันนี้ (ไม่ใช่แค่จานที่ลูกค้าสั่ง) ในแถบเดียว ไม่ต้องเข้าออกทีละชั้น:
 // [15 ธ.ค. ผู้ใช้] หน้าตา = หน้าต่าง ServeBarUI กลางล่างจอ (บน: วัตถุดิบ W / กลาง: จาน 3 ช่อง A D / ล่าง: คุณภาพ 3 ระดับเรียงลง S)
 //   ไม่มีหน้าต่าง (หาจอ UI ไม่เจอ) = แสดงเป็นข้อความเหนือหัวลูกค้าแบบเดิม
-//   - A / ลูกศรซ้าย, D / ลูกศรขวา = เลือกชนิดจาน (สูตร) / จานที่ลูกค้าสั่งอยู่ตัวแรก มีป้าย Ordered / ที่เหลือเรียงตามเมนูวันนี้ แล้วตามชื่อ
+//   - A / ลูกศรซ้าย, D / ลูกศรขวา = เลือกชนิดจาน (สูตร) / [19 ธ.ค. ผู้ใช้] เรียงตามลำดับเมนูวันนี้ที่เลือกก่อนเปิดร้านเสมอ (ตำแหน่งคงที่ จำได้)
+//     จานที่ลูกค้าสั่งมีป้าย Ordered (เดิม: จานที่สั่งย้ายมาตัวแรก)
 //   - [17 ธ.ค. ผู้ใช้] W / S (ลูกศรขึ้น / ลง) = เลือกคุณภาพขึ้น / ลง (เรียงบนลงล่าง OK → Good → Perfect) ข้ามระดับที่ไม่มีของ
 //   - [17 ธ.ค. ผู้ใช้] Shift + W / Shift + S = เลือกวัตถุดิบของจานหมวดขึ้น / ลง (วงล้อเรียง A → Z จากล่างขึ้นบน: ขึ้น = ตัวถัดไป)
 //     จานหมวดมีไม่บ่อย จึงใช้ Shift (เหมือนพิมพ์ที่ไม่ค่อยกด Shift) / เปลี่ยนวัตถุดิบแล้วใช้คุณภาพต่ำสุดที่มี
 //   - ทั้งสองแบบไม่วนรอบ สุดแล้วหยุด (กันกดลนแล้ววนกลับ)
 //   - E = เสิร์ฟ (จานที่สั่ง / จานแทน / ระหว่างรอ ตัดสินที่ Customer.TryServeChoice) / Esc = ปิด
-//   - เปิดแถบ = เลือกจานที่สั่งไว้ให้ / ไม่มีจานที่สั่ง = จานแรกในรายการ
+//   - [19 ธ.ค. ผู้ใช้] เปิดแถบ = จานแรกของรายการเสมอ (ผู้เล่นจำตำแหน่งในเมนูแล้วเลื่อนหาเอง มีป้าย Ordered บอก)
+//   - [19 ธ.ค. ผู้ใช้] กด A / D ค้าง = เลื่อนต่อเอง (แบบหน้าต่าง Cook: รอ Repeat Delay แล้วเลื่อนทุก Repeat Interval)
 //   - [17 ธ.ค. ผู้ใช้] เลือกชนิดจาน = เริ่มที่วัตถุดิบตัวแรก (A → Z) คุณภาพต่ำสุดที่มี (ไม่วนรอบ จึงไปถึงทุกตัวด้วย W / S อย่างเดียว)
 //   - เมาส์: scroll = A/D / คลิกลูกศร < > = A/D / คลิกชื่อจาน = เสิร์ฟ
 // - [14 ธ.ค.] ระหว่างแถบเปิด ตัวละครหยุดเดิน / รับ E เอง (ตอนหยุดเดิน ระบบปุ่ม E ของตัวละครไม่ทำงาน)
@@ -41,6 +43,12 @@ public class ServePicker : MonoBehaviour
 
     [Tooltip("[14 ธ.ค.] ระหว่างแถบเลือกเปิด ตัวละครหยุดเดิน (A/D/W/S ใช้เลือกแทน)")]
     [SerializeField] private bool lockMovementWhileOpen = true;
+
+    [Tooltip("[19 ธ.ค.] กด A / D ค้างนานเท่านี้ (วินาที) ถึงเริ่มเลื่อนชนิดจานต่อเอง")]
+    [Min(0.05f)] [SerializeField] private float repeatDelay = 0.35f;
+
+    [Tooltip("[19 ธ.ค.] ตอนกดค้าง เลื่อน 1 จานทุกๆ กี่วินาที (0.08 = ประมาณ 12 จานต่อวินาที)")]
+    [Min(0.02f)] [SerializeField] private float repeatInterval = 0.08f;
 
     [Header("Text")]
     [Tooltip("ข้อความบอกวิธีใช้ใต้ตัวเลือก (เว้นว่าง = ไม่แสดง)")]
@@ -72,6 +80,10 @@ public class ServePicker : MonoBehaviour
     // [14 ธ.ค.] ตัวละครที่แถบนี้สั่งหยุดเดินไว้ / เฟรมที่เปิดแถบ (E ที่กดเปิดต้องไม่เสิร์ฟทันที)
     private PlayerController lockedController;
     private int openedFrame = -1;
+
+    // [19 ธ.ค.] กด A / D ค้าง: ทิศที่กดอยู่ (-1 / 0 / 1) + เวลาถึงการเลื่อนครั้งถัดไป
+    private int heldDirection;
+    private float repeatTimer;
 
     private readonly List<DishQuality> qualityBuffer = new List<DishQuality>();
 
@@ -147,7 +159,7 @@ public class ServePicker : MonoBehaviour
         return count;
     }
 
-    // จัดกลุ่มจานในกระเป๋าตามสูตร / เรียง: จานที่สั่ง → ลำดับเมนูวันนี้ → ชื่อ / แบบในกลุ่มเรียงตามชื่อวัตถุดิบ
+    // จัดกลุ่มจานในกระเป๋าตามสูตร / เรียง: ลำดับเมนูวันนี้ → ชื่อ (19 ธ.ค. ไม่ย้ายจานที่สั่งขึ้นก่อนแล้ว) / แบบในกลุ่มเรียงตามชื่อวัตถุดิบ
     private void BuildGroups(RecipeData order)
     {
         groups.Clear();
@@ -183,8 +195,6 @@ public class ServePicker : MonoBehaviour
         DailyMenu menu = DailyMenu.Instance;
         groups.Sort((a, b) =>
         {
-            if (a.recipe == order && b.recipe != order) return -1;
-            if (b.recipe == order && a.recipe != order) return 1;
             int ia = menu != null ? menu.IndexOf(a.recipe) : -1;
             int ib = menu != null ? menu.IndexOf(b.recipe) : -1;
             if (ia < 0) ia = int.MaxValue;
@@ -266,8 +276,16 @@ public class ServePicker : MonoBehaviour
 
         Target = customer;
         player = playerTransform;
+        // [19 ธ.ค. ผู้ใช้] เปิดมาที่จานแรกของรายการเสมอ (ผู้เล่นเลื่อนหาจานที่สั่งเอง)
         groupIndex = 0;
         SelectStartOf(groups[0]);
+
+        // A / D ที่กดค้างมาจากการเดิน (เช่น เดินไปทางขวาแล้วกด E) ไม่นับ จนกว่าจะปล่อยแล้วกดใหม่
+        Keyboard openKeyboard = Keyboard.current;
+        heldDirection = openKeyboard == null ? 0
+            : (openKeyboard.aKey.isPressed || openKeyboard.leftArrowKey.isPressed ? -1 : 0)
+              + (openKeyboard.dKey.isPressed || openKeyboard.rightArrowKey.isPressed ? 1 : 0);
+        repeatTimer = float.MaxValue;
         openedFrame = Time.frameCount;
         if (previous != null && previous != customer) previous.RefreshBubble();
 
@@ -347,6 +365,32 @@ public class ServePicker : MonoBehaviour
         {
             customer.TryServeChoice(dish, quality, null);
         }
+    }
+
+    // [19 ธ.ค.] กดครั้งแรก = เลื่อนทันที / กดค้างเกิน repeatDelay = เลื่อนทุก repeatInterval / ปล่อย = หยุด (เวลาจริง unscaled)
+    private bool RepeatStep(int direction, bool justPressed)
+    {
+        if (direction == 0)
+        {
+            heldDirection = 0;
+            return false;
+        }
+
+        if (justPressed || direction != heldDirection)
+        {
+            heldDirection = direction;
+            repeatTimer = repeatDelay;
+            return true;
+        }
+
+        repeatTimer -= Time.unscaledDeltaTime;
+        if (repeatTimer <= 0f)
+        {
+            repeatTimer += repeatInterval;
+            if (repeatTimer < 0f) repeatTimer = repeatInterval; // เฟรมกระตุกนาน ไม่เลื่อนรัวชดเชย
+            return true;
+        }
+        return false;
     }
 
     // ---------- เลือก ----------
@@ -460,8 +504,11 @@ public class ServePicker : MonoBehaviour
 
             // [17 ธ.ค. ผู้ใช้] W / S = คุณภาพ / Shift + W / S = วัตถุดิบ
             bool shift = keyboard.shiftKey.isPressed;
-            if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) { MoveGroup(-1); changed = true; }
-            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) { MoveGroup(1); changed = true; }
+            int horizontal = (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? -1 : 0)
+                           + (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1 : 0);
+            bool horizontalPressed = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame
+                                  || keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;
+            if (RepeatStep(horizontal, horizontalPressed)) { MoveGroup(horizontal); changed = true; }
             else if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
             {
                 // ขึ้น: วัตถุดิบตัวถัดไป (อยู่บนในวงล้อ) / คุณภาพระดับบน (ไปทาง OK)

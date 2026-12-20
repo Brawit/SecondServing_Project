@@ -419,7 +419,7 @@ public class CozySummaryWindow : MonoBehaviour
         viewportImage.raycastTarget = true;
         RectTransform viewport = viewportImage.rectTransform;
         Stretch(viewport, 0f);
-        viewport.offsetMax = new Vector2(-14f, 0f); // เว้นที่ให้แถบเลื่อน
+        viewport.offsetMax = new Vector2(-(CozyScrollbar.Width + CozyScrollbar.Gap), 0f); // เว้นที่ให้แถบเลื่อน [20 ธ.ค.] แบบ cozy ทั้งเกม
         viewport.gameObject.AddComponent<RectMask2D>();
 
         RectTransform list = CreateRect("List", viewport);
@@ -571,29 +571,10 @@ public class CozySummaryWindow : MonoBehaviour
     }
 
     // แถบเลื่อนเล็กๆ ทางขวา (ซ่อนเองเมื่อรายการสั้น)
+    // [20 ธ.ค.] ใช้แถบเลื่อนแบบเดียวกับทั้งเกม (CozyScrollbar)
     private Scrollbar CreateScrollbar(RectTransform parent)
     {
-        Image track = CreateImage("Scrollbar", parent, style.rowStripe, roundedSprite);
-        track.pixelsPerUnitMultiplier = 3f;
-        track.raycastTarget = true;
-        RectTransform trackRect = track.rectTransform;
-        trackRect.anchorMin = new Vector2(1f, 0f);
-        trackRect.anchorMax = new Vector2(1f, 1f);
-        trackRect.pivot = new Vector2(1f, 0.5f);
-        trackRect.sizeDelta = new Vector2(8f, 0f);
-        trackRect.anchoredPosition = Vector2.zero;
-
-        Image handle = CreateImage("Handle", trackRect, style.separator, roundedSprite);
-        handle.pixelsPerUnitMultiplier = 3f;
-        handle.raycastTarget = true;
-        Stretch(handle.rectTransform, 0f);
-
-        Scrollbar scrollbar = track.gameObject.AddComponent<Scrollbar>();
-        scrollbar.handleRect = handle.rectTransform;
-        scrollbar.targetGraphic = handle;
-        scrollbar.direction = Scrollbar.Direction.BottomToTop;
-        scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
-        return scrollbar;
+        return CozyScrollbar.CreateTrack(parent);
     }
 
     // ---------- แอนิเมชันหลอด ----------

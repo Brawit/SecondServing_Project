@@ -50,6 +50,19 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("Prefab ของช่อง 1 ช่อง")]
     [SerializeField] private InventorySlotUI slotPrefab;
 
+    [Header("Fit Between HUD (20 Dec)")]
+    [Tooltip("[20 ธ.ค. ผู้ใช้] หน้าต่างเตี้ยลงให้อยู่ระหว่างแผงพลัง/เงินด้านบนกับ Hotbar ด้านล่าง (ไม่ทับกัน) คำนวณทุกครั้งที่เปิด")]
+    [SerializeField] private bool fitBetweenHud = true;
+
+    [Tooltip("ระยะเว้นจากขอบบนจอ (px ตามความละเอียดอ้างอิง 1920×1080) = ใต้แผงเงิน (ลงมาถึง 202) + ช่องว่าง")]
+    [Min(0f)] [SerializeField] private float hudTopReserve = 212f;
+
+    [Tooltip("ระยะเว้นจากขอบล่างจอ (px) = เหนือ Hotbar + ชื่อไอเทมที่ลอยเหนือ Hotbar")]
+    [Min(0f)] [SerializeField] private float hudBottomReserve = 128f;
+
+    [Tooltip("หน้าต่างเตี้ยได้ไม่ต่ำกว่านี้ (px) จอเตี้ยมากๆ จะยอมทับ HUD แทนการบีบจนใช้ไม่ได้")]
+    [Min(200f)] [SerializeField] private float minWindowHeight = 520f;
+
     [Header("Tabs")]
     [Tooltip("ปุ่มแท็บ 5 ปุ่ม เรียงตามลำดับ: Ingredients, Dishes, Crafting, Equipment, Accessory")]
     [SerializeField] private Button[] tabButtons = new Button[5];
@@ -531,6 +544,7 @@ public class InventoryUI : MonoBehaviour
 
         IsOpen = true;
         SetWindowVisible(true);
+        FitWindowBetweenHud();
         Refresh();
 
         // หยุดนาฬิกา เฉพาะกรณีที่นาฬิกายังเดินอยู่
@@ -610,6 +624,37 @@ public class InventoryUI : MonoBehaviour
         }
 
         return true;
+    }
+
+    // [20 ธ.ค. ผู้ใช้] ความสูงเดิมในฉาก (860) จำไว้ครั้งแรก / ไม่เกินความสูงเดิม
+    private float originalWindowHeight = -1f;
+
+    // หน้าต่างอยู่ในแถบระหว่าง hudTopReserve กับ hudBottomReserve: เตี้ยลงถ้าไม่พอ แล้วจัดกลางแถบนั้น (ความกว้างเท่าเดิม)
+    private void FitWindowBetweenHud()
+    {
+        if (!fitBetweenHud || windowRoot == null)
+        {
+            return;
+        }
+
+        RectTransform window = windowRoot.transform as RectTransform;
+        RectTransform area = window != null ? window.parent as RectTransform : null;
+        if (window == null || area == null)
+        {
+            return;
+        }
+
+        if (originalWindowHeight < 0f)
+        {
+            originalWindowHeight = window.sizeDelta.y;
+        }
+
+        float available = area.rect.height - hudTopReserve - hudBottomReserve;
+        float height = Mathf.Max(minWindowHeight, Mathf.Min(originalWindowHeight, available));
+        window.sizeDelta = new Vector2(window.sizeDelta.x, height);
+
+        // กลางแถบว่าง (หน้าต่างยึดกลางจอ จุดหมุนกลาง)
+        window.anchoredPosition = new Vector2(window.anchoredPosition.x, (hudBottomReserve - hudTopReserve) * 0.5f);
     }
 
     private void SetWindowVisible(bool visible)
@@ -1605,6 +1650,7 @@ public class InventoryUI : MonoBehaviour
         dishRowScroll.vertical = true;
         dishRowScroll.movementType = ScrollRect.MovementType.Clamped;
         dishRowScroll.scrollSensitivity = 30f;
+        CozyScrollbar.Attach(dishRowScroll); // [20 ธ.ค.] แถบเลื่อนแบบ cozy
 
         listGo.SetActive(false);
         return true;
@@ -1670,6 +1716,7 @@ public class InventoryUI : MonoBehaviour
         detailBodyScroll.movementType = ScrollRect.MovementType.Clamped;
         detailBodyScroll.inertia = false;
         detailBodyScroll.scrollSensitivity = 30f;
+        CozyScrollbar.Attach(detailBodyScroll); // [20 ธ.ค.] แถบเลื่อนแบบ cozy
 
         detailBodyContent = textRect;
         detailBodyRect = viewport;

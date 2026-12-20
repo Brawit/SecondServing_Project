@@ -6,6 +6,7 @@ using UnityEngine.UI;
 // สูตร 1 รายการในหน้าต่างเลือกเมนู (ฝั่งขวา) คลิกเพื่อใส่ลงช่องเมนูที่ว่าง
 // MenuSelectionUI สร้างรายการนี้จากแม่แบบ (template)
 // [2.4b] เมนูนิยมของวันนี้: มีเครื่องหมายนำหน้าชื่อ และชื่อเป็นสีทอง
+// [19 ธ.ค. ผู้ใช้] ป้ายประเภทสีหน้าชื่อ + ป้ายทอง Popular ท้ายชื่อ (MenuRowDecor) / ทำไม่ได้ = แถวจาง
 public class MenuRecipeItemUI : MonoBehaviour
 {
     [Header("References")]
@@ -27,6 +28,9 @@ public class MenuRecipeItemUI : MonoBehaviour
     // สีชื่อปกติ (จำไว้ตอนเริ่ม)
     private Color normalNameColor = Color.white;
     private bool hasNormalColor;
+
+    private MenuRowDecor decor;
+    private CanvasGroup canvasGroup;
 
     // ส่งสัญญาณเมื่อคลิกรายการนี้
     public event Action<RecipeData> OnClicked;
@@ -95,5 +99,20 @@ public class MenuRecipeItemUI : MonoBehaviour
         {
             button.interactable = recipe != null && !onMenu && available > 0;
         }
+
+        // [19 ธ.ค.] ป้ายประเภท + ป้ายนิยม
+        if (nameText != null)
+        {
+            if (decor == null) decor = new MenuRowDecor(nameText);
+            decor.Apply(recipe != null, recipe != null ? recipe.course : DishCourse.Main, popular && recipe != null);
+        }
+
+        // [19 ธ.ค.] วัตถุดิบไม่พอ = ทั้งแถวจาง (รวมป้าย)
+        if (canvasGroup == null)
+        {
+            canvasGroup = GetComponent<CanvasGroup>();
+            if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+        canvasGroup.alpha = recipe != null && !onMenu && available <= 0 ? 0.55f : 1f;
     }
 }
