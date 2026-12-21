@@ -698,6 +698,38 @@ public class FurnitureManager : MonoBehaviour
         }
     }
 
+    // ---------- [แผนขยายร้าน 20 ธ.ค.] ห้องโต / เตียงคู่ ----------
+
+    // พื้นหรือผนังในบ้านเปลี่ยน (ShopExpansion ทาห้องเลเวลใหม่): คิดจุดตื่นข้างเตียงใหม่ + แจ้ง UI / ทางเดินลูกค้า
+    public void RefreshAfterRoomChange()
+    {
+        FixAllFollowers();
+        AfterChange();
+    }
+
+    // จุดตื่นของเตียงที่วางอยู่ (DayEndManager ใช้แทนจุดตื่นเดิมในฉาก) ไม่มีเตียงที่วางอยู่ = null
+    // วางไว้หลายเตียง = เลือกเตียงที่ใหญ่ที่สุด (เตียงคู่) เตียงเท่ากัน = ตัวแรกในรายการ
+    public Transform GetPlacedBedWakePoint()
+    {
+        PlacedFurniture best = null;
+        int bestArea = 0;
+        foreach (PlacedFurniture piece in pieces)
+        {
+            if (piece == null || !piece.IsPlaced || piece.Data == null || piece.Data.role != FurnitureRole.Bed || piece.FollowerCount == 0)
+            {
+                continue;
+            }
+
+            int area = piece.Size.x * piece.Size.y;
+            if (best == null || area > bestArea)
+            {
+                best = piece;
+                bestArea = area;
+            }
+        }
+        return best != null ? best.GetFollower(0) : null;
+    }
+
     // ---------- จุดตื่นข้างเตียง ----------
 
     private void FixAllFollowers()

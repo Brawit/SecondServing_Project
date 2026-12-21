@@ -28,6 +28,9 @@ public class CustomerManager : MonoBehaviour
     [Tooltip("จุดที่ลูกค้าเดินไปแล้วหายไป (เว้นว่างไว้ = จุดเกิด)")]
     [SerializeField] private Transform exitPoint;
 
+    [Tooltip("[20 ธ.ค. ค่ำ] ประตูหน้าร้าน (DoorPassage ที่ภาพประตู) ลูกค้าเกิดและหายในช่องประตู พร้อมเสียงเปิดประตู เว้นว่าง = แบบเดิม")]
+    [SerializeField] private DoorPassage frontDoor;
+
     [Tooltip("วัตถุแม่ของลูกค้าที่สร้าง (เว้นว่างได้ จัดระเบียบ Hierarchy)")]
     [SerializeField] private Transform customerParent;
 
@@ -520,7 +523,9 @@ public class CustomerManager : MonoBehaviour
             return false;
         }
 
-        Customer customer = Instantiate(customerPrefab, entryPoint.position, Quaternion.identity, customerParent);
+        // [20 ธ.ค. ค่ำ] มีประตู = เกิดในช่องประตูแล้วเดินเข้ามา
+        Vector3 spawnPosition = frontDoor != null ? frontDoor.OutsidePosition : entryPoint.position;
+        Customer customer = Instantiate(customerPrefab, spawnPosition, Quaternion.identity, customerParent);
         spawnedCount++;
         customer.name = $"Customer_{spawnedCount}";
 
@@ -530,7 +535,7 @@ public class CustomerManager : MonoBehaviour
         notYetOrdered++;
 
         Vector3 exit = exitPoint != null ? exitPoint.position : entryPoint.position;
-        customer.Init(this, seat, exit);
+        customer.Init(this, seat, exit, frontDoor);
 
         // [19 ธ.ค. S5] สุ่มลูกค้าหิวพิเศษ (ผู้เล่นไม่รู้ล่วงหน้า)
         if (UnityEngine.Random.value < extraHungryChance)

@@ -6,7 +6,8 @@ using UnityEngine;
 // หมายเหตุ: เพิ่มค่าใหม่ต่อท้ายเท่านั้น (เฟส 3: HouseUpgrade, FishPond, ShrimpPond, Greenhouse ...)
 public enum ConstructionEffect
 {
-    ShopLevelUp // ร้านเลเวลขึ้น 1
+    ShopLevelUp, // ร้านเลเวลขึ้น 1
+    HouseUpgrade // [แผนขยายร้าน E6 20 ธ.ค.] ห้องนอนขยาย 1 ขั้น (ShopExpansion.UpgradeHouse)
 }
 
 // [2.6] ของที่ช่างขอ 1 รายการ
@@ -42,6 +43,9 @@ public class ConstructionProject : ScriptableObject
     [Header("Requirements")]
     [Tooltip("เลเวลร้านตอนนี้ต้องเท่ากับค่านี้ (0 = ไม่สนเลเวลร้าน)")]
     [Min(0)] public int requiredShopLevel;
+
+    [Tooltip("[แผนขยายร้าน E6] ขั้นห้องนอนตอนนี้ต้องเท่ากับค่านี้ (0 = ไม่สนขั้นห้องนอน)")]
+    [Min(0)] public int requiredHouseLevel;
 
     [Tooltip("หลอดชื่อเสียงต้องเต็ม (เริ่มจ้าง = หลอดกลับเป็น 0)")]
     public bool requiresFullReputation;

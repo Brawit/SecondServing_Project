@@ -18,6 +18,40 @@ public class Door : MonoBehaviour, IInteractable
     [Tooltip("ข้อความแจ้งเตือนตอนใช้ประตูไม่ได้เพราะเปิดร้านอยู่")]
     [SerializeField] private string blockedMessage = "You can't leave while the shop is open.";
 
+    // [21 ธ.ค.] เสียงประตูตอนผู้เล่นใช้ (ทั้งเข้าและออก) + เสียงประตูล็อกตอนเปิดร้าน
+    [Header("Sound")]
+    [Tooltip("เสียงตอนผู้เล่นเปิดประตูผ่าน (เว้นว่าง = ไม่มีเสียง)")]
+    [SerializeField] private AudioClip openSound;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float openVolume = 0.6f;
+
+    [Tooltip("เสียงตอนประตูล็อก ใช้ไม่ได้เพราะเปิดร้านอยู่ (เว้นว่าง = ไม่มีเสียง)")]
+    [SerializeField] private AudioClip lockedSound;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float lockedVolume = 1f;
+
+    [Tooltip("เวลาขั้นต่ำระหว่างเสียงสองครั้ง (วินาที) กันเสียงรัวตอนกด E ซ้ำเร็วๆ")]
+    [Min(0f)] [SerializeField] private float minSoundInterval = 0.3f;
+
+    private AudioSource source;
+    private float lastSoundTime = -999f;
+
+    public AudioClip OpenSound
+    {
+        get => openSound;
+        set => openSound = value;
+    }
+
+    public AudioClip LockedSound
+    {
+        get => lockedSound;
+        set => lockedSound = value;
+    }
+
+    public bool BlockedWhileServing => blockedWhileServing;
+
     private void Awake()
     {
         if (destination == null) Debug.LogWarning($"Door '{name}': Destination is not assigned.", this);
@@ -36,11 +70,35 @@ public class Door : MonoBehaviour, IInteractable
         if (blockedWhileServing && ShopManager.Instance != null && ShopManager.Instance.IsServing)
         {
             NotificationUI.Post(blockedMessage);
+            PlaySound(lockedSound, lockedVolume);
             return;
         }
 
+        PlaySound(openSound, openVolume);
         interactor.Teleporter.TeleportTo(destination.position, destinationCameraBounds);
         Debug.Log($"Door '{name}' used.");
+    }
+
+    // ---------- เสียง ----------
+
+    private void PlaySound(AudioClip clip, float volume)
+    {
+        if (clip == null || Time.time - lastSoundTime < minSoundInterval)
+        {
+            return;
+        }
+
+        if (source == null)
+        {
+            source = GetComponent<AudioSource>();
+            if (source == null) source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = false;
+            source.spatialBlend = 0f; // เสียง 2D ได้ยินเท่ากันไม่ว่ากล้องอยู่ไหน (ผู้เล่นวาร์ปไปแล้วเสียงยังดังต่อ)
+        }
+
+        lastSoundTime = Time.time;
+        source.PlayOneShot(clip, volume);
     }
 
     // วาดเส้นจากประตูไปจุดปลายทางใน Scene view

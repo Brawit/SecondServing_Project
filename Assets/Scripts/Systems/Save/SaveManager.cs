@@ -313,6 +313,12 @@ public class SaveManager : MonoBehaviour
             FurnitureManager.Instance.CaptureState(data);
         }
 
+        // [แผนขยายร้าน E6] ขั้นห้องนอน
+        if (ShopExpansion.Instance != null)
+        {
+            ShopExpansion.Instance.CaptureState(data);
+        }
+
         // [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร
         if (playerHotbar != null)
         {
@@ -633,6 +639,13 @@ public class SaveManager : MonoBehaviour
         if (data.version >= 8 && constructionManager != null)
         {
             constructionManager.RestoreState(data);
+        }
+
+        // 10) [แผนขยายร้าน E6] ขั้นห้องนอน + ทาห้องร้าน/ห้องนอนตามเลเวล (หลังคืนเลเวลร้านและเฟอร์นิเจอร์ = คิดจุดตื่นข้างเตียงบนพื้นใหม่)
+        // เซฟเก่าไม่มีค่า = ขั้น 1
+        if (ShopExpansion.Instance != null)
+        {
+            ShopExpansion.Instance.RestoreState(data);
         }
 
         int inventoryCount = data.inventory != null ? data.inventory.Count : 0;

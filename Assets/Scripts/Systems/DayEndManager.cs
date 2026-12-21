@@ -132,7 +132,7 @@ public class DayEndManager : MonoBehaviour
         // เริ่มเกมที่ข้างเตียงเสมอ (เหมือนตื่นนอนตอนเช้า)
         if (startAtBed)
         {
-            MovePlayerTo(bedWakePoint, bedCameraBounds);
+            MovePlayerTo(ResolveBedWakePoint(), bedCameraBounds);
         }
     }
 
@@ -379,7 +379,7 @@ public class DayEndManager : MonoBehaviour
         }
         else
         {
-            MovePlayerTo(bedWakePoint, bedCameraBounds);
+            MovePlayerTo(ResolveBedWakePoint(), bedCameraBounds);
         }
 
         // ให้นาฬิกาเดินต่อ เฉพาะกรณีที่ระบบนี้เป็นคนหยุดไว้
@@ -398,6 +398,13 @@ public class DayEndManager : MonoBehaviour
         IsDayEnding = false;
         Debug.Log("DayEndManager: Day end finished.");
         OnDayEndFinished?.Invoke();
+    }
+
+    // [แผนขยายร้าน 20 ธ.ค.] จุดตื่นของเตียงที่วางอยู่ (เช่น เตียงคู่ที่ได้ตอนห้องนอนขั้น 3) ไม่มี = จุดตื่นเดิมในฉาก
+    private Transform ResolveBedWakePoint()
+    {
+        Transform placed = FurnitureManager.Instance != null ? FurnitureManager.Instance.GetPlacedBedWakePoint() : null;
+        return placed != null ? placed : bedWakePoint;
     }
 
     private void MovePlayerTo(Transform point, Collider2D cameraBounds)

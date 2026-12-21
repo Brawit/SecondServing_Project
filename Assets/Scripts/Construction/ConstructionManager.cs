@@ -127,6 +127,21 @@ public class ConstructionManager : MonoBehaviour, IDayEndScreen
         return null;
     }
 
+    // [แผนขยายร้าน E6] งานขยายห้องนอนขั้นถัดไป (ตามขั้นห้องนอนตอนนี้) ไม่มี = null (ขั้นสูงสุดแล้ว / ไม่มี ShopExpansion)
+    public ConstructionProject NextHouseUpgrade()
+    {
+        if (ShopExpansion.Instance == null) return null;
+        int level = ShopExpansion.Instance.HouseLevel;
+        foreach (ConstructionProject project in projects)
+        {
+            if (project != null && project.effect == ConstructionEffect.HouseUpgrade && project.requiredHouseLevel == level)
+            {
+                return project;
+            }
+        }
+        return null;
+    }
+
     public ConstructionProject FindById(string projectId)
     {
         foreach (ConstructionProject project in projects)
@@ -149,6 +164,11 @@ public class ConstructionManager : MonoBehaviour, IDayEndScreen
         {
             int level = progress != null ? progress.Level : 1;
             if (level != project.requiredShopLevel) { reason = $"Needs shop level {project.requiredShopLevel}."; return false; }
+        }
+        if (project.requiredHouseLevel > 0)
+        {
+            int houseLevel = ShopExpansion.Instance != null ? ShopExpansion.Instance.HouseLevel : 1;
+            if (houseLevel != project.requiredHouseLevel) { reason = $"Needs bedroom level {project.requiredHouseLevel}."; return false; }
         }
         if (project.requiresFullReputation && (progress == null || !progress.IsBarFull))
         {
@@ -261,7 +281,24 @@ public class ConstructionManager : MonoBehaviour, IDayEndScreen
                 if (ShopProgress.Instance != null)
                 {
                     ShopProgress.Instance.LevelUp();
-                    if (notify) NotificationUI.PostMajor(string.Format(shopLevelUpFormat, ShopProgress.Instance.Level)); // [16 ธ.ค.] เรื่องใหญ่
+                    if (notify)
+                    {
+                        NotificationUI.PostMajor(string.Format(shopLevelUpFormat, ShopProgress.Instance.Level)); // [16 ธ.ค.] เรื่องใหญ่
+                        // [แผนขยายร้าน E4] บอกของรางวัล (คืนที่มีหน้าต่างใหญ่ = อยู่ในหน้าต่างแทน)
+                        string gift = ShopExpansion.Instance != null ? ShopExpansion.Instance.GetShopGiftText(ShopProgress.Instance.Level) : "";
+                        if (!string.IsNullOrEmpty(gift)) NotificationUI.Post(gift);
+                    }
+                }
+                break;
+            case ConstructionEffect.HouseUpgrade:
+                // [แผนขยายร้าน E6] ห้องนอนขยาย 1 ขั้น (+ เตียงคู่ตอนขั้น 3)
+                if (ShopExpansion.Instance != null && ShopExpansion.Instance.UpgradeHouse())
+                {
+                    NotificationUI.PostMajor(ShopExpansion.Instance.GetHouseUpgradedText(ShopExpansion.Instance.HouseLevel));
+                }
+                else
+                {
+                    Debug.LogWarning($"ConstructionManager: {project.displayName} finished but the bedroom could not be upgraded (no ShopExpansion or already max).");
                 }
                 break;
             default:
@@ -315,6 +352,7 @@ public class ConstructionManager : MonoBehaviour, IDayEndScreen
         if (info != null && !string.IsNullOrWhiteSpace(info.unlockText)) lines.Add(info.unlockText.Trim());
         if (level == CookingSettings.MasteryCountStartShopLevelActive && !string.IsNullOrEmpty(masteryStartText)) lines.Add(masteryStartText);
         if (level == CookingSettings.MasteryRequiredShopLevelActive && !string.IsNullOrEmpty(masteryUnlockText)) lines.Add(masteryUnlockText);
+        if (ShopExpansion.Instance != null) ShopExpansion.Instance.AppendShopLevelUpLines(level, lines); // [แผนขยายร้าน] ห้องใหญ่ขึ้น + ของรางวัล
 
         FineDiningInventionPopup.ShowMessage(levelUpTitle, string.Format(levelUpHeadlineFormat, level), string.Join("\n", lines), null, done);
     }
@@ -377,6 +415,8 @@ public class ConstructionManager : MonoBehaviour, IDayEndScreen
         sb.Append(IsBuilding ? $"Building {Current.displayName}, {DaysLeft} day(s) left{(StartsTomorrow ? " (starts tomorrow)" : "")}." : "Idle.");
         ConstructionProject next = NextShopUpgrade();
         sb.Append(next != null ? $" Next shop upgrade: {next.displayName}." : " Shop is max level.");
+        ConstructionProject nextHouse = NextHouseUpgrade();
+        sb.Append(nextHouse != null ? $" Next bedroom upgrade: {nextHouse.displayName}." : " No bedroom upgrade left.");
         sb.Append($" {projects.Count} project(s).");
         Debug.Log(sb.ToString());
     }

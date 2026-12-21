@@ -279,6 +279,10 @@ public class Customer : MonoBehaviour, IInteractable
 
     private CustomerManager manager;
     private Vector3 exitPosition;
+
+    // [20 ธ.ค. ค่ำ] ประตูที่เดินทะลุเข้าออก (null = แบบเดิม เกิดและหายที่จุดในร้าน)
+    // [21 ธ.ค.] เสียงเปิดประตูดังเฉพาะตอนลูกค้าเข้า (ตอนออกเงียบ ให้ผู้เล่นโฟกัสคนที่เข้ามา)
+    private DoorPassage door;
     private Rigidbody2D rb;
     private Color bubbleBaseColor = Color.white;
 
@@ -365,15 +369,29 @@ public class Customer : MonoBehaviour, IInteractable
     }
 
     // CustomerManager เรียกหลังสร้าง: ตั้งที่นั่ง จุดทางออก แล้วเริ่มเดิน
-    public void Init(CustomerManager owner, Seat seat, Vector3 exit)
+    // [20 ธ.ค. ค่ำ] frontDoor != null = เกิดในช่องประตู เดินเข้ามาที่จุด exit (ในร้านหน้าประตู) ก่อน แล้วค่อยไปที่นั่ง
+    public void Init(CustomerManager owner, Seat seat, Vector3 exit, DoorPassage frontDoor = null)
     {
         manager = owner;
         Seat = seat;
         exitPosition = exit;
+        door = frontDoor;
 
         SetBubble(thinkingText);
         State = CustomerState.WalkingToSeat;
-        StartPathTo(seat != null ? seat.SitPosition : transform.position);
+        Vector3 seatPosition = seat != null ? seat.SitPosition : transform.position;
+
+        if (door != null)
+        {
+            door.PlayOpenSound();
+            // ช่องประตูเป็นผนัง หาเส้นทางไม่ได้ จึงหาเส้นทางจากจุดหน้าประตูในร้าน แล้วเดินตรงจากช่องประตูไปจุดนั้นก่อน
+            StartPathFrom(exitPosition, seatPosition);
+            path.Insert(0, exitPosition);
+        }
+        else
+        {
+            StartPathTo(seatPosition);
+        }
     }
 
     private void Update()
@@ -450,10 +468,16 @@ public class Customer : MonoBehaviour, IInteractable
 
     private void StartPathTo(Vector3 destination)
     {
+        StartPathFrom(transform.position, destination);
+    }
+
+    // [20 ธ.ค. ค่ำ] หาเส้นทางจากจุดที่กำหนด (ใช้ตอนเกิดในช่องประตู ซึ่งเป็นช่องผนังที่หาเส้นทางไม่ได้)
+    private void StartPathFrom(Vector3 from, Vector3 destination)
+    {
         path.Clear();
         pathIndex = 0;
 
-        bool found = GridPathfinder.Instance != null && GridPathfinder.Instance.FindPath(transform.position, destination, path);
+        bool found = GridPathfinder.Instance != null && GridPathfinder.Instance.FindPath(from, destination, path);
         if (!found)
         {
             // หาเส้นทางไม่ได้: เดินตรงไปเลย (จะทะลุของ แต่เกมไม่ค้าง)
@@ -1117,6 +1141,12 @@ public class Customer : MonoBehaviour, IInteractable
         // [13 ธ.ค. รอบ 5] ลุกแล้ว = ปิดตัวกันทางก่อนหาเส้นทาง (ไม่ให้ช่องที่นั่งถูกนับว่าเดินไม่ได้)
         UpdateSeatedBlocker();
         StartPathTo(exitPosition);
+
+        // [20 ธ.ค. ค่ำ] เดินต่อเข้าช่องประตูแล้วค่อยหาย (ไม่มีเสียง)
+        if (door != null)
+        {
+            path.Add(door.OutsidePosition);
+        }
     }
 
     // ร้านปิดก่อนได้อาหาร (เช่น กด F8): เลิกรอแล้วเดินออก (CustomerManager เรียก)
