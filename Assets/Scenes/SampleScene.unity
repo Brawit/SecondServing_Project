@@ -1415,6 +1415,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   destination: {fileID: 236590383}
   destinationCameraBounds: {fileID: 159054687}
+  arriveAtDoor: 1
+  arrivalGap: 0.1
+  pairedDoorDistance: 3
   blockedWhileServing: 1
   blockedMessage: You can't leave while the shop is open.
   openSound: {fileID: 8300000, guid: b45a2b02635215941885cfd657ce1339, type: 3}
@@ -5138,6 +5141,164 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &57525763
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 57525764}
+  - component: {fileID: 57525767}
+  - component: {fileID: 57525766}
+  - component: {fileID: 57525765}
+  m_Layer: 0
+  m_Name: HomeChair_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &57525764
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57525763}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -87.5, y: -56, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 661456808}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &57525765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57525763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: ca1386c3ac6485c4e800edbee23555c6, type: 2}
+  furnitureId: decor_HomeChair_1
+  anchor: {x: -88, y: -56}
+  rotation: 0
+  bagInOldSaves: 1
+  followers: []
+  followerOffsets: []
+--- !u!61 &57525766
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57525763}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.45}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0}
+    oldSize: {x: 0.875, y: 1.375}
+    newSize: {x: 0.875, y: 1.375}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.9, y: 0.9}
+  m_EdgeRadius: 0
+--- !u!212 &57525767
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57525763}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 5
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: fc30a07fbb721f04d88e76a0fb1f6d3c, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 0.875, y: 1.375}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 1
 --- !u!1 &57856246
 GameObject:
   m_ObjectHideFlags: 0
@@ -6809,6 +6970,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   destination: {fileID: 1468633119}
   destinationCameraBounds: {fileID: 730848236}
+  arriveAtDoor: 1
+  arrivalGap: 0.1
+  pairedDoorDistance: 3
   blockedWhileServing: 1
   blockedMessage: You can't leave while the shop is open.
   openSound: {fileID: 8300000, guid: b45a2b02635215941885cfd657ce1339, type: 3}
@@ -8908,6 +9072,8 @@ MonoBehaviour:
   shiftAmount: 10
   emptyIngredientsMessage: Nothing to sell here.
   emptyDishesMessage: No dishes to sell. Cook some first!
+  emptyOtherMessage: Nothing else to sell.
+  otherTabLabel: Other
   hintFormat: "Click = {0} all   \xB7   Right-click = {0} 1   \xB7   Shift + right-click
     = {0} 10"
 --- !u!1 &108788151
@@ -13626,6 +13792,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   destination: {fileID: 1564097025}
   destinationCameraBounds: {fileID: 159054687}
+  arriveAtDoor: 1
+  arrivalGap: 0.1
+  pairedDoorDistance: 3
   blockedWhileServing: 1
   blockedMessage: You can't leave while the shop is open.
   openSound: {fileID: 8300000, guid: b45a2b02635215941885cfd657ce1339, type: 3}
@@ -14137,6 +14306,7 @@ MonoBehaviour:
   furnitureId: decor_PrepTable_1
   anchor: {x: -73, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &173258464
@@ -19066,6 +19236,7 @@ MonoBehaviour:
   furnitureId: decor_WaitBench_1
   anchor: {x: -69, y: -60}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &243538524
@@ -21630,6 +21801,164 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &275319028
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 275319029}
+  - component: {fileID: 275319032}
+  - component: {fileID: 275319031}
+  - component: {fileID: 275319030}
+  m_Layer: 0
+  m_Name: HomeChair_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &275319029
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275319028}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -84.5, y: -56, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 661456808}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &275319030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275319028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: ca1386c3ac6485c4e800edbee23555c6, type: 2}
+  furnitureId: decor_HomeChair_2
+  anchor: {x: -85, y: -56}
+  rotation: 0
+  bagInOldSaves: 1
+  followers: []
+  followerOffsets: []
+--- !u!61 &275319031
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275319028}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.45}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0}
+    oldSize: {x: 0.875, y: 1.375}
+    newSize: {x: 0.875, y: 1.375}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.9, y: 0.9}
+  m_EdgeRadius: 0
+--- !u!212 &275319032
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275319028}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 5
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: fc30a07fbb721f04d88e76a0fb1f6d3c, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 0.875, y: 1.375}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 1
 --- !u!1 &275815069
 GameObject:
   m_ObjectHideFlags: 0
@@ -48718,6 +49047,7 @@ MonoBehaviour:
   furnitureId: decor_Plant_1
   anchor: {x: -70, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &347363114
@@ -49908,7 +50238,7 @@ Transform:
   m_GameObject: {fileID: 374155710}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -86.83236, y: -53.5, z: 10}
+  m_LocalPosition: {x: -86.83236, y: -52.5, z: 10}
   m_LocalScale: {x: 1, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -54438,6 +54768,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FurnitureController
   maxDistanceCells: 0
   pickUpReachCells: 1
+  wallGapCells: 2
   clearSlotWhenPlacedAll: 1
   validColor: {r: 0.3, g: 1, b: 0.4, a: 0.35}
   invalidColor: {r: 1, g: 0.3, b: 0.3, a: 0.4}
@@ -56303,6 +56634,7 @@ MonoBehaviour:
   furnitureId: decor_Fridge_1
   anchor: {x: -80, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &452997136
@@ -107366,25 +107698,33 @@ PrefabInstance:
       propertyPath: m_SpriteSortPoint
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1401329796521809256, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
+      propertyPath: m_Size.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401329796521809256, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
+      propertyPath: m_Size.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2526675593956306326, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
       propertyPath: m_SpriteSortPoint
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4219897834792633415, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4219897834792633415, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4219897834792633415, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -86
+      value: -82
       objectReference: {fileID: 0}
     - target: {fileID: 4219897834792633415, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -50.5
+      value: -53.5
       objectReference: {fileID: 0}
     - target: {fileID: 4219897834792633415, guid: 4dc8a89a6fbe15e42b5f309cc816f75a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -110549,6 +110889,164 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 512075390}
   m_CullTransparentMesh: 1
+--- !u!1 &513337927
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 513337928}
+  - component: {fileID: 513337931}
+  - component: {fileID: 513337930}
+  - component: {fileID: 513337929}
+  m_Layer: 0
+  m_Name: Fireplace_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &513337928
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513337927}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -85.5, y: -51, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 661456808}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &513337929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513337927}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: 7acb2a6067a25a0458ed1db42354f76c, type: 2}
+  furnitureId: decor_Fireplace_1
+  anchor: {x: -87, y: -51}
+  rotation: 0
+  bagInOldSaves: 1
+  followers: []
+  followerOffsets: []
+--- !u!61 &513337930
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513337927}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.5}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0}
+    oldSize: {x: 3.25, y: 2.75}
+    newSize: {x: 3.25, y: 2.75}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 3, y: 1}
+  m_EdgeRadius: 0
+--- !u!212 &513337931
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513337927}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 5
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 50c82ffce5210ab4e8e062e02f2d520c, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 3.25, y: 2.75}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 1
 --- !u!1 &513588635
 GameObject:
   m_ObjectHideFlags: 0
@@ -110834,6 +111332,7 @@ GameObject:
   m_Component:
   - component: {fileID: 513680083}
   - component: {fileID: 513680084}
+  - component: {fileID: 513680085}
   m_Layer: 0
   m_Name: Lantern_1
   m_TagString: Untagged
@@ -110850,7 +111349,7 @@ Transform:
   m_GameObject: {fileID: 513680082}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -75.5, y: -48.9, z: 0}
+  m_LocalPosition: {x: -75.5, y: -48, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -110915,6 +111414,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &513680085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513680082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: 5f625f9e428828b43a3bb6cdc642b888, type: 2}
+  furnitureId: decor_Lantern_1
+  anchor: {x: -76, y: -48}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &515944777
 GameObject:
   m_ObjectHideFlags: 0
@@ -257087,6 +257605,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   destination: {fileID: 678845560}
   destinationCameraBounds: {fileID: 730848236}
+  arriveAtDoor: 1
+  arrivalGap: 0.1
+  pairedDoorDistance: 3
   blockedWhileServing: 1
   blockedMessage: You can't leave while the shop is open.
   openSound: {fileID: 8300000, guid: b45a2b02635215941885cfd657ce1339, type: 3}
@@ -257867,6 +258388,7 @@ GameObject:
   m_Component:
   - component: {fileID: 536550180}
   - component: {fileID: 536550181}
+  - component: {fileID: 536550182}
   m_Layer: 0
   m_Name: Window_1
   m_TagString: Untagged
@@ -257883,7 +258405,7 @@ Transform:
   m_GameObject: {fileID: 536550179}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -68.5, y: -49.7, z: 0}
+  m_LocalPosition: {x: -68, y: -47.8125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -257948,6 +258470,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &536550182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 536550179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: b4f7bb108206aa743b1a55b0425cfc47, type: 2}
+  furnitureId: decor_Window_1
+  anchor: {x: -69, y: -48}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &539799524
 GameObject:
   m_ObjectHideFlags: 0
@@ -262958,40 +263499,10 @@ MonoBehaviour:
   groundTilemap: {fileID: 526065856}
   obstaclesTilemap: {fileID: 797711067}
   detailTilemap: {fileID: 465171893}
-  shopWallDecor:
-  - {fileID: 1298111960}
-  - {fileID: 1974554321}
-  - {fileID: 513680083}
-  - {fileID: 536550180}
-  - {fileID: 1712053179}
-  shopWallDecorBase:
-  - {x: -77.7, y: -49}
-  - {x: -71.7, y: -49}
-  - {x: -75.5, y: -48.9}
-  - {x: -68.5, y: -49.7}
-  - {x: -66, y: -49.4}
+  shopWallDecor: []
+  shopWallDecorBase: []
   shopWallRaise: 00000000010000000200000003000000
-  shopWallDecorOffsets:
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 1
-  - 1
-  - 1
-  - 1
-  - 1
-  - 3
-  - 3
-  - 3
-  - 3
-  - 3
-  - 5
-  - 7
-  - 7
-  - 7
-  - 7
+  shopWallDecorOffsets: []
   frontDoorParts:
   - {fileID: 165956776}
   - {fileID: 1468633119}
@@ -265302,6 +265813,7 @@ MonoBehaviour:
   furnitureId: decor_CoatRack_1
   anchor: {x: -78, y: -60}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &647765990
@@ -266548,6 +267060,11 @@ Transform:
   - {fileID: 2120544636}
   - {fileID: 830183629}
   - {fileID: 155265450}
+  - {fileID: 513337928}
+  - {fileID: 1062651648}
+  - {fileID: 57525764}
+  - {fileID: 275319029}
+  - {fileID: 1515152391}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &661659233
@@ -269328,37 +269845,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConstructionUI
   playerController: {fileID: 437229925}
-  windowRoot: {fileID: 1620382087}
-  titleText: {fileID: 1460090882}
-  levelText: {fileID: 1789994344}
-  reputationFill: {fileID: 253121468}
-  reputationText: {fileID: 1438880680}
-  costText: {fileID: 369441035}
-  timeText: {fileID: 1962170085}
-  unlockText: {fileID: 1187598522}
-  statusText: {fileID: 1251635714}
-  hireButton: {fileID: 1476874904}
-  closeButton: {fileID: 1421548689}
-  confirmPanel: {fileID: 1762911265}
-  confirmText: {fileID: 403792508}
-  yesButton: {fileID: 176456301}
-  noButton: {fileID: 1213198464}
   pauseClockWhileOpen: 1
-  titleFormat: Builder
-  levelFormat: "Shop Level {0} \u2192 {1}"
-  reputationFormat: Reputation  {0:N0} / {1:N0}
-  costFormat: Cost  {0}  (you have {1})
-  timeFormat: Time  {0} day(s)
-  unlockFormat: Unlocks  {0}
-  buildingFormat: "Under construction: {0} \xB7 {1} day(s) left"
-  maxLevelMessage: Your shop is fully upgraded.
+  windowSize: {x: 920, y: 600}
+  windowOffset: {x: 0, y: 30}
+  scrollPadding: 10
+  repeatDelay: 0.35
+  repeatInterval: 0.12
+  shopIcon: {fileID: 0}
+  bedroomIcon: {fileID: 0}
+  windowTitle: Builder
+  shopTitle: Shop Upgrade
+  bedroomTitle: Bedroom Expansion
+  nextLevelFormat: "Level {0} \u2192 {1}"
+  maxLevelFormat: Level {0}
+  shopMaxText: Your restaurant is as grand as it gets.
+  bedroomMaxText: Your bedroom is as roomy as it gets. Time to decorate!
   readyMessage: Ready to build!
-  confirmFormat: '{0} for {1}?
+  hireLabel: Hire
+  completeLabel: Complete
+  closeLabel: Close
+  confirmMessageFormat: '{0} for {1}?
 
-    It will take {2} day(s).'
-  startedFormat: The builder will get to work. Ready in {0} day(s)!
-  okColor: {r: 0.78, g: 0.95, b: 0.6, a: 1}
-  problemColor: {r: 1, g: 0.74, b: 0.62, a: 1}
+    <size=70%>The builder starts tomorrow
+    and needs {2}.</size>'
+  hiredFormat: Deal! The builder will start tomorrow. It takes {0}.
 --- !u!1 &700792040
 GameObject:
   m_ObjectHideFlags: 0
@@ -298338,6 +298848,7 @@ MonoBehaviour:
   furnitureId: decor_RugBlue_1
   anchor: {x: -88, y: -57}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &738363741
@@ -352530,6 +353041,7 @@ GameObject:
   m_Component:
   - component: {fileID: 830183629}
   - component: {fileID: 830183630}
+  - component: {fileID: 830183631}
   m_Layer: 0
   m_Name: PaintingHill_1
   m_TagString: Untagged
@@ -352546,7 +353058,7 @@ Transform:
   m_GameObject: {fileID: 830183628}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -83.2, y: -49.4, z: 0}
+  m_LocalPosition: {x: -85.5, y: -48.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -352611,6 +353123,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &830183631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830183628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: 248e9dd3d525bb34f995a9ffe09f8c92, type: 2}
+  furnitureId: decor_PaintingHill_1
+  anchor: {x: -86, y: -48}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -354160,6 +354691,7 @@ MonoBehaviour:
   furnitureId: decor_Plant_2
   anchor: {x: -66, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &857990362
@@ -355753,7 +356285,7 @@ Transform:
   m_GameObject: {fileID: 884181214}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -84, y: -51, z: -0.051000003}
+  m_LocalPosition: {x: -83, y: -51, z: -0.051000003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -355878,8 +356410,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
   data: {fileID: 11400000, guid: bb5ddad7b0e59ea4ba40d86a8aaa1785, type: 2}
   furnitureId: decor_Wardrobe_1
-  anchor: {x: -85, y: -51}
+  anchor: {x: -84, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &885893640
@@ -361522,6 +362055,7 @@ MonoBehaviour:
   furnitureId: fixed_Table_2Seats
   anchor: {x: -78, y: -55}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &978118938
@@ -366742,6 +367276,164 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1062651647
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1062651648}
+  - component: {fileID: 1062651651}
+  - component: {fileID: 1062651650}
+  - component: {fileID: 1062651649}
+  m_Layer: 0
+  m_Name: HomeTable_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1062651648
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062651647}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -86, y: -56, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 661456808}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1062651649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062651647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: 6a41919d9027e8d4f8469ada3463669c, type: 2}
+  furnitureId: decor_HomeTable_1
+  anchor: {x: -87, y: -56}
+  rotation: 0
+  bagInOldSaves: 1
+  followers: []
+  followerOffsets: []
+--- !u!61 &1062651650
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062651647}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.45}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0}
+    oldSize: {x: 1.75, y: 1.5}
+    newSize: {x: 1.75, y: 1.5}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.9, y: 0.9}
+  m_EdgeRadius: 0
+--- !u!212 &1062651651
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062651647}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 5
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 6fd8f8c35d4a10948848f382a76562d5, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1.75, y: 1.5}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 1
 --- !u!1 &1064165661
 GameObject:
   m_ObjectHideFlags: 0
@@ -369281,7 +369973,7 @@ Transform:
   m_GameObject: {fileID: 1100677446}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -89, y: -52, z: 0}
+  m_LocalPosition: {x: -89, y: -51, z: 0}
   m_LocalScale: {x: 1, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -369318,8 +370010,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
   data: {fileID: 11400000, guid: 5ff3b02b2f9fa384d908bf9d67a299d0, type: 2}
   furnitureId: fixed_Bed
-  anchor: {x: -90, y: -53}
+  anchor: {x: -90, y: -52}
   rotation: 0
+  bagInOldSaves: 0
   followers:
   - {fileID: 374155711}
   followerOffsets:
@@ -502470,6 +503163,7 @@ MonoBehaviour:
   furnitureId: decor_RugRed_1
   anchor: {x: -79, y: -56}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1274148112
@@ -504079,6 +504773,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1298111960}
   - component: {fileID: 1298111961}
+  - component: {fileID: 1298111962}
   m_Layer: 0
   m_Name: WallShelf_1
   m_TagString: Untagged
@@ -504095,7 +504790,7 @@ Transform:
   m_GameObject: {fileID: 1298111959}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -77.7, y: -49, z: 0}
+  m_LocalPosition: {x: -78, y: -48, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -504160,6 +504855,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1298111962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1298111959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: bd5922f58850b24418d477baa307dc32, type: 2}
+  furnitureId: decor_WallShelf_1
+  anchor: {x: -79, y: -48}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &1298261857
 GameObject:
   m_ObjectHideFlags: 0
@@ -505144,7 +505858,7 @@ MonoBehaviour:
   minusButton: {fileID: 440801668}
   plusButton: {fileID: 548029310}
   removeButton: {fileID: 1468887629}
-  emptyFormat: "Slot {0} \u2014 pick a recipe on the right"
+  freeSlotFormat: 'Slot {0} is free: pick a recipe on the right'
 --- !u!114 &1304691972
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -505681,6 +506395,7 @@ MonoBehaviour:
   furnitureId: fixed_Stove
   anchor: {x: -74, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1315495486
@@ -507462,6 +508177,7 @@ MonoBehaviour:
   furnitureId: decor_Plant_3
   anchor: {x: -80, y: -60}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1348969489
@@ -517133,6 +517849,7 @@ MonoBehaviour:
   furnitureId: decor_Plant_5
   anchor: {x: -83, y: -58}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1508876323
@@ -517145,6 +517862,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1508876324}
   - component: {fileID: 1508876325}
+  - component: {fileID: 1508876326}
   m_Layer: 0
   m_Name: WindowBlue_1
   m_TagString: Untagged
@@ -517161,7 +517879,7 @@ Transform:
   m_GameObject: {fileID: 1508876323}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -88.5, y: -49.7, z: 0}
+  m_LocalPosition: {x: -89, y: -48.8125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -517226,6 +517944,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1508876326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508876323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: 0c60dacd4ef20444abc2ac90ca931457, type: 2}
+  furnitureId: decor_WindowBlue_1
+  anchor: {x: -90, y: -49}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &1508885389
 GameObject:
   m_ObjectHideFlags: 0
@@ -518095,6 +518832,117 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1515152390
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1515152391}
+  - component: {fileID: 1515152393}
+  - component: {fileID: 1515152392}
+  m_Layer: 0
+  m_Name: WallShelf_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1515152391
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515152390}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -83, y: -48, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 661456808}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1515152392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515152390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: bd5922f58850b24418d477baa307dc32, type: 2}
+  furnitureId: decor_WallShelf_3
+  anchor: {x: -84, y: -48}
+  rotation: 0
+  bagInOldSaves: 1
+  followers: []
+  followerOffsets: []
+--- !u!212 &1515152393
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515152390}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -4
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 8af62b5c30d165b4c8d6e604f972b4fa, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.25, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 1
 --- !u!1 &1515376981
 GameObject:
   m_ObjectHideFlags: 0
@@ -518162,7 +519010,9 @@ MonoBehaviour:
   addOneFormat: Add {0}
   addManyFormat: Add {0} more types
   addDishesLabel: Add dishes
-  slotHeaderFormat: Menu {0}/{1}
+  slotHeaderLabel: Menu
+  freeSlotsFormat: '{0} {1} free'
+  freeReminderFormat: '{0} {1} still free'
   needsRowHeight: 30
 --- !u!1 &1515861520
 GameObject:
@@ -520018,8 +520868,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
   data: {fileID: 11400000, guid: 565e822f139d0774f988dab423a48480, type: 2}
   furnitureId: fixed_MailDesk
-  anchor: {x: -87, y: -51}
+  anchor: {x: -83, y: -54}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1543429279
@@ -522413,7 +523264,7 @@ MonoBehaviour:
   itemTemplate: {fileID: 2048146961}
   emptyText: {fileID: 1439666910}
   cancelButton: {fileID: 608868178}
-  emptyMessage: Nothing you can cook with what's in your bag.
+  noRecipesMessage: You don't know any recipes yet.
   oldHintText: {fileID: 0}
   listTopRaise: 20
   hintRowHeight: 32
@@ -524683,6 +525534,7 @@ MonoBehaviour:
   furnitureId: decor_Plant_4
   anchor: {x: -66, y: -60}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1635975597
@@ -529645,6 +530497,7 @@ MonoBehaviour:
   furnitureId: decor_Sink_1
   anchor: {x: -79, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1709875574
@@ -529899,6 +530752,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1712053179}
   - component: {fileID: 1712053180}
+  - component: {fileID: 1712053181}
   m_Layer: 0
   m_Name: PaintingSea_1
   m_TagString: Untagged
@@ -529915,7 +530769,7 @@ Transform:
   m_GameObject: {fileID: 1712053178}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -66, y: -49.4, z: 0}
+  m_LocalPosition: {x: -66, y: -48.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -529980,6 +530834,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1712053181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712053178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: 5fbd9d282186bab44b7bace035a766dc, type: 2}
+  furnitureId: decor_PaintingSea_1
+  anchor: {x: -67, y: -48}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &1713389693
 GameObject:
   m_ObjectHideFlags: 0
@@ -535101,8 +535974,6 @@ MonoBehaviour:
   hideUndiscovered: 1
   startingTab: 0
   unavailableMessage: You can't open your bag right now.
-  emptyTabMessage: Nothing here yet.
-  emptyCraftingMessage: No crafting recipes yet.
   showQualityTooltip: 1
   tooltipOffset: {x: 24, y: -24}
   tooltipFontSize: 22
@@ -538037,7 +538908,7 @@ Transform:
   m_GameObject: {fileID: 1829066778}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -87.5, y: -51, z: -0.051000003}
+  m_LocalPosition: {x: -81.5, y: -51, z: -0.051000003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -538162,8 +539033,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
   data: {fileID: 11400000, guid: 42d02bdb7112ae24ebfe3802271e47c8, type: 2}
   furnitureId: decor_SideTable_1
-  anchor: {x: -88, y: -51}
+  anchor: {x: -82, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1829082125
@@ -543307,6 +544179,7 @@ MonoBehaviour:
   furnitureId: fixed_Table_2Seats_1
   anchor: {x: -70, y: -55}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1889109490
@@ -547209,6 +548082,7 @@ MonoBehaviour:
   furnitureId: decor_RugGreen_1
   anchor: {x: -73, y: -60}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &1958256177
@@ -548768,6 +549642,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1974554321}
   - component: {fileID: 1974554322}
+  - component: {fileID: 1974554323}
   m_Layer: 0
   m_Name: WallShelf_2
   m_TagString: Untagged
@@ -548784,7 +549659,7 @@ Transform:
   m_GameObject: {fileID: 1974554320}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -71.7, y: -49, z: 0}
+  m_LocalPosition: {x: -72, y: -48, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -548849,6 +549724,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1974554323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974554320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: bd5922f58850b24418d477baa307dc32, type: 2}
+  furnitureId: decor_WallShelf_2
+  anchor: {x: -73, y: -48}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &1974829804
 GameObject:
   m_ObjectHideFlags: 0
@@ -550938,6 +551832,7 @@ MonoBehaviour:
   furnitureId: fixed_ShopCounter
   anchor: {x: -76, y: -51}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &2018935255
@@ -552945,6 +553840,10 @@ MonoBehaviour:
   choiceFormat: '{0} x{1}'
   usingLabel: Using
   selectedFrameColor: {r: 0.949, g: 0.757, b: 0.306, a: 1}
+  notEnoughText: Not enough ingredients
+  dimRowColor: {r: 0.918, g: 0.859, b: 0.741, a: 1}
+  dimNameColor: {r: 0.553, g: 0.467, b: 0.365, a: 1}
+  dimInfoColor: {r: 0.584, g: 0.498, b: 0.4, a: 1}
 --- !u!114 &2048146962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -553112,6 +554011,8 @@ MonoBehaviour:
   shiftAmount: 10
   emptyIngredientsMessage: Nothing to sell here.
   emptyDishesMessage: No dishes to sell. Cook some first!
+  emptyOtherMessage: Nothing else to sell.
+  otherTabLabel: Other
   hintFormat: "Click = {0} all   \xB7   Right-click = {0} 1   \xB7   Shift + right-click
     = {0} 10"
 --- !u!1 &2050945243
@@ -555042,6 +555943,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b98428b754d48ba438f030a7d4b448b5, type: 2}
   - {fileID: 11400000, guid: d7950610b087d134a84266799dcd3e46, type: 2}
   - {fileID: 11400000, guid: 49aad9de07bed4b4da1556846f8356ba, type: 2}
+  wallTiles:
+  - {fileID: 11400000, guid: 783b999ae8208bb49be9b570f011bf80, type: 2}
+  - {fileID: 11400000, guid: d13fc520f59341d4182416b592db28e8, type: 2}
   entryPoints:
   - {fileID: 1468633119}
   - {fileID: 678845560}
@@ -555059,6 +555963,11 @@ MonoBehaviour:
   bedSideMessage: The bed needs a free space on its left or right side.
   bagFullMessage: Your bag can't hold another {0}.
   noPieceMessage: No {0} left to place.
+  hangOnWallMessage: Hang this on a wall.
+  flatWallMessage: This needs a flat stretch of wall.
+  wallPieceReturnedFormat: No room on the new wall for the {0}. It's back in your
+    bag.
+  newFurnitureFormat: 'New furniture in your bag: {0}'
   wakePointRaise: 0.5
   sortWithPlayer: 1
   worldObjectOrder: 5
@@ -555992,6 +556901,7 @@ MonoBehaviour:
   furnitureId: decor_RugRed_2
   anchor: {x: -71, y: -56}
   rotation: 0
+  bagInOldSaves: 0
   followers: []
   followerOffsets: []
 --- !u!1 &2108272550
@@ -557286,6 +558196,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2120544636}
   - component: {fileID: 2120544637}
+  - component: {fileID: 2120544638}
   m_Layer: 0
   m_Name: Lantern_2
   m_TagString: Untagged
@@ -557302,7 +558213,7 @@ Transform:
   m_GameObject: {fileID: 2120544635}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -85.5, y: -48.9, z: 0}
+  m_LocalPosition: {x: -87.5, y: -49, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -557367,6 +558278,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &2120544638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120544635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42afe27383d1c7943b2188f17c12d6f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedFurniture
+  data: {fileID: 11400000, guid: 5f625f9e428828b43a3bb6cdc642b888, type: 2}
+  furnitureId: decor_Lantern_2
+  anchor: {x: -88, y: -49}
+  rotation: 0
+  bagInOldSaves: 0
+  followers: []
+  followerOffsets: []
 --- !u!1 &2123441266
 GameObject:
   m_ObjectHideFlags: 0

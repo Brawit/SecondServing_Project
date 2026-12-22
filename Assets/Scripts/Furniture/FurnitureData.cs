@@ -28,6 +28,9 @@ public class FurnitureData : ItemData
     [Tooltip("กันทางเดิน (ไม่ติ๊ก = ของแบนบนพื้น เช่น พรม เดินทับได้ และวางของอื่นทับได้)")]
     public bool blocksMovement = true;
 
+    [Tooltip("[แขวนผนัง 22 ธ.ค.] ของแขวนผนัง (หน้าต่าง ภาพ ชั้นวาง โคม) แขวนได้เฉพาะช่องหน้าผนัง ไม่กันทาง / ขนาด = กว้าง x สูงบนผนัง / ต้องไม่ติ๊ก Blocks Movement")]
+    public bool hangsOnWall;
+
     [Tooltip("หมุนได้ (กด R ตอนถือ) ต้องมีภาพช่อง 1 ใน Rotation Sprites")]
     public bool rotatable;
 
@@ -60,6 +63,12 @@ public class FurnitureData : ItemData
     public bool IsEssential =>
         role == FurnitureRole.Stove || role == FurnitureRole.ShopCounter ||
         role == FurnitureRole.Bed || role == FurnitureRole.MailDesk;
+
+    // [แขวนผนัง] อยู่ชั้นเดียวกันไหม (ชั้นเดียวกัน = วางทับกันไม่ได้): ของกันทาง / ของแบนบนพื้น / ของแขวนผนัง
+    public bool SharesLayerWith(FurnitureData other)
+    {
+        return other != null && hangsOnWall == other.hangsOnWall && (hangsOnWall || blocksMovement == other.blocksMovement);
+    }
 
     // ขนาดตามทิศ (หมุน = สลับกว้างกับลึก)
     public Vector2Int GetSize(int rotation)

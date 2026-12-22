@@ -21,6 +21,10 @@ public class PlacedFurniture : MonoBehaviour
     [Tooltip("ทิศ 0 = ปกติ, 1 = หมุน 90 องศา")]
     [SerializeField] private int rotation;
 
+    [Header("Old Saves")]
+    [Tooltip("[บ้านเริ่มต้น 22 ธ.ค.] ชิ้นที่เพิ่มมาทีหลัง: โหลดเซฟเก่าที่ไม่มีชิ้นนี้ = เข้ากระเป๋าให้ผู้เล่นวางเอง (ไม่วางทับของที่จัดไว้)")]
+    [SerializeField] private bool bagInOldSaves;
+
     [Header("Followers")]
     [Tooltip("วัตถุที่ย้ายตามชิ้นนี้ (เช่น BedWakePoint)")]
     [SerializeField] private Transform[] followers = new Transform[0];
@@ -36,6 +40,7 @@ public class PlacedFurniture : MonoBehaviour
     public Vector2Int Anchor => anchor;
     public int Rotation => rotation;
     public bool IsPlaced => gameObject.activeSelf;
+    public bool BagInOldSaves => bagInOldSaves;
     public Vector2Int Size => data != null ? data.GetSize(rotation) : Vector2Int.one;
     public RectInt Footprint => new RectInt(anchor, Size);
 
@@ -78,6 +83,15 @@ public class PlacedFurniture : MonoBehaviour
     {
         Vector2Int s = furnitureData.GetSize(rot);
         float x = cell.x + s.x * 0.5f;
+
+        // [แขวนผนัง 22 ธ.ค.] กลางภาพอยู่กลางพื้นที่บนผนังเสมอ (ไม่ขึ้นกับจุดหมุนของภาพ)
+        if (furnitureData.hangsOnWall)
+        {
+            Sprite sprite = furnitureData.GetSprite(rot);
+            Vector3 spriteCenter = sprite != null ? sprite.bounds.center : Vector3.zero;
+            return new Vector3(x - spriteCenter.x, cell.y + s.y * 0.5f - spriteCenter.y, z);
+        }
+
         float y = cell.y + (furnitureData.pivotAtCenter ? s.y * 0.5f : 0f);
         return new Vector3(x, y, z);
     }
@@ -148,7 +162,8 @@ public class PlacedFurniture : MonoBehaviour
             {
                 Vector2Int s = Size;
                 box.size = new Vector2(s.x - 0.1f, s.y - 0.1f);
-                box.offset = new Vector2(0f, data.pivotAtCenter ? 0f : s.y * 0.5f);
+                // [22 ธ.ค.] ขอบล่างของตัวกันทาง = จุดหมุนพอดี (เดิมสูงกว่า 0.05 ยืนชิดด้านหน้าแล้วถูกนับว่าอยู่หลังเฟอร์นิเจอร์)
+                box.offset = new Vector2(0f, data.pivotAtCenter ? 0f : s.y * 0.5f - 0.05f);
             }
         }
     }

@@ -10,6 +10,7 @@ using UnityEngine.InputSystem;
 // - [แก้ 12 ธ.ค. รอบ 4 ผู้ใช้] เก็บได้เฉพาะชิ้นที่อยู่ห่างตัวไม่เกิน 1 ช่อง (กันเผลอเก็บ)
 // - ของที่ถืออยู่ติดเมาส์โดยให้กลางชิ้นอยู่ใกล้เมาส์ที่สุด (ขึ้น/ลง/ซ้าย/ขวา ระยะเท่ากัน)
 // - วางชิ้นสุดท้ายแล้ว = เอาออกจากช่อง Hotbar
+// - [แขวนผนัง 22 ธ.ค.] ของแขวนผนังใช้ปุ่มเดิม ชี้ที่หน้าผนังแล้วคลิกซ้าย / เก็บ = ยืนใต้ชิ้นนั้นใกล้ผนังแล้วคลิกซ้าย
 // - ถืออาวุธหรือเครื่องมือ = คลิกซ้ายเป็นการโจมตี/ใช้เครื่องมือตามเดิม (ไม่เก็บเฟอร์นิเจอร์)
 // - คลิกขวา / E ที่เตา เคาน์เตอร์ เตียง โต๊ะคอม = ใช้งานตามเดิม
 // - ไม่ต้องวางในฉาก: ถ้าผู้เล่นยังไม่มีคอมโพเนนต์นี้ จะเพิ่มให้เองตอนเริ่มเกม (มี FurnitureManager ในฉากเท่านั้น)
@@ -22,6 +23,9 @@ public class FurnitureController : MonoBehaviour
 
     [Tooltip("[12 ธ.ค. รอบ 4 ผู้ใช้] เก็บเฟอร์นิเจอร์ได้เมื่อชิ้นนั้นอยู่ห่างตัวไม่เกินกี่ช่อง (1 = 8 ช่องรอบตัว เหมือนเก็บของทั่วไป) / การวางยังใช้ระยะด้านบน")]
     [Min(0)] [SerializeField] private int pickUpReachCells = 1;
+
+    [Tooltip("[แขวนผนัง 22 ธ.ค.] เก็บของแขวนผนังได้เมื่อมีช่องว่างระหว่างตัวผู้เล่นกับผนังไม่เกินกี่ช่อง (ในร้าน ตู้และเตาอยู่ห่างผนัง 1 ช่อง จึงต้องเผื่อ) / แนวนอนใช้ Pick Up Reach Cells")]
+    [Min(0)] [SerializeField] private int wallGapCells = 2;
 
     [Header("Hotbar")]
     [Tooltip("วางชิ้นสุดท้ายแล้ว เอาเฟอร์นิเจอร์ออกจากช่อง Hotbar")]
@@ -165,7 +169,11 @@ public class FurnitureController : MonoBehaviour
         if (piece != null)
         {
             // [12 ธ.ค. รอบ 4] ต้องยืนใกล้ก่อนถึงจะเก็บได้ (กันเผลอเก็บ)
-            if (!IsInPickUpReach(piece, playerCell))
+            // [แขวนผนัง] ของแขวนอยู่สูงกว่าพื้น จึงนับระยะจากโคนผนังแทน
+            bool inReach = piece.Data.hangsOnWall
+                ? manager.IsInWallReach(piece, playerCell, pickUpReachCells, wallGapCells)
+                : IsInPickUpReach(piece, playerCell);
+            if (!inReach)
             {
                 Warn(string.Format(tooFarFormat, piece.Data.itemName));
                 return;
@@ -375,7 +383,10 @@ public class FurnitureController : MonoBehaviour
 
         // ภาพทุกชิ้นมีจุดหมุนกลางขอบล่าง วางที่กลางขอบล่างของพื้นที่
         ghost.sprite = data.GetSprite(rotation);
-        ghost.transform.position = new Vector3(anchor.x + s.x * 0.5f, anchor.y, 0f);
+        // [แขวนผนัง] ของแขวน = ตำแหน่งเดียวกับตอนแขวนจริง (กลางพื้นที่บนผนัง)
+        ghost.transform.position = data.hangsOnWall
+            ? PlacedFurniture.PositionFor(data, anchor, rotation, 0f)
+            : new Vector3(anchor.x + s.x * 0.5f, anchor.y, 0f);
         ghost.color = new Color(1f, 1f, 1f, valid ? ghostAlpha : ghostAlpha * 0.6f);
     }
 

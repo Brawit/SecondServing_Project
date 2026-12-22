@@ -294,7 +294,9 @@ public static class ShopExpansionBuilder
         wingCollider.enabled = false;
 
         // ของในฉากที่เลื่อนตามเลเวล
-        Transform[] wallDecor = FindAll(ShopWallDecorNames, missing);
+        // [แขวนผนัง 22 ธ.ค.] ของที่แปลงเป็นเฟอร์นิเจอร์แล้ว = FurnitureManager เลื่อนให้ ไม่ผูกกลับเข้าระบบเลื่อนเก่า
+        Transform[] wallDecor = FindAll(ShopWallDecorNames, missing)
+            .Where(t => t != null && t.GetComponent<PlacedFurniture>() == null).ToArray();
         Transform[] doorParts = FindAll(BedroomDoorNames, missing);
         Transform[] rightParts = FindAll(OutsideRightNames, missing);
         Transform[] doorParts2 = FindAll(FrontDoorNames, missing);

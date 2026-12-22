@@ -10,6 +10,9 @@ using UnityEngine.Tilemaps;
 // - วางแล้วต้องไม่ทำให้ทางเดินจากประตูไปของจำเป็น ที่นั่งลูกค้า และประตูอีกบานถูกปิด (ที่เดินถึงได้อยู่แล้วต้องยังถึงได้)
 // - ห้ามเก็บ/วางระหว่างเปิดร้าน
 // - [แก้ 12 ธ.ค. รอบ 4] เตียง: จุดตื่น (Follower) อยู่ขวาของเตียงก่อน → ซ้าย / ซ้ายและขวาไม่ว่าง = วางไม่ได้
+// - [แขวนผนัง 22 ธ.ค.] ของแขวนผนัง (hangsOnWall) แขวนได้เฉพาะช่องที่มี tile หน้าผนัง (Wall Tiles) ทับกันเองไม่ได้ ไม่กันทาง
+//   ของกว้าง 2 ช่องขึ้นไปต้องอยู่บนผนังเรียบ (โคนผนังทุกคอลัมน์สูงเท่ากัน) ห้ามคร่อมมุมขั้นบันไดของร้านเลเวล 4
+//   ห้องขยายแล้วผนังเลื่อน = ของแขวนเลื่อนตามผนังของคอลัมน์นั้น (ShopExpansion เรียก CaptureWallHeights ก่อนทาห้อง + MoveWallPieces หลังทาห้อง)
 // ควรมีตัวเดียวในฉาก (สร้างโดย Tools > Second Serving > Setup Furniture)
 public class FurnitureManager : MonoBehaviour
 {
@@ -24,6 +27,9 @@ public class FurnitureManager : MonoBehaviour
 
     [Tooltip("tile พื้นที่วางเฟอร์นิเจอร์ได้ (พื้นในร้านและห้องนอน)")]
     [SerializeField] private TileBase[] floorTiles = new TileBase[0];
+
+    [Tooltip("[แขวนผนัง 22 ธ.ค.] tile หน้าผนังที่แขวนของได้ (World_IntWallShop, World_IntWallRoom) ตั้งโดย Setup Wall Furniture")]
+    [SerializeField] private TileBase[] wallTiles = new TileBase[0];
 
     [Header("Doors")]
     [Tooltip("จุดในห้องที่ผู้เล่นเดินเข้ามา (เช่น ShopEntryFront, ShopEntryBack) = จุดเริ่มเช็กทางเดิน และห้ามวางของกันทางทับ")]
@@ -52,6 +58,16 @@ public class FurnitureManager : MonoBehaviour
     [SerializeField] private string bagFullMessage = "Your bag can't hold another {0}.";
     [SerializeField] private string noPieceMessage = "No {0} left to place.";
 
+    [Tooltip("[แขวนผนัง] ข้อความตอนชี้ของแขวนผนังไปที่อื่นที่ไม่ใช่หน้าผนัง")]
+    [SerializeField] private string hangOnWallMessage = "Hang this on a wall.";
+    [Tooltip("[แขวนผนัง] ข้อความตอนของกว้างคร่อมมุมผนังขั้นบันได")]
+    [SerializeField] private string flatWallMessage = "This needs a flat stretch of wall.";
+    [Tooltip("[แขวนผนัง] ข้อความตอนห้องขยายแล้วชิ้นนั้นไม่มีที่ลง ({0} = ชื่อ)")]
+    [SerializeField] private string wallPieceReturnedFormat = "No room on the new wall for the {0}. It's back in your bag.";
+
+    [Tooltip("[บ้านเริ่มต้น] ข้อความตอนโหลดเซฟเก่าแล้วได้เฟอร์นิเจอร์ชุดใหม่เข้ากระเป๋า ({0} = รายชื่อ)")]
+    [SerializeField] private string newFurnitureFormat = "New furniture in your bag: {0}";
+
     [Header("Bed Wake Point")]
     [Tooltip("[13 ธ.ค. รอบ 5 ผู้ใช้] จุดตื่นข้างเตียงขยับขึ้นจากกลางช่องล่างสุดกี่ช่อง (ห่างปลายเตียงมากขึ้น)\n" +
              "0 = กลางช่องล่างสุดแบบเดิม / 0.5 = ครึ่งช่อง (เตียง 2 ช่อง = กลางความยาวเตียง) / ไม่เกินกลางช่องบนสุดของด้านนั้น")]
@@ -78,6 +94,16 @@ public class FurnitureManager : MonoBehaviour
     private readonly List<Vector2Int> seatBuffer = new List<Vector2Int>();
     private readonly List<Target> targetsBefore = new List<Target>();
     private readonly List<Target> targetsAfter = new List<Target>();
+
+    // [แขวนผนัง] หาโคนผนังขึ้น/ลงจากตำแหน่งที่อยากได้ไม่เกินกี่แถว
+    private const int WallSearchRows = 8;
+
+    // [แขวนผนัง] ความสูงจากโคนผนังของแต่ละชิ้น (จำก่อนทาห้องใหม่)
+    private readonly Dictionary<PlacedFurniture, int> wallHeights = new Dictionary<PlacedFurniture, int>();
+
+    // [แขวนผนัง] ระหว่างโหลดเซฟ: ชิ้นที่มีในเซฟอยู่ตำแหน่งของเลเวลนั้นแล้ว ห้ามเลื่อนตามผนังซ้ำ
+    private readonly HashSet<PlacedFurniture> restoredPieces = new HashSet<PlacedFurniture>();
+    private bool isRestoring;
 
     // เป้าหมายที่ต้องเดินถึง (ช่องใดช่องหนึ่งในรายการ)
     private class Target
@@ -309,6 +335,27 @@ public class FurnitureManager : MonoBehaviour
 
         RectInt rect = new RectInt(cell, data.GetSize(rotation));
 
+        // [แขวนผนัง] ทุกช่องต้องเป็นหน้าผนัง + ไม่ทับของแขวนชิ้นอื่น (ไม่กันทาง จึงไม่เช็กประตู ผู้เล่น และทางเดิน)
+        if (data.hangsOnWall)
+        {
+            if (!IsAllWall(rect))
+            {
+                reason = hangOnWallMessage;
+                return false;
+            }
+            if (!IsFlatWall(rect))
+            {
+                reason = flatWallMessage;
+                return false;
+            }
+            if (OverlapsWallPiece(rect, null))
+            {
+                reason = occupiedMessage;
+                return false;
+            }
+            return true;
+        }
+
         // 1) ทุกช่องต้องเป็นพื้นในบ้าน ไม่มีผนัง
         foreach (Vector2Int c in rect.allPositionsWithin)
         {
@@ -322,7 +369,7 @@ public class FurnitureManager : MonoBehaviour
         // 2) ไม่ทับของอื่นในชั้นเดียวกัน (กันทาง/แบน)
         foreach (PlacedFurniture other in pieces)
         {
-            if (other == null || !other.IsPlaced || other.Data.blocksMovement != data.blocksMovement)
+            if (other == null || !other.IsPlaced || !data.SharesLayerWith(other.Data))
             {
                 continue;
             }
@@ -491,6 +538,357 @@ public class FurnitureManager : MonoBehaviour
 
         TileBase tile = groundTilemap.GetTile(c);
         return tile != null && Array.IndexOf(floorTiles, tile) >= 0;
+    }
+
+    // ---------- [แขวนผนัง 22 ธ.ค.] ----------
+
+    // ช่องนี้เป็นหน้าผนังที่แขวนของได้ไหม
+    public bool IsWall(Vector2Int cell)
+    {
+        if (obstaclesTilemap == null || wallTiles == null)
+        {
+            return false;
+        }
+
+        TileBase tile = obstaclesTilemap.GetTile(new Vector3Int(cell.x, cell.y, 0));
+        return tile != null && Array.IndexOf(wallTiles, tile) >= 0;
+    }
+
+    private bool IsAllWall(RectInt rect)
+    {
+        foreach (Vector2Int c in rect.allPositionsWithin)
+        {
+            if (!IsWall(c))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // [22 ธ.ค. ผู้ใช้] ผนังเรียบไหม: โคนผนังทุกคอลัมน์ใต้ชิ้นนี้สูงเท่ากัน (กว้าง 1 ช่อง = เรียบเสมอ แขวนที่มุมได้)
+    private bool IsFlatWall(RectInt rect)
+    {
+        if (rect.width < 2)
+        {
+            return true;
+        }
+
+        if (!TryGetWallBottom(new Vector2Int(rect.xMin, rect.yMin), out int first))
+        {
+            return false;
+        }
+        for (int x = rect.xMin + 1; x < rect.xMax; x++)
+        {
+            if (!TryGetWallBottom(new Vector2Int(x, rect.yMin), out int bottom) || bottom != first)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // ทับของแขวนที่แขวนอยู่ไหม (ignore = ชิ้นที่ยังไม่ต้องนับ เช่น ชิ้นที่กำลังรอหาที่ลง)
+    private bool OverlapsWallPiece(RectInt rect, HashSet<PlacedFurniture> ignore)
+    {
+        foreach (PlacedFurniture other in pieces)
+        {
+            if (other == null || !other.IsPlaced || !other.Data.hangsOnWall || (ignore != null && ignore.Contains(other)))
+            {
+                continue;
+            }
+            if (other.Footprint.Overlaps(rect))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // แถวล่างสุดของผนังที่ช่องนี้อยู่ (ช่องนี้ไม่ใช่ผนัง = false)
+    private bool TryGetWallBottom(Vector2Int cell, out int bottom)
+    {
+        bottom = cell.y;
+        if (!IsWall(cell))
+        {
+            return false;
+        }
+
+        while (IsWall(new Vector2Int(cell.x, bottom - 1)))
+        {
+            bottom--;
+        }
+        return true;
+    }
+
+    // แถวล่างสุดของผนังบนสุดในคอลัมน์ x ของกรอบห้องนี้
+    private bool TryFindWallBottom(int x, RectInt area, out int bottom)
+    {
+        for (int y = area.yMax - 1; y >= area.yMin; y--)
+        {
+            if (IsWall(new Vector2Int(x, y)))
+            {
+                return TryGetWallBottom(new Vector2Int(x, y), out bottom);
+            }
+        }
+
+        bottom = 0;
+        return false;
+    }
+
+    // ผู้เล่นยืนใกล้พอจะเก็บของแขวนชิ้นนี้ไหม: แนวนอนห่างไม่เกิน sideCells / มีช่องว่างระหว่างตัวกับผนังไม่เกิน gapCells
+    public bool IsInWallReach(PlacedFurniture piece, Vector2Int playerCell, int sideCells, int gapCells)
+    {
+        if (piece == null)
+        {
+            return false;
+        }
+
+        RectInt rect = piece.Footprint;
+        int nearestX = Mathf.Clamp(playerCell.x, rect.xMin, rect.xMax - 1);
+        if (Mathf.Abs(nearestX - playerCell.x) > sideCells)
+        {
+            return false;
+        }
+
+        // ไม่เจอผนังใต้ชิ้นนี้ (ไม่ควรเกิด) = นับจากขอบล่างของชิ้น จะได้ยังเก็บได้
+        if (!TryGetWallBottom(new Vector2Int(nearestX, rect.yMin), out int bottom))
+        {
+            bottom = rect.yMin;
+        }
+        return playerCell.y <= bottom && playerCell.y >= bottom - 1 - gapCells;
+    }
+
+    // ก่อนทาห้องใหม่: จำความสูงจากโคนผนังของของแขวนทุกชิ้นในกรอบห้องนี้
+    public void CaptureWallHeights(RectInt area)
+    {
+        wallHeights.Clear();
+        foreach (PlacedFurniture piece in pieces)
+        {
+            if (piece == null || !piece.IsPlaced || !piece.Data.hangsOnWall || !area.Contains(piece.Anchor))
+            {
+                continue;
+            }
+            if (isRestoring && restoredPieces.Contains(piece))
+            {
+                continue;
+            }
+            if (TryGetWallBottom(piece.Anchor, out int bottom))
+            {
+                wallHeights[piece] = piece.Anchor.y - bottom;
+            }
+        }
+    }
+
+    // หลังทาห้องใหม่: เลื่อนของแขวนไปความสูงเดิมบนผนังใหม่ → ลงไม่ได้ (เช่น คร่อมมุมขั้นบันได) = ที่ว่างใกล้สุดบนผนังเดียวกัน → ไม่มีที่ = เข้ากระเป๋า
+    public void MoveWallPieces(RectInt area, Inventory inventory)
+    {
+        if (wallHeights.Count == 0)
+        {
+            return;
+        }
+
+        Dictionary<PlacedFurniture, Vector2Int> targets = new Dictionary<PlacedFurniture, Vector2Int>();
+        foreach (KeyValuePair<PlacedFurniture, int> pair in wallHeights)
+        {
+            Vector2Int anchor = pair.Key.Anchor;
+            targets[pair.Key] = TryFindWallBottom(anchor.x, area, out int bottom)
+                ? new Vector2Int(anchor.x, bottom + pair.Value)
+                : anchor;
+        }
+        wallHeights.Clear();
+        SettleWallPieces(targets, inventory);
+    }
+
+    // หาที่ลงให้ของแขวนตามตำแหน่งที่อยากได้
+    private void SettleWallPieces(Dictionary<PlacedFurniture, Vector2Int> targets, Inventory inventory)
+    {
+        // ชิ้นที่ยังไม่ได้ที่ลง = ไม่นับว่าขวางชิ้นอื่น
+        HashSet<PlacedFurniture> pending = new HashSet<PlacedFurniture>(targets.Keys);
+
+        // รอบ 1: ลงตำแหน่งที่อยากได้พอดีก่อนทุกชิ้น
+        foreach (KeyValuePair<PlacedFurniture, Vector2Int> pair in targets)
+        {
+            if (FitsOnWall(pair.Key, pair.Value, pending))
+            {
+                PutOnWall(pair.Key, pair.Value);
+                pending.Remove(pair.Key);
+            }
+        }
+
+        // รอบ 2: ชิ้นที่เหลือ หาที่ว่างใกล้สุดบนผนังเดียวกัน (ความสูงเดิมก่อน) / ไม่มีที่ = เข้ากระเป๋า
+        foreach (KeyValuePair<PlacedFurniture, Vector2Int> pair in targets)
+        {
+            if (!pending.Contains(pair.Key))
+            {
+                continue;
+            }
+
+            if (TryFindNearestWallSpot(pair.Key, pair.Value, pending, out Vector2Int spot))
+            {
+                PutOnWall(pair.Key, spot);
+            }
+            else
+            {
+                ReturnWallPieceToBag(pair.Key, inventory);
+            }
+            pending.Remove(pair.Key);
+        }
+    }
+
+    private bool FitsOnWall(PlacedFurniture piece, Vector2Int cell, HashSet<PlacedFurniture> pending)
+    {
+        RectInt rect = new RectInt(cell, piece.Size);
+        return IsAllWall(rect) && IsFlatWall(rect) && !OverlapsWallPiece(rect, pending);
+    }
+
+    // ที่ว่างใกล้ตำแหน่งที่อยากได้ที่สุด ไล่ไปซ้าย/ขวาตามผนังแผ่นเดียวกัน (ผนังขาดช่วง เช่น เสากั้นห้อง = หยุด ไม่ข้ามไปอีกห้อง)
+    private bool TryFindNearestWallSpot(PlacedFurniture piece, Vector2Int preferred, HashSet<PlacedFurniture> pending, out Vector2Int result)
+    {
+        result = preferred;
+
+        // โคนผนังของคอลัมน์ตั้งต้น (ตำแหน่งที่อยากได้อาจเลยขอบผนังไปเล็กน้อย)
+        if (!TryFindWallBottom(preferred.x, new RectInt(preferred.x, preferred.y - WallSearchRows, 1, WallSearchRows * 2 + 1), out int startBottom))
+        {
+            return false;
+        }
+
+        int height = preferred.y - startBottom;
+        int bestCost = int.MaxValue;
+        foreach (int direction in new[] { 1, -1 })
+        {
+            int bottom = startBottom;
+            for (int step = 0; step <= maxSearchCells; step++)
+            {
+                int x = preferred.x + step * direction;
+                if (step > 0 && !TryStepWall(x, ref bottom))
+                {
+                    break;
+                }
+
+                for (int y = bottom; IsWall(new Vector2Int(x, y)); y++)
+                {
+                    // เปลี่ยนความสูง 1 แถว นับเท่าขยับข้าง 2 ช่อง (รักษาแนวเดิมไว้ก่อน)
+                    int cost = step + Mathf.Abs(y - bottom - height) * 2;
+                    if (cost < bestCost && FitsOnWall(piece, new Vector2Int(x, y), pending))
+                    {
+                        bestCost = cost;
+                        result = new Vector2Int(x, y);
+                    }
+                }
+            }
+        }
+        return bestCost < int.MaxValue;
+    }
+
+    // ผนังของคอลัมน์ข้างๆ ต่อเนื่องกับคอลัมน์ก่อนหน้าไหม (โคนผนังต่างกันได้ไม่เกิน 1 แถว = มุมขั้นบันได)
+    private bool TryStepWall(int x, ref int bottom)
+    {
+        for (int y = bottom + 1; y >= bottom - 1; y--)
+        {
+            if (TryGetWallBottom(new Vector2Int(x, y), out int found) && Mathf.Abs(found - bottom) <= 1)
+            {
+                bottom = found;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void PutOnWall(PlacedFurniture piece, Vector2Int cell)
+    {
+        if (piece.Anchor == cell)
+        {
+            return;
+        }
+
+        if (verboseLog)
+        {
+            Debug.Log($"FurnitureManager: {piece.Data.itemName} ({piece.FurnitureId}) moved with the wall {piece.Anchor} -> {cell}.");
+        }
+        piece.ApplyPlacement(cell, piece.Rotation);
+    }
+
+    // กระเป๋าเต็ม / ไม่มีกระเป๋า = คงไว้ที่เดิม (ไม่ให้ของหาย)
+    private void ReturnWallPieceToBag(PlacedFurniture piece, Inventory inventory)
+    {
+        if (inventory == null || inventory.GetSpaceFor(piece.Data) < 1 || !inventory.AddItem(piece.Data, 1))
+        {
+            Debug.LogWarning($"FurnitureManager: No wall space and no bag space for {piece.Data.itemName} ({piece.FurnitureId}). Left where it was.", piece);
+            return;
+        }
+
+        piece.gameObject.SetActive(false);
+        NotificationUI.Post(string.Format(wallPieceReturnedFormat, piece.Data.itemName));
+        Debug.Log($"FurnitureManager: No wall space for {piece.Data.itemName} ({piece.FurnitureId}). Returned to the bag.");
+    }
+
+    // ShopExpansion เรียกหลังโหลดเซฟและทาห้องครบแล้ว: ของแขวนที่ไม่ได้อยู่บนผนัง (เช่น ผังห้องถูกแก้หลังเซฟ) หรือคร่อมมุมขั้นบันได (เซฟก่อนมีกฎผนังเรียบ) = หาที่ลงใหม่
+    public void FinishRestore(Inventory inventory)
+    {
+        if (isRestoring)
+        {
+            BagNewPieces(inventory);
+        }
+        isRestoring = false;
+        restoredPieces.Clear();
+
+        // ยังไม่ได้ตั้ง Wall Tiles (ยังไม่กด Setup Wall Furniture) = เช็กไม่ได้ ไม่แตะอะไร
+        if (wallTiles == null || wallTiles.Length == 0)
+        {
+            return;
+        }
+
+        Dictionary<PlacedFurniture, Vector2Int> lost = new Dictionary<PlacedFurniture, Vector2Int>();
+        foreach (PlacedFurniture piece in pieces)
+        {
+            if (piece != null && piece.IsPlaced && piece.Data.hangsOnWall &&
+                (!IsAllWall(piece.Footprint) || !IsFlatWall(piece.Footprint)))
+            {
+                lost[piece] = piece.Anchor;
+            }
+        }
+
+        if (lost.Count > 0)
+        {
+            SettleWallPieces(lost, inventory);
+            AfterChange();
+        }
+    }
+
+    // [บ้านเริ่มต้น 22 ธ.ค.] ชิ้นที่เพิ่มมาทีหลังและไม่มีในเซฟนี้ = เข้ากระเป๋า (เซฟครั้งต่อไปจำว่าอยู่ในกระเป๋า จึงได้ครั้งเดียว)
+    private void BagNewPieces(Inventory inventory)
+    {
+        List<string> names = new List<string>();
+        bool changed = false;
+        foreach (PlacedFurniture piece in pieces)
+        {
+            if (piece == null || !piece.IsPlaced || !piece.BagInOldSaves || restoredPieces.Contains(piece))
+            {
+                continue;
+            }
+
+            piece.gameObject.SetActive(false);
+            changed = true;
+            if (inventory == null || !inventory.AddItem(piece.Data, 1))
+            {
+                Debug.LogWarning($"FurnitureManager: Couldn't add new furniture {piece.Data.itemName} ({piece.FurnitureId}) to the bag.", piece);
+                continue;
+            }
+            names.Add(piece.Data.itemName);
+        }
+
+        if (names.Count > 0)
+        {
+            NotificationUI.Post(string.Format(newFurnitureFormat, string.Join(", ", names)));
+            Debug.Log($"FurnitureManager: Old save, new furniture went to the bag: {string.Join(", ", names)}.");
+        }
+        if (changed)
+        {
+            // ของชุดใหม่ออกจากพื้นแล้ว = คิดจุดตื่นข้างเตียงและทางเดินใหม่
+            FixAllFollowers();
+            AfterChange();
+        }
     }
 
     private bool CoversAny(RectInt rect, Transform[] points)
@@ -877,6 +1275,10 @@ public class FurnitureManager : MonoBehaviour
             return;
         }
 
+        // [แขวนผนัง] ชิ้นที่ไม่มีในเซฟ (เซฟก่อนมีระบบแขวน) จะเลื่อนจากผนังเลเวล 1 ไปผนังปัจจุบันเองตอนทาห้อง / จบที่ FinishRestore
+        isRestoring = true;
+        restoredPieces.Clear();
+
         int restored = 0;
         int count = data.furnitureIds.Count;
         for (int i = 0; i < count; i++)
@@ -902,6 +1304,7 @@ public class FurnitureManager : MonoBehaviour
 
             piece.ApplyPlacement(new Vector2Int(x, y), rotation);
             piece.gameObject.SetActive(placed);
+            restoredPieces.Add(piece);
             restored++;
         }
         FixAllFollowers();

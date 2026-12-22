@@ -34,7 +34,7 @@ public class ShopExpansion : MonoBehaviour
     [SerializeField] private Tilemap detailTilemap;
 
     [Header("Shop Room")]
-    [Tooltip("ของติดผนังบนของร้าน (ชั้นวาง โคม หน้าต่าง ภาพ) เลื่อนขึ้นตามผนัง")]
+    [Tooltip("[เลิกใช้ 22 ธ.ค.] ของติดผนังแบบอยู่กับที่ / ตอนนี้ของแขวนเป็นเฟอร์นิเจอร์ FurnitureManager เลื่อนตามผนังให้ (Setup Wall Furniture ล้างรายการนี้)")]
     [SerializeField] private Transform[] shopWallDecor = new Transform[0];
 
     [Tooltip("ตำแหน่งเดิมของของติดผนัง (ตอนร้านเลเวล 1) ลำดับเดียวกับด้านบน")]
@@ -208,7 +208,7 @@ public class ShopExpansion : MonoBehaviour
             return;
         }
 
-        PaintLayout(layout);
+        PaintRoom(layout);
 
         int raise = GetEntry(shopWallRaise, level);
         int count = shopWallDecor.Length;
@@ -216,6 +216,7 @@ public class ShopExpansion : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             if (shopWallDecor[i] == null || i >= shopWallDecorBase.Length) continue;
+            if (IsWallFurniture(shopWallDecor[i])) continue; // [แขวนผนัง] FurnitureManager เลื่อนให้แล้ว
             float offset = perPiece ? shopWallDecorOffsets[(level - 1) * count + i] : raise;
             SetXY(shopWallDecor[i], shopWallDecorBase[i] + new Vector2(0f, offset));
         }
@@ -312,7 +313,7 @@ public class ShopExpansion : MonoBehaviour
             return;
         }
 
-        PaintLayout(layout);
+        PaintRoom(layout);
 
         int shift = GetEntry(bedroomWallShiftX, level);
         for (int i = 0; i < bedroomDoorParts.Length; i++)
@@ -333,6 +334,22 @@ public class ShopExpansion : MonoBehaviour
     {
         ApplyShop(ShopLevel);
         ApplyBedroom(HouseLevel);
+    }
+
+    // [แขวนผนัง 22 ธ.ค.] ทาห้อง + ให้ของแขวนผนังเลื่อนตามผนังใหม่
+    private void PaintRoom(RoomLayout layout)
+    {
+        RectInt area = new RectInt(layout.bounds.xMin, layout.bounds.yMin, layout.bounds.size.x, layout.bounds.size.y);
+        FurnitureManager furniture = FurnitureManager.Instance;
+        if (furniture != null) furniture.CaptureWallHeights(area);
+        PaintLayout(layout);
+        if (furniture != null) furniture.MoveWallPieces(area, inventory);
+    }
+
+    private static bool IsWallFurniture(Transform target)
+    {
+        PlacedFurniture piece = target.GetComponent<PlacedFurniture>();
+        return piece != null && piece.Data != null && piece.Data.hangsOnWall;
     }
 
     private void PaintLayout(RoomLayout layout)
@@ -424,6 +441,8 @@ public class ShopExpansion : MonoBehaviour
         int level = data != null ? data.bedroomLevel : 1;
         HouseLevel = Mathf.Clamp(level, 1, MaxHouseLevel);
         ApplyAll();
+        // [แขวนผนัง] ทาห้องครบแล้ว = จบการคืนเฟอร์นิเจอร์จากเซฟ
+        if (FurnitureManager.Instance != null) FurnitureManager.Instance.FinishRestore(inventory);
         OnHouseChanged?.Invoke();
     }
 
