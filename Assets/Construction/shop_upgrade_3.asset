@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConstructionProject
   projectId: shop_upgrade_3
   displayName: Shop Upgrade (Level 3)
-  description: A bigger, cozier restaurant.
+  description: A much roomier dining room with a curved glass front. More dishes on the menu, happier guests, and a lovely gift.
   money: 180000
   materials: []
   days: 2

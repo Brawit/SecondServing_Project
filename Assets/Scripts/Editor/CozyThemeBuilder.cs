@@ -460,51 +460,9 @@ public static class CozyThemeBuilder
 
         int changed = 0;
         Color creamDim = WithAlpha(CozyTheme.RibbonText, 0.85f);
-        Color green = new Color(0.42f, 0.62f, 0.27f, 1f);
-        Color tan = new Color(0.86f, 0.77f, 0.62f, 1f);
         Color cardHover = new Color(1f, 0.93f, 0.74f, 1f);
 
-        // ---- ช่างก่อสร้าง ----
-        ConstructionUI builder = FindInScene<ConstructionUI>();
-        Transform window = builder != null ? builder.transform.Find("BuilderWindow") : null;
-        if (window == null)
-        {
-            Debug.LogWarning("CozyThemeBuilder: ConstructionUI/BuilderWindow not found in the open scene.");
-        }
-        else
-        {
-            changed += SetImage(window, s["CozyWoodPanel"], Color.white);
-            changed += SetText(window.Find("TitleText"), CozyTheme.RibbonText, FontStyles.Bold);
-            changed += SetText(window.Find("LevelText"), CozyTheme.RibbonText, FontStyles.Bold);
-            foreach (string n in new[] { "ReputationText", "CostText", "TimeText", "UnlockText" })
-            {
-                changed += SetText(window.Find(n), CozyTheme.RibbonText);
-            }
-            changed += SetImage(window.Find("ReputationBar"), s["CozyBarBack"], Color.white);
-            changed += SetSimpleColor(window.Find("ReputationBar/Fill"), CozyTheme.Highlight);
-            changed += SetText(window.Find("StatusText"), CozyTheme.RibbonText, FontStyles.Bold);
-            changed += StyleButton(window.Find("HireButton"), s["CozyRound"], green, CozyTheme.RibbonText);
-            changed += StyleRibbonButton(window.Find("CloseButton"), s);
-
-            // สถานะบนพื้นไม้: จ้างได้ = เขียวอ่อน / ติดปัญหา = ส้มชมพูอ่อน
-            SerializedObject so = new SerializedObject(builder);
-            changed += SetColorProperty(so, "okColor", new Color(0.78f, 0.95f, 0.6f, 1f));
-            changed += SetColorProperty(so, "problemColor", new Color(1f, 0.74f, 0.62f, 1f));
-            so.ApplyModifiedProperties();
-
-            // กล่องยืนยันการจ้าง
-            Transform confirm = window.Find("ConfirmPanel");
-            changed += SetSimpleColor(confirm, WithAlpha(CozyTheme.Outline, 0.5f));
-            Transform confirmBox = confirm != null ? confirm.Find("Box") : null;
-            changed += SetImage(confirmBox, s["CozyPanel"], Color.white);
-            if (confirmBox != null)
-            {
-                changed += SetText(confirmBox.Find("ConfirmText"), CozyTheme.Text, FontStyles.Bold);
-                changed += StyleButton(confirmBox.Find("YesButton"), s["CozyRound"], green, CozyTheme.RibbonText);
-                changed += StyleButton(confirmBox.Find("NoButton"), s["CozyRound"], tan, CozyTheme.Text);
-            }
-            EditorSceneManager.MarkSceneDirty(builder.gameObject.scene);
-        }
+        // [21 ธ.ค.] หน้าต่างช่าง (ConstructionUI) สร้างหน้าตาธีม cozy ด้วยโค้ดเองแล้ว ไม่ต้องแต่งที่นี่
 
         // ---- จดหมาย ----
         MailUI mail = FindInScene<MailUI>();

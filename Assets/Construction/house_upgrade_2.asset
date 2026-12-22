@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConstructionProject
   projectId: house_upgrade_2
   displayName: Bedroom Expansion (Level 2)
-  description: A roomier bedroom with space for more furniture.
+  description: A little more space to stretch out and decorate.
   money: 25000
   materials: []
   days: 1

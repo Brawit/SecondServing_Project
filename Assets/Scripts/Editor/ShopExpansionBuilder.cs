@@ -109,8 +109,8 @@ public static class ShopExpansionBuilder
     // ผู้ใช้ตกลง 20 ธ.ค.: 25,000 / 1 วัน และ 80,000 / 2 วัน ใช้เงินอย่างเดียว (ช่องวัสดุว่างไว้ เฟส 3 ใส่ไม้/หิน)
     private static readonly HouseDef[] HouseDefs =
     {
-        new HouseDef { id = "house_upgrade_2", title = "Bedroom Expansion (Level 2)", description = "A roomier bedroom with space for more furniture.", money = 25000, days = 1, requiredHouseLevel = 1 },
-        new HouseDef { id = "house_upgrade_3", title = "Bedroom Expansion (Level 3)", description = "A big, comfy bedroom. Comes with a double bed!", money = 80000, days = 2, requiredHouseLevel = 2 },
+        new HouseDef { id = "house_upgrade_2", title = "Bedroom Expansion (Level 2)", description = "A little more space to stretch out and decorate.", money = 25000, days = 1, requiredHouseLevel = 1 },
+        new HouseDef { id = "house_upgrade_3", title = "Bedroom Expansion (Level 3)", description = "A big, comfy bedroom with plenty of space for your things. Comes with a double bed!", money = 80000, days = 2, requiredHouseLevel = 2 },
     };
 
     [MenuItem(MenuPath)]

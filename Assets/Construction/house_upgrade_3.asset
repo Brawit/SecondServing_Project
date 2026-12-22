@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConstructionProject
   projectId: house_upgrade_3
   displayName: Bedroom Expansion (Level 3)
-  description: A big, comfy bedroom. Comes with a double bed!
+  description: A big, comfy bedroom with plenty of space for your things. Comes with a double bed!
   money: 80000
   materials: []
   days: 2

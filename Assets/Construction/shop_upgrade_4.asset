@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConstructionProject
   projectId: shop_upgrade_4
   displayName: Shop Upgrade (Level 4)
-  description: The finest restaurant in the countryside.
+  description: A grand dining room, the finest in the countryside. Your biggest menu yet, even happier guests, and an elegant gift.
   money: 500000
   materials: []
   days: 3

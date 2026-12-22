@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConstructionProject
   projectId: shop_upgrade_2
   displayName: Shop Upgrade (Level 2)
-  description: Expand the kitchen and dining room.
+  description: A bit more elbow room for your guests, a slightly longer menu, and a small gift from the builder.
   money: 60000
   materials: []
   days: 1

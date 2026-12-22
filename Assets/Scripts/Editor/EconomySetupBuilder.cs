@@ -21,11 +21,6 @@ public static class EconomySetupBuilder
 
     private static readonly Color CounterColor = new Color(0.62f, 0.45f, 0.28f, 1f);
     private static readonly Color HammerColor = new Color(0.85f, 0.75f, 0.35f, 1f);
-    private static readonly Color WindowColor = new Color(0.08f, 0.08f, 0.1f, 0.94f);
-    private static readonly Color BarBackColor = new Color(1f, 1f, 1f, 0.12f);
-    private static readonly Color BarFillColor = new Color(1f, 0.76f, 0.25f, 1f);
-    private static readonly Color ButtonColor = new Color(0.25f, 0.25f, 0.3f, 1f);
-    private static readonly Color HireColor = new Color(0.25f, 0.5f, 0.3f, 1f);
     private static readonly Color PanelColor = new Color(0.08f, 0.08f, 0.1f, 0.75f);
 
     [MenuItem("Tools/Second Serving/Build Economy")]
@@ -115,9 +110,9 @@ public static class EconomySetupBuilder
     {
         int created = 0;
         // [v2 งาน 4 ผู้ใช้ 30 พ.ย.] ราคาอัปเกรดร้าน 60,000 / 180,000 / 500,000 (เดิม 20,000 / 75,000 / 150,000)
-        created += CreateUpgrade("shop_upgrade_2", "Shop Upgrade (Level 2)", "Expand the kitchen and dining room.", 60000, 1, 1) ? 1 : 0;
-        created += CreateUpgrade("shop_upgrade_3", "Shop Upgrade (Level 3)", "A bigger, cozier restaurant.", 180000, 2, 2) ? 1 : 0;
-        created += CreateUpgrade("shop_upgrade_4", "Shop Upgrade (Level 4)", "The finest restaurant in the countryside.", 500000, 3, 3) ? 1 : 0;
+        created += CreateUpgrade("shop_upgrade_2", "Shop Upgrade (Level 2)", "A bit more elbow room for your guests, a slightly longer menu, and a small gift from the builder.", 60000, 1, 1) ? 1 : 0;
+        created += CreateUpgrade("shop_upgrade_3", "Shop Upgrade (Level 3)", "A much roomier dining room with a curved glass front. More dishes on the menu, happier guests, and a lovely gift.", 180000, 2, 2) ? 1 : 0;
+        created += CreateUpgrade("shop_upgrade_4", "Shop Upgrade (Level 4)", "A grand dining room, the finest in the countryside. Your biggest menu yet, even happier guests, and an elegant gift.", 500000, 3, 3) ? 1 : 0;
         report.Add(created > 0 ? $"Created {created} shop upgrade project(s) in {ConstructionFolder}." : "Shop upgrade projects already exist (kept).");
     }
 
@@ -374,134 +369,18 @@ public static class EconomySetupBuilder
         GameObject host = CreateUI(canvas.transform, "ConstructionUI");
         SetStretch(host.GetComponent<RectTransform>(), 0f, 0f, 0f, 0f);
 
-        GameObject window = CreateUI(host.transform, "BuilderWindow");
-        RectTransform windowRt = window.GetComponent<RectTransform>();
-        windowRt.anchorMin = new Vector2(0.5f, 0.5f);
-        windowRt.anchorMax = new Vector2(0.5f, 0.5f);
-        windowRt.pivot = new Vector2(0.5f, 0.5f);
-        windowRt.anchoredPosition = new Vector2(0f, 30f);
-        windowRt.sizeDelta = new Vector2(820f, 560f);
-        window.AddComponent<Image>().color = WindowColor;
-
-        TMP_Text title = CreateText(window.transform, "TitleText", 36, TextAlignmentOptions.Center);
-        SetTopStretch(title.rectTransform, 20f, 20f, 18f, 46f);
-        title.text = "Builder";
-        title.fontStyle = FontStyles.Bold;
-
-        TMP_Text level = CreateText(window.transform, "LevelText", 28, TextAlignmentOptions.Left);
-        SetTopStretch(level.rectTransform, 48f, 48f, 84f, 38f);
-        level.fontStyle = FontStyles.Bold;
-
-        TMP_Text repText = CreateText(window.transform, "ReputationText", 22, TextAlignmentOptions.Left);
-        SetTopStretch(repText.rectTransform, 48f, 48f, 136f, 30f);
-
-        GameObject barBack = CreateUI(window.transform, "ReputationBar");
-        SetTopStretch(barBack.GetComponent<RectTransform>(), 48f, 48f, 170f, 22f);
-        Image backImage = barBack.AddComponent<Image>();
-        backImage.color = BarBackColor;
-        backImage.raycastTarget = false;
-
-        GameObject fill = CreateUI(barBack.transform, "Fill");
-        RectTransform fillRt = fill.GetComponent<RectTransform>();
-        fillRt.anchorMin = new Vector2(0f, 0f);
-        fillRt.anchorMax = new Vector2(0.5f, 1f);
-        fillRt.offsetMin = Vector2.zero;
-        fillRt.offsetMax = Vector2.zero;
-        Image fillImage = fill.AddComponent<Image>();
-        fillImage.color = BarFillColor;
-        fillImage.raycastTarget = false;
-
-        TMP_Text cost = CreateText(window.transform, "CostText", 22, TextAlignmentOptions.Left);
-        SetTopStretch(cost.rectTransform, 48f, 48f, 214f, 30f);
-        TMP_Text time = CreateText(window.transform, "TimeText", 22, TextAlignmentOptions.Left);
-        SetTopStretch(time.rectTransform, 48f, 48f, 250f, 30f);
-        TMP_Text unlock = CreateText(window.transform, "UnlockText", 22, TextAlignmentOptions.Left);
-        SetTopStretch(unlock.rectTransform, 48f, 48f, 286f, 60f);
-        unlock.textWrappingMode = TextWrappingModes.Normal;
-
-        TMP_Text status = CreateText(window.transform, "StatusText", 22, TextAlignmentOptions.Center);
-        SetTopStretch(status.rectTransform, 48f, 48f, 366f, 60f);
-        status.textWrappingMode = TextWrappingModes.Normal;
-
-        Button hire = BuildButton(window.transform, "HireButton", "Hire", HireColor, 26);
-        PlaceBottom(hire.GetComponent<RectTransform>(), -130f, new Vector2(220f, 56f));
-        Button close = BuildButton(window.transform, "CloseButton", "Close", ButtonColor, 26);
-        PlaceBottom(close.GetComponent<RectTransform>(), 130f, new Vector2(220f, 56f));
-
-        // กล่องยืนยัน Yes / No (บังทั้งหน้าต่าง)
-        GameObject confirm = CreateUI(window.transform, "ConfirmPanel");
-        SetStretch(confirm.GetComponent<RectTransform>(), 0f, 0f, 0f, 0f);
-        confirm.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
-
-        GameObject box = CreateUI(confirm.transform, "Box");
-        RectTransform boxRt = box.GetComponent<RectTransform>();
-        boxRt.anchorMin = new Vector2(0.5f, 0.5f);
-        boxRt.anchorMax = new Vector2(0.5f, 0.5f);
-        boxRt.pivot = new Vector2(0.5f, 0.5f);
-        boxRt.sizeDelta = new Vector2(600f, 260f);
-        box.AddComponent<Image>().color = new Color(0.15f, 0.15f, 0.18f, 1f);
-
-        TMP_Text confirmText = CreateText(box.transform, "ConfirmText", 26, TextAlignmentOptions.Center);
-        SetStretch(confirmText.rectTransform, 30f, 30f, 24f, 100f);
-        confirmText.textWrappingMode = TextWrappingModes.Normal;
-
-        Button yes = BuildButton(box.transform, "YesButton", "Yes", HireColor, 26);
-        PlaceBottom(yes.GetComponent<RectTransform>(), -110f, new Vector2(180f, 54f));
-        Button no = BuildButton(box.transform, "NoButton", "No", ButtonColor, 26);
-        PlaceBottom(no.GetComponent<RectTransform>(), 110f, new Vector2(180f, 54f));
-        confirm.SetActive(false);
-
+        // [21 ธ.ค.] หน้าต่างการ์ดซ้อนสร้างด้วยโค้ดใน ConstructionUI ตอนเปิดครั้งแรก ที่นี่สร้างแค่วัตถุเจ้าของ
         ConstructionUI ui = host.AddComponent<ConstructionUI>();
         SerializedObject so = new SerializedObject(ui);
         PlayerInteractor player = Object.FindFirstObjectByType<PlayerInteractor>(FindObjectsInactive.Include);
         if (player != null) so.FindProperty("playerController").objectReferenceValue = player.GetComponent<PlayerController>();
-        so.FindProperty("windowRoot").objectReferenceValue = window;
-        so.FindProperty("titleText").objectReferenceValue = title;
-        so.FindProperty("levelText").objectReferenceValue = level;
-        so.FindProperty("reputationFill").objectReferenceValue = fillRt;
-        so.FindProperty("reputationText").objectReferenceValue = repText;
-        so.FindProperty("costText").objectReferenceValue = cost;
-        so.FindProperty("timeText").objectReferenceValue = time;
-        so.FindProperty("unlockText").objectReferenceValue = unlock;
-        so.FindProperty("statusText").objectReferenceValue = status;
-        so.FindProperty("hireButton").objectReferenceValue = hire;
-        so.FindProperty("closeButton").objectReferenceValue = close;
-        so.FindProperty("confirmPanel").objectReferenceValue = confirm;
-        so.FindProperty("confirmText").objectReferenceValue = confirmText;
-        so.FindProperty("yesButton").objectReferenceValue = yes;
-        so.FindProperty("noButton").objectReferenceValue = no;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        window.SetActive(false);
         host.transform.SetAsLastSibling();
         report.Add($"Built ConstructionUI on '{canvas.name}'.");
     }
 
     // ---------- ตัวช่วย ----------
-
-    private static void PlaceBottom(RectTransform rt, float x, Vector2 size)
-    {
-        rt.anchorMin = new Vector2(0.5f, 0f);
-        rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 0f);
-        rt.anchoredPosition = new Vector2(x, 28f);
-        rt.sizeDelta = size;
-    }
-
-    private static Button BuildButton(Transform parent, string name, string label, Color color, float fontSize)
-    {
-        GameObject go = CreateUI(parent, name);
-        Image bg = go.AddComponent<Image>();
-        bg.color = color;
-        Button button = go.AddComponent<Button>();
-        button.targetGraphic = bg;
-
-        TMP_Text text = CreateText(go.transform, "Label", fontSize, TextAlignmentOptions.Center);
-        SetStretch(text.rectTransform, 0f, 0f, 0f, 0f);
-        text.text = label;
-        text.raycastTarget = false;
-        return button;
-    }
 
     private static Transform FindDeep(Transform parent, string name)
     {
@@ -544,15 +423,6 @@ public static class EconomySetupBuilder
         text.fontSize = fontSize;
         text.alignment = alignment;
         return text;
-    }
-
-    private static void SetTopStretch(RectTransform rt, float left, float right, float top, float height)
-    {
-        rt.anchorMin = new Vector2(0f, 1f);
-        rt.anchorMax = new Vector2(1f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.offsetMin = new Vector2(left, -(top + height));
-        rt.offsetMax = new Vector2(-right, -top);
     }
 
     private static void SetStretch(RectTransform rt, float left, float right, float top, float bottom)
