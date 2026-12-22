@@ -79,7 +79,7 @@ public class InventoryUI : MonoBehaviour
     [Tooltip("ข้อความระดับกระเป๋า (เว้นว่างได้)")]
     [SerializeField] private TMP_Text bagLevelText;
 
-    [Tooltip("ข้อความที่แสดงเมื่อแท็บนี้ยังไม่มีไอเทมเลย (เว้นว่างได้)")]
+    [Tooltip("ข้อความเดิมตอนแท็บว่าง [22 ธ.ค.] ไม่ใช้แล้ว ถูกซ่อนตลอด (เว้นว่างได้)")]
     [SerializeField] private TMP_Text emptyTabText;
 
     [Header("Details")]
@@ -118,12 +118,6 @@ public class InventoryUI : MonoBehaviour
     [Header("Messages")]
     [Tooltip("ข้อความแจ้งเตือนตอนเปิดกระเป๋าไม่ได้ (เช่น ระหว่างเปิดร้าน)")]
     [SerializeField] private string unavailableMessage = "You can't open your bag right now.";
-
-    [Tooltip("ข้อความในแท็บที่ยังไม่มีไอเทม")]
-    [SerializeField] private string emptyTabMessage = "Nothing here yet.";
-
-    [Tooltip("[v2] ข้อความในแท็บ Crafting ตอนยังไม่มีสูตรคราฟต์")]
-    [SerializeField] private string emptyCraftingMessage = "No crafting recipes yet.";
 
     // หน้าต่างเปิดอยู่หรือไม่
     public bool IsOpen { get; private set; }
@@ -740,8 +734,8 @@ public class InventoryUI : MonoBehaviour
 
         if (emptyTabText != null)
         {
-            emptyTabText.gameObject.SetActive(shown == 0);
-            emptyTabText.text = CurrentTab == BagTab.Crafting ? emptyCraftingMessage : emptyTabMessage;
+            // [22 ธ.ค. ผู้ใช้] แท็บว่าง = ช่องกระดาษเปล่า ไม่มีข้อความ (ทุกแท็บ)
+            emptyTabText.gameObject.SetActive(false);
         }
 
         UpdateDetails();

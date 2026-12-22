@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 // แถวช่องเมนู 1 ช่องในหน้าต่างเลือกเมนู: ชื่อเมนู, ที่มาของจาน, ปุ่ม − / + , จำนวน และปุ่มเอาออก
 // MenuSelectionUI สร้างแถวนี้จากแม่แบบ (template) ตามจำนวนช่องเมนู
+// [22 ธ.ค. ผู้ใช้] แถวเตี้ยลง (เห็นครบ 5 ช่องโดยไม่ต้องเลื่อน) / ช่องว่าง = พื้นเหลืองอ่อน กรอบเส้นประ (ปรับด้วยโค้ดตอนเล่น ไม่แก้ฉาก)
 // [19 ธ.ค. ผู้ใช้] ป้ายประเภทสีหน้าชื่อ + เมนูนิยม = เครื่องหมายหน้าชื่อ + ป้ายทอง Popular (MenuRowDecor)
 public class MenuSlotRowUI : MonoBehaviour
 {
@@ -26,7 +27,19 @@ public class MenuSlotRowUI : MonoBehaviour
 
     [Header("Text")]
     [Tooltip("ข้อความในช่องว่าง ({0} = เลขช่อง)")]
-    [SerializeField] private string emptyFormat = "Slot {0} — pick a recipe on the right";
+    [SerializeField] private string freeSlotFormat = "Slot {0} is free: pick a recipe on the right";
+
+    // ความสูงแถว (MenuSelectionUI ใช้คิดตำแหน่งเลื่อนด้วย)
+    public const float RowHeight = 82f;
+
+    public static readonly Color FreeColor = new Color(0.984f, 0.933f, 0.769f, 1f);      // พื้นช่องว่าง
+    public static readonly Color FreeFrameColor = new Color(0.851f, 0.604f, 0.122f, 1f); // เส้นประ
+    public static readonly Color FreeTextColor = new Color(0.541f, 0.353f, 0.071f, 1f);
+
+    private Image rowBackground;
+    private Color baseBackgroundColor;
+    private GameObject freeFrame;
+    private TMP_Text freeText;
 
     private MenuRowDecor decor;
 
@@ -43,6 +56,47 @@ public class MenuSlotRowUI : MonoBehaviour
         if (minusButton != null) minusButton.onClick.AddListener(() => OnMinus?.Invoke(Index));
         if (plusButton != null) plusButton.onClick.AddListener(() => OnPlus?.Invoke(Index));
         if (removeButton != null) removeButton.onClick.AddListener(() => OnRemove?.Invoke(Index));
+
+        rowBackground = GetComponent<Image>();
+        if (rowBackground != null) baseBackgroundColor = rowBackground.color;
+        ApplyCompactHeight();
+    }
+
+    // แถวเตี้ยลง: ขยับชื่อและข้อมูลให้พอดีความสูงใหม่ (ต้องทำก่อน MenuRowDecor คิดตำแหน่งป้าย)
+    private void ApplyCompactHeight()
+    {
+        if (TryGetComponent(out LayoutElement layout))
+        {
+            layout.minHeight = RowHeight;
+            layout.preferredHeight = RowHeight;
+        }
+        if (nameText != null) SetTop(nameText.rectTransform, 5f, 38f);
+        if (infoText != null) SetTop(infoText.rectTransform, 45f, 30f);
+    }
+
+    private static void SetTop(RectTransform rect, float top, float height)
+    {
+        rect.offsetMax = new Vector2(rect.offsetMax.x, -top);
+        rect.offsetMin = new Vector2(rect.offsetMin.x, -(top + height));
+    }
+
+    // พื้นเหลือง + เส้นประ + ข้อความกลางช่อง (สร้างตอนใช้ครั้งแรก)
+    private void ShowFree(bool free)
+    {
+        if (free && freeFrame == null)
+        {
+            freeFrame = CozyUIFactory.MakeDashedFrame(transform, FreeFrameColor, 3, 10, 6);
+            freeText = CozyUIFactory.MakeText(transform, "FreeText", 22f, FreeTextColor, TextAlignmentOptions.Center, false);
+            CozyUIFactory.Stretch(freeText.rectTransform, 12f, 12f, 0f, 0f);
+        }
+
+        if (rowBackground != null) rowBackground.color = free ? FreeColor : baseBackgroundColor;
+        if (freeFrame != null) freeFrame.SetActive(free);
+        if (freeText != null)
+        {
+            freeText.gameObject.SetActive(free);
+            freeText.text = string.Format(freeSlotFormat, Index + 1);
+        }
     }
 
     public void SetIndex(int index)
@@ -55,14 +109,12 @@ public class MenuSlotRowUI : MonoBehaviour
     public void Show(DailyMenu.MenuEntry entry, int max, int dishesInBag, bool popular = false, string marker = "*")
     {
         bool empty = entry == null || entry.IsEmpty;
+        ShowFree(empty);
 
         if (nameText != null)
         {
             string recipeName = empty ? "" : (popular ? $"{marker} {entry.Recipe.recipeName}" : entry.Recipe.recipeName);
-            nameText.text = empty ? string.Format(emptyFormat, Index + 1) : recipeName;
-            Color c = nameText.color;
-            c.a = empty ? 0.5f : 1f;
-            nameText.color = c;
+            nameText.text = recipeName;
 
             if (decor == null) decor = new MenuRowDecor(nameText);
             decor.Apply(!empty, empty ? DishCourse.Main : entry.Recipe.course, !empty && popular);

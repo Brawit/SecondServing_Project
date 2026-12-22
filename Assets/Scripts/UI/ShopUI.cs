@@ -188,7 +188,7 @@ public class ShopUI : MonoBehaviour
         SetTabColor(buyTabButton, !showingSell);
         SetTabColor(sellTabButton, showingSell);
 
-        if (showingSell && sellPanel != null) sellPanel.Configure(SellToShop, "sell");
+        if (showingSell && sellPanel != null) sellPanel.Configure(SellToShop, "sell", true); // [22 ธ.ค. ผู้ใช้] ร้านรับซื้อเฉพาะวัตถุดิบ
         RefreshAll();
     }
 

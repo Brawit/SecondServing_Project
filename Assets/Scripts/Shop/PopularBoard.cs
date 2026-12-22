@@ -1,10 +1,11 @@
-﻿using System.Text;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 // [2.5c] กระดานเมนูนิยมประจำวันหน้าร้าน (กด E = แสดง/ซ่อน) ดูได้ทุกเวลา
 // - แสดงเมนูนิยมวันนี้ สูตรที่ยังไม่รู้เป็นคำใบ้พร้อมทางได้สูตร เช่น "??? (Thai main) · a chef may write"
 // - ผู้เล่นอยู่ใกล้ = "[E] Popular today" / เดินห่างเกิน closeDistance = ซ่อนเอง
+// - [22 ธ.ค. ผู้ใช้] ป้ายชวนกด E = กระดาษ (WorldTextPaper) / รายการ = ป้ายกระดาษกรอบไม้ (PopularBoardPanel)
 // ต้องมี Collider2D บนวัตถุเดียวกัน
 // สร้าง prefab ได้จาก Tools > Second Serving > Build Mail System (Assets/Prefabs/PopularBoard.prefab)
 public class PopularBoard : MonoBehaviour, IInteractable
@@ -34,6 +35,8 @@ public class PopularBoard : MonoBehaviour, IInteractable
     private bool isShowing;
     private bool promptShown;
     private bool isSubscribed;
+    private PopularBoardPanel panel;
+    private readonly List<PopularBoardPanel.Line> lines = new List<PopularBoardPanel.Line>();
 
     private void Awake()
     {
@@ -49,6 +52,7 @@ public class PopularBoard : MonoBehaviour, IInteractable
 
     private void Start()
     {
+        WorldTextPaper.Ensure(boardText);
         PlayerInteractor interactor = FindFirstObjectByType<PlayerInteractor>();
         if (interactor != null) player = interactor.transform;
         Subscribe();
@@ -124,26 +128,25 @@ public class PopularBoard : MonoBehaviour, IInteractable
 
         if (!isShowing)
         {
+            if (panel != null) panel.Hide();
             boardText.text = promptShown ? promptText : "";
             return;
         }
 
-        StringBuilder sb = new StringBuilder(title);
+        lines.Clear();
         PopularDishes popular = PopularDishes.Instance;
-        int count = 0;
         if (popular != null)
         {
             foreach (RecipeData recipe in popular.Today)
             {
                 if (recipe == null) continue;
-                sb.Append($"\n<noparse>{popular.Marker}</noparse> {popular.GetDisplayName(recipe)}");
-                count++;
+                popular.GetBoardLine(recipe, out string dishTitle, out string dishHint);
+                lines.Add(new PopularBoardPanel.Line { title = dishTitle, hint = dishHint, known = popular.IsKnown(recipe) });
             }
         }
-        if (count == 0)
-        {
-            sb.Append($"\n{emptyMessage}");
-        }
-        boardText.text = sb.ToString();
+
+        boardText.text = "";
+        if (panel == null) panel = PopularBoardPanel.Create(boardText);
+        panel.Show(title, lines, emptyMessage);
     }
 }

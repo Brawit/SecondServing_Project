@@ -39,6 +39,19 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
     [Tooltip("สีกรอบแถวที่เลือกอยู่ (ทองอุ่น แบบเดียวกับแถบเสิร์ฟ)")]
     [SerializeField] private Color selectedFrameColor = new Color(0.949f, 0.757f, 0.306f, 1f);
 
+    [Header("Not Enough Ingredients (22 Dec)")]
+    [Tooltip("ข้อความแทนจำนวนที่ทำได้ ตอนวัตถุดิบไม่พอ")]
+    [SerializeField] private string notEnoughText = "Not enough ingredients";
+
+    [Tooltip("สีพื้นแถวตอนวัตถุดิบไม่พอ")]
+    [SerializeField] private Color dimRowColor = new Color(0.918f, 0.859f, 0.741f, 1f);
+
+    [Tooltip("สีชื่อสูตรตอนวัตถุดิบไม่พอ")]
+    [SerializeField] private Color dimNameColor = new Color(0.553f, 0.467f, 0.365f, 1f);
+
+    [Tooltip("สีข้อมูลใต้ชื่อตอนวัตถุดิบไม่พอ")]
+    [SerializeField] private Color dimInfoColor = new Color(0.584f, 0.498f, 0.4f, 1f);
+
     public RecipeData Recipe { get; private set; }
 
     // [v2] วัตถุดิบที่เลือกใส่ช่องหมวดอยู่ตอนนี้ (null = สูตรไม่มีช่องหมวด)
@@ -90,6 +103,8 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
     // [19 ธ.ค.] สีปุ่มเดิมจากธีม (ไว้คืนค่าตอนไม่ได้เลือก)
     private ColorBlock baseColors;
     private bool baseColorsSaved;
+    private Color baseNameColor;
+    private Color baseInfoColor;
 
     private static Sprite leftTriangle;
     private static Sprite rightTriangle;
@@ -109,6 +124,9 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
             baseColors = button.colors;
             baseColorsSaved = true;
         }
+
+        if (nameText != null) baseNameColor = nameText.color;
+        if (infoText != null) baseInfoColor = infoText.color;
 
         // แถวที่ถูกคัดลอกจากแม่แบบเก่าอาจมีกรอบน้ำตาล HoverHighlight ติดมา = ปิดไว้ (ใช้กรอบทองแทน)
         HoverHighlight oldHover = GetComponent<HoverHighlight>();
@@ -199,7 +217,7 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
             else
             {
                 string bagNote = inBag > 0 ? $" · In bag {inBag}" : "";
-                infoText.text = $"{StarsOf(recipe)}  {recipe.cuisine} · {recipe.course} · Can cook {cookable}{bagNote}";
+                infoText.text = $"{StarsOf(recipe)}  {recipe.cuisine} · {recipe.course} · {(cookable > 0 ? $"Can cook {cookable}" : notEnoughText)}{bagNote}";
             }
         }
 
@@ -265,7 +283,7 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     // [19 ธ.ค. ผู้ใช้] แถวที่เลือกอยู่ = พื้นเหลืองอ่อนแบบตอนเมาส์ชี้ (เลือกด้วยคีย์บอร์ดก็เห็น)
     // แถวที่ไม่ได้เลือก = เมาส์ชี้แล้วไม่เหลือง (เมาส์ชี้แถวไหน แถวนั้นถูกเลือกอยู่แล้ว) → พื้นเหลืองมีแถวเดียวเสมอ
-    // แถวที่กดไม่ได้ (วัตถุดิบไม่พอ) ยังใช้สีจางตามเดิม
+    // [22 ธ.ค.] แถวที่กดไม่ได้ (วัตถุดิบไม่พอ) = พื้นจาง / ถ้าเลือกอยู่ = พื้นเหลืองเหมือนแถวอื่น (ตัวหนังสือยังจาง)
     private void ApplySelectedTint()
     {
         if (button == null || !baseColorsSaved)
@@ -278,11 +296,13 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
         {
             colors.normalColor = baseColors.highlightedColor;
             colors.selectedColor = baseColors.highlightedColor;
+            colors.disabledColor = baseColors.highlightedColor;
         }
         else
         {
             colors.highlightedColor = baseColors.normalColor;
             colors.selectedColor = baseColors.normalColor;
+            colors.disabledColor = dimRowColor;
         }
         button.colors = colors; // ตั้งค่าแล้ว Unity เปลี่ยนสีตามสถานะปัจจุบันให้ทันที
     }
@@ -308,6 +328,10 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
         {
             button.interactable = ready;
         }
+
+        // [22 ธ.ค.] วัตถุดิบไม่พอ = ตัวหนังสือจาง
+        if (nameText != null) nameText.color = ready ? baseNameColor : dimNameColor;
+        if (infoText != null) infoText.color = ready ? baseInfoColor : dimInfoColor;
 
         RefreshArrows();
     }

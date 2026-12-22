@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // [2.5] หน้าต่างทำอาหารนอกเวลาร้าน: เปิดเมื่อกด E ที่เตาตอนร้านไม่ได้เปิด
-// - แสดงสูตรที่รู้และวัตถุดิบในกระเป๋าพอทำ คลิก = ปิดหน้าต่างแล้วเริ่มมินิเกม (จานเข้ากระเป๋าพร้อมคุณภาพ)
+// - [22 ธ.ค. ผู้ใช้] แสดงทุกสูตรที่รู้: ทำได้อยู่บน / วัตถุดิบไม่พออยู่ล่าง สีจาง เลือกดูวัตถุดิบที่ขาดได้แต่กดทำไม่ได้
+// - คลิกสูตรที่ทำได้ = ปิดหน้าต่างแล้วเริ่มมินิเกม (จานเข้ากระเป๋าพร้อมคุณภาพ)
 // - Esc หรือปุ่ม Cancel = ปิด
 // - [v2] สูตรที่มีช่องหมวด: เลือกวัตถุดิบในแถว / ค่าเริ่มต้น = ตัวที่ใช้ล่าสุด (RecipeBook) ถ้ายังพอ ไม่งั้นตัวแรก A → Z
 //   กดทำแล้วจำตัวนั้นเป็น "ตัวล่าสุด" ของสูตร (เซฟด้วย) / เปลี่ยนเฉยๆ ไม่ปิดหน้าต่าง = จำไว้แค่ตอนหน้าต่างเปิดอยู่
@@ -45,13 +46,13 @@ public class CookingMenuUI : MonoBehaviour
     [Tooltip("แม่แบบรายการสูตร (ปิดไว้ จะถูกคัดลอกตามจำนวนสูตร)")]
     [SerializeField] private CookingRecipeItemUI itemTemplate;
 
-    [Tooltip("ข้อความตอนไม่มีสูตรที่ทำได้ (เว้นว่างได้)")]
+    [Tooltip("ข้อความตอนยังไม่รู้สูตรอะไรเลย (เว้นว่างได้)")]
     [SerializeField] private TMP_Text emptyText;
 
     [SerializeField] private Button cancelButton;
 
     [Header("Text")]
-    [SerializeField] private string emptyMessage = "Nothing you can cook with what's in your bag.";
+    [SerializeField] private string noRecipesMessage = "You don't know any recipes yet.";
 
     [Header("Keyboard Hints (18 Dec)")]
     [Tooltip("ข้อความคำใบ้เดิมด้านบนหน้าต่าง (เว้นว่าง = หาลูกชื่อ HintText ใต้หน้าต่างเอง) จะถูกซ่อนตอนเริ่มเกม")]
@@ -433,6 +434,9 @@ public class CookingMenuUI : MonoBehaviour
 
     // ---------- รายการ ----------
 
+    // [22 ธ.ค.] จำนวนจานที่ทำได้ของแต่ละสูตร คิดครั้งเดียวต่อการวาดรายการ
+    private readonly Dictionary<RecipeData, int> servings = new Dictionary<RecipeData, int>();
+
     private void Refresh()
     {
         isDirty = false;
@@ -441,20 +445,24 @@ public class CookingMenuUI : MonoBehaviour
         RecipeData selectedRecipe = selectedIndex >= 0 && selectedIndex < buffer.Count ? buffer[selectedIndex] : null;
 
         buffer.Clear();
+        servings.Clear();
         if (recipeBook != null)
         {
             foreach (RecipeData recipe in recipeBook.KnownRecipes)
             {
-                if (recipe != null && recipe.dishItem != null && RecipeDatabase.GetMaxServings(recipe, inventory) > 0)
+                if (recipe != null && recipe.dishItem != null)
                 {
                     buffer.Add(recipe);
+                    servings[recipe] = RecipeDatabase.GetMaxServings(recipe, inventory);
                 }
             }
         }
 
-        // เรียงตามประเภท แล้วตามชื่อ
+        // [22 ธ.ค.] ทำได้ก่อน แล้วเรียงตามประเภท แล้วตามชื่อ
         buffer.Sort((a, b) =>
         {
+            int byReady = (servings[b] > 0).CompareTo(servings[a] > 0);
+            if (byReady != 0) return byReady;
             int byCourse = a.course.CompareTo(b.course);
             return byCourse != 0 ? byCourse : string.Compare(a.recipeName, b.recipeName, System.StringComparison.Ordinal);
         });
@@ -467,14 +475,14 @@ public class CookingMenuUI : MonoBehaviour
             if (used)
             {
                 RecipeData recipe = buffer[i];
-                items[i].Show(recipe, RecipeDatabase.GetMaxServings(recipe, inventory), CountDishesInBag(recipe), inventory, ChoiceFor(recipe));
+                items[i].Show(recipe, servings[recipe], CountDishesInBag(recipe), inventory, ChoiceFor(recipe));
             }
         }
 
         if (emptyText != null)
         {
             emptyText.gameObject.SetActive(buffer.Count == 0);
-            emptyText.text = emptyMessage;
+            emptyText.text = noRecipesMessage;
         }
 
         // แถวที่เลือก: สูตรเดิมถ้ายังอยู่ ไม่งั้นลำดับเดิม (ไม่เกินตัวสุดท้าย)

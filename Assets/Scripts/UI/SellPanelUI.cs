@@ -7,12 +7,14 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // [2.6b] แผงขายของแบบคลิกเดียว ใช้ร่วมกันระหว่างกล่องขายข้ามคืนและร้านของชำ
-// - แท็บ Ingredients (ของที่ไม่ใช่จาน) / Dishes (แยกแถวตามคุณภาพ) / แสดงเฉพาะของที่ขายได้ (sellPrice > 0)
+// - แท็บ Ingredients (วัตถุดิบ) / Dishes (แยกแถวตามคุณภาพ) / แสดงเฉพาะของที่ขายได้ (sellPrice > 0)
+// - [22 ธ.ค. ผู้ใช้] แท็บ Other = ของที่เหลือทั้งหมด (เฟอร์นิเจอร์ ของคราฟต์ ไม้ หิน ฯลฯ) ปุ่มแท็บสร้างด้วยโค้ดตอนเล่น
+//   ร้านของชำรับซื้อเฉพาะวัตถุดิบ (ingredientsOnly) = ไม่มีแท็บ Dishes และ Other / ของอื่นขายที่กล่องขายข้ามคืน
 // - กล่องและร้านของชำใช้ปุ่มเหมือนกัน (ผู้ใช้ขอ): คลิกซ้าย = ทั้งกอง / คลิกขวา = 1 / Shift + คลิกขวา = 10
 // - ตัวจริงที่ขาย/ใส่กล่อง ส่งผ่าน callback (เจ้าของแผงตัดสินว่าจะทำอะไร)
 public class SellPanelUI : MonoBehaviour
 {
-    private enum Tab { Ingredients, Dishes }
+    private enum Tab { Ingredients, Dishes, Other }
 
     private struct Stack
     {
@@ -46,6 +48,8 @@ public class SellPanelUI : MonoBehaviour
     [Header("Text")]
     [SerializeField] private string emptyIngredientsMessage = "Nothing to sell here.";
     [SerializeField] private string emptyDishesMessage = "No dishes to sell. Cook some first!";
+    [SerializeField] private string emptyOtherMessage = "Nothing else to sell.";
+    [SerializeField] private string otherTabLabel = "Other";
     [Tooltip("{0} = คำกริยา (ship / sell)")]
     [SerializeField] private string hintFormat = "Click = {0} all   ·   Right-click = {0} 1   ·   Shift + right-click = {0} 10";
 
@@ -55,6 +59,8 @@ public class SellPanelUI : MonoBehaviour
     private Func<ItemData, int, DishQuality, bool> onSell;
     private Tab tab = Tab.Ingredients;
     private bool subscribed;
+    private bool ingredientsOnly;
+    private Button otherTabButton;
 
     private void Awake()
     {
@@ -67,6 +73,24 @@ public class SellPanelUI : MonoBehaviour
 
         if (ingredientsTabButton != null) ingredientsTabButton.onClick.AddListener(() => SetTab(Tab.Ingredients));
         if (dishesTabButton != null) dishesTabButton.onClick.AddListener(() => SetTab(Tab.Dishes));
+        CreateOtherTab();
+    }
+
+    // คัดลอกปุ่ม Dishes ไปวางต่อทางขวา (ระยะห่างเท่าเดิม) หน้าตาจึงเหมือนกันทุกอย่าง
+    private void CreateOtherTab()
+    {
+        if (otherTabButton != null || dishesTabButton == null || ingredientsTabButton == null) return;
+
+        otherTabButton = Instantiate(dishesTabButton, dishesTabButton.transform.parent);
+        otherTabButton.name = "OtherTab";
+        otherTabButton.transform.SetSiblingIndex(dishesTabButton.transform.GetSiblingIndex() + 1);
+        RectTransform first = (RectTransform)ingredientsTabButton.transform;
+        RectTransform second = (RectTransform)dishesTabButton.transform;
+        ((RectTransform)otherTabButton.transform).anchoredPosition = second.anchoredPosition * 2f - first.anchoredPosition;
+
+        TMP_Text label = otherTabButton.GetComponentInChildren<TMP_Text>(true);
+        if (label != null) label.text = otherTabLabel;
+        otherTabButton.onClick.AddListener(() => SetTab(Tab.Other));
     }
 
     private void OnEnable()
@@ -80,9 +104,15 @@ public class SellPanelUI : MonoBehaviour
     }
 
     // ตั้งค่าแผง: sellCallback คืน true ถ้าสำเร็จ / verb = คำในบรรทัดบอกวิธี (ship / sell)
-    public void Configure(Func<ItemData, int, DishQuality, bool> sellCallback, string verb)
+    // onlyIngredients = รับเฉพาะวัตถุดิบ (ร้านของชำ)
+    public void Configure(Func<ItemData, int, DishQuality, bool> sellCallback, string verb, bool onlyIngredients = false)
     {
         onSell = sellCallback;
+        ingredientsOnly = onlyIngredients;
+        CreateOtherTab();
+        if (dishesTabButton != null) dishesTabButton.gameObject.SetActive(!ingredientsOnly);
+        if (otherTabButton != null) otherTabButton.gameObject.SetActive(!ingredientsOnly);
+        if (ingredientsOnly) tab = Tab.Ingredients;
         if (hintText != null) hintText.text = string.Format(hintFormat, string.IsNullOrEmpty(verb) ? "sell" : verb);
         Subscribe();
         Rebuild();
@@ -121,7 +151,7 @@ public class SellPanelUI : MonoBehaviour
                 ItemData item = pair.Key;
                 if (pair.Value <= 0 || !SalesLedger.CanSell(item)) continue;
                 bool isDish = Inventory.TracksQuality(item);
-                if ((tab == Tab.Dishes) != isDish) continue;
+                if (TabOf(item, isDish) != tab) continue;
 
                 if (!isDish)
                 {
@@ -159,11 +189,19 @@ public class SellPanelUI : MonoBehaviour
         if (emptyText != null)
         {
             emptyText.gameObject.SetActive(buffer.Count == 0);
-            emptyText.text = tab == Tab.Dishes ? emptyDishesMessage : emptyIngredientsMessage;
+            emptyText.text = tab == Tab.Dishes ? emptyDishesMessage : (tab == Tab.Other ? emptyOtherMessage : emptyIngredientsMessage);
         }
 
         SetButtonColor(ingredientsTabButton, tab == Tab.Ingredients ? activeTabColor : inactiveTabColor);
         SetButtonColor(dishesTabButton, tab == Tab.Dishes ? activeTabColor : inactiveTabColor);
+        SetButtonColor(otherTabButton, tab == Tab.Other ? activeTabColor : inactiveTabColor);
+    }
+
+    // ของชิ้นนี้อยู่แท็บไหน
+    private static Tab TabOf(ItemData item, bool isDish)
+    {
+        if (isDish) return Tab.Dishes;
+        return item.itemType == ItemType.Ingredient ? Tab.Ingredients : Tab.Other;
     }
 
     // ---------- คลิก ----------

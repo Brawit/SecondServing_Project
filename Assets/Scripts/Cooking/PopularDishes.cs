@@ -297,6 +297,26 @@ public class PopularDishes : MonoBehaviour
         return string.IsNullOrEmpty(source) ? hint : string.Format(sourceHintFormat, hint, source);
     }
 
+    // [22 ธ.ค.] แยกชื่อกับคำใบ้ทางได้สูตรเป็น 2 บรรทัด (ป้ายหน้าร้าน) / รู้สูตรแล้ว = ไม่มีคำใบ้
+    public void GetBoardLine(RecipeData recipe, out string title, out string hint)
+    {
+        title = "";
+        hint = "";
+        if (recipe == null)
+        {
+            return;
+        }
+
+        if (IsKnown(recipe))
+        {
+            title = recipe.recipeName;
+            return;
+        }
+
+        title = string.Format(unknownHintFormat, CuisineAdjective(recipe.cuisine), CourseWord(recipe.course));
+        hint = SourceHint(recipe.obtainSource) ?? "";
+    }
+
     // [2.5c] ข้อความบอกทางได้สูตร (Story / Event / Festival / Starter ไม่บอก)
     private string SourceHint(RecipeSource source)
     {

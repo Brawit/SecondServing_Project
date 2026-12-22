@@ -66,6 +66,7 @@ public class CarriedDish : MonoBehaviour
         if (inventory == null) Debug.LogWarning("CarriedDish: Inventory is not assigned.", this);
 
         EnsureHeadText();
+        WorldTextPaper.Ensure(headText); // [22 ธ.ค.] กระดาษใต้ข้อความ
         RefreshHeadText();
     }
 
@@ -237,7 +238,7 @@ public class CarriedDish : MonoBehaviour
         headText.gameObject.SetActive(HasDish);
         if (HasDish)
         {
-            headText.text = string.Format(headFormat, Item.itemName, DishQualityUtil.ColoredLabel(Quality));
+            headText.text = string.Format(headFormat, Item.itemName, DishQualityUtil.ColoredLabel(Quality, true));
         }
     }
 }

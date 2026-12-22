@@ -104,8 +104,8 @@ public class Customer : MonoBehaviour, IInteractable
     [Tooltip("สุ่มสีตัวลูกค้าตอนเกิด (ใช้แยกแต่ละคนระหว่างยังไม่มีสไปรต์จริง)")]
     [SerializeField] private bool randomizeColor = true;
 
-    [Tooltip("สีข้อความตอนใกล้หมดความอดทน")]
-    [SerializeField] private Color impatientColor = new Color(1f, 0.45f, 0.35f);
+    [Tooltip("ความกว้างข้อความเหนือหัวสูงสุด (ช่อง) ยาวกว่านี้ตัดขึ้นบรรทัดใหม่")]
+    [Min(1f)] [SerializeField] private float bubbleMaxWidth = 3.4f;
 
     [Header("Text")]
     [SerializeField] private string thinkingText = "...";
@@ -285,6 +285,7 @@ public class Customer : MonoBehaviour, IInteractable
     private DoorPassage door;
     private Rigidbody2D rb;
     private Color bubbleBaseColor = Color.white;
+    private WorldTextPaper paper;
 
     private readonly List<Vector3> path = new List<Vector3>();
     private int pathIndex;
@@ -319,6 +320,8 @@ public class Customer : MonoBehaviour, IInteractable
 
         if (bubbleText != null)
         {
+            // [22 ธ.ค.] กระดาษใต้ข้อความ (เปลี่ยนสีตัวหนังสือเป็นน้ำตาลเข้มด้วย จึงต้องมาก่อนจำสี)
+            paper = WorldTextPaper.Ensure(bubbleText, bubbleMaxWidth);
             bubbleBaseColor = bubbleText.color;
         }
 
@@ -648,8 +651,11 @@ public class Customer : MonoBehaviour, IInteractable
             return;
         }
 
-        bubbleText.text = $"{string.Format(askFormat, GetAskedName())}\n[E] {Mathf.CeilToInt(patienceLeft)}s";
-        bubbleText.color = PatienceRatio < 0.3f ? impatientColor : bubbleBaseColor;
+        bubbleText.text = $"{string.Format(askFormat, GetAskedName())}\n[E]";
+        bubbleText.color = bubbleBaseColor;
+
+        // [22 ธ.ค. ผู้ใช้เลือกแบบ 2] เวลาที่เหลือ = หลอดสีใต้ข้อความ (แทนตัวเลขวินาที)
+        if (paper != null) paper.Set(PatienceRatio < WorldTextPaper.UrgentBelow ? WorldPaperTone.Urgent : WorldPaperTone.Asking, PatienceRatio, false);
     }
 
     private void UpdateWaitingBubble()
@@ -666,15 +672,8 @@ public class Customer : MonoBehaviour, IInteractable
             return;
         }
 
-        // เมนูนิยมมีเครื่องหมายนำหน้า ให้ผู้เล่นเห็นว่าคนนี้จะพอใจมากถ้าได้กิน
-        string dishName = Order.recipeName;
-        if (OrderKind == CustomerOrderKind.Popular)
-        {
-            string marker = PopularDishes.Instance != null ? PopularDishes.Instance.Marker : "*";
-            dishName = $"{marker} {dishName}";
-        }
-
-        string text = $"{dishName}\n{Mathf.CeilToInt(patienceLeft)}s";
+        // [22 ธ.ค.] เมนูนิยม = ดาวทองมุมกระดาษ (แทนเครื่องหมายหน้าชื่อ) / เวลา = หลอดสี (แทนตัวเลขวินาที)
+        string text = Order.recipeName;
 
         // [2.5] แถบเลือกคุณภาพเปิดอยู่สำหรับลูกค้าคนนี้
         ServePicker picker = ServePicker.Instance;
@@ -684,7 +683,12 @@ public class Customer : MonoBehaviour, IInteractable
         }
 
         bubbleText.text = text;
-        bubbleText.color = PatienceRatio < 0.3f ? impatientColor : bubbleBaseColor;
+        bubbleText.color = bubbleBaseColor;
+        if (paper != null)
+        {
+            paper.Set(PatienceRatio < WorldTextPaper.UrgentBelow ? WorldPaperTone.Urgent : WorldPaperTone.Normal, PatienceRatio,
+                OrderKind == CustomerOrderKind.Popular);
+        }
     }
 
     // [2.5] วาดข้อความเหนือหัวใหม่ (ServePicker เรียกตอนเปิด/ปิด/เลื่อนตัวเลือก)
@@ -1267,6 +1271,7 @@ public class Customer : MonoBehaviour, IInteractable
         if (bubbleText != null)
         {
             bubbleText.text = text;
+            if (paper != null) paper.SetPlain();
         }
     }
 }

@@ -10,6 +10,8 @@ using UnityEngine.UI;
 // - ปุ่ม Open Shop กดได้เมื่อมีอย่างน้อย 1 จาน / Esc หรือ Cancel = ปิดโดยยังไม่เปิดร้าน
 // - [19 ธ.ค. ผู้ใช้] ต้องมี Main / Dessert / Drink ครบ: แถว "Needs:" ใต้รายการ (ป้ายเขียว = มีแล้ว / ขอบแดง = ยังขาด)
 //   ปุ่มเปิดร้านกดไม่ได้ + ข้อความบอกสิ่งที่ขาด (Add a dessert) / หัวรายการช่อง "Menu 3/4" / รายการช่องเลื่อนด้วยลูกล้อได้ (5–7 ช่อง)
+// - [22 ธ.ค. ผู้ใช้] กันลืมช่องว่าง: หัวรายการ = เลขช่อง (เขียว = ใส่แล้ว / เส้นประ = ว่าง) + ป้ายทอง "1 slot free"
+//   + ข้อความเหนือปุ่มเปิดร้าน (ยังเปิดได้) / รายการเลื่อนไปที่ช่องว่างเองตอนเปิดหน้าต่างและตอนใส่/เอาเมนูออก
 //   ทั้งหมดสร้างด้วยโค้ดตอนเปิดหน้าต่างครั้งแรก (ไม่แก้ฉาก) / แถวมีป้ายประเภทสี + ป้ายทอง Popular (MenuRowDecor)
 // - [2.4b] บรรทัดเมนูนิยมวันนี้ใต้หัวข้อ (สูตรที่ยังไม่รู้แสดงเป็นคำใบ้) และเมนูนิยมในรายการสูตรขึ้นก่อน
 // ระหว่างเปิดหน้าต่าง: นาฬิกาหยุด เดินไม่ได้ เปิดกระเป๋าไม่ได้ ใช้ Hotbar ไม่ได้
@@ -76,8 +78,15 @@ public class MenuSelectionUI : MonoBehaviour
     [Tooltip("ข้อความปุ่มเปิดร้านตอนยังไม่มีจานเลย")]
     [SerializeField] private string addDishesLabel = "Add dishes";
 
-    [Tooltip("หัวรายการช่องเมนู ({0} = ช่องที่ใช้, {1} = ช่องทั้งหมด)")]
-    [SerializeField] private string slotHeaderFormat = "Menu {0}/{1}";
+    [Header("Free Slots (22 Dec)")]
+    [Tooltip("หัวรายการช่องเมนู (ตามด้วยเลขช่อง)")]
+    [SerializeField] private string slotHeaderLabel = "Menu";
+
+    [Tooltip("ป้ายทองบนหัวรายการ ({0} = จำนวนช่องว่าง, {1} = slot / slots)")]
+    [SerializeField] private string freeSlotsFormat = "{0} {1} free";
+
+    [Tooltip("ข้อความเหนือปุ่มเปิดร้าน ({0} = จำนวนช่องว่าง, {1} = slot / slots)")]
+    [SerializeField] private string freeReminderFormat = "{0} {1} still free";
 
     [Tooltip("ความสูงแถว Needs (px)")]
     [Min(20f)] [SerializeField] private float needsRowHeight = 30f;
@@ -106,6 +115,24 @@ public class MenuSelectionUI : MonoBehaviour
     private TMP_Text openButtonLabel;
     private string openButtonText;
     private TMP_Text slotHeaderText;
+
+    // [22 ธ.ค.] เลขช่อง / ป้ายช่องว่าง / เลื่อนไปช่องว่าง
+    private class SlotChip
+    {
+        public GameObject root;
+        public Image background;
+        public Image frame;
+        public GameObject dashes;
+        public TMP_Text label;
+    }
+
+    private readonly List<SlotChip> slotChips = new List<SlotChip>();
+    private Transform chipRow;
+    private RectTransform freePill;
+    private TMP_Text freePillText;
+    private TMP_Text freeReminderText;
+    private ScrollRect slotScroll;
+    private int lastUsedSlots = -1;
     private static Sprite checkSprite;
     private static Sprite crossSprite;
 
@@ -221,6 +248,7 @@ public class MenuSelectionUI : MonoBehaviour
         dailyMenu.Revalidate();
 
         IsOpen = true;
+        lastUsedSlots = -1; // เปิดใหม่ = เลื่อนไปที่ช่องว่าง
         SetWindowVisible(true);
 
         // [19 ธ.ค.] สร้างส่วนใหม่ตอนหน้าต่างแสดงแล้ว (ตัวหนังสือ TMP ต้องอยู่บนวัตถุที่เปิดอยู่) / พังก็ไม่ให้หน้าต่างใช้ไม่ได้
@@ -385,7 +413,121 @@ public class MenuSelectionUI : MonoBehaviour
             DailyMenu.MenuEntry entry = dailyMenu.GetEntry(i);
             if (entry != null && !entry.IsEmpty) used++;
         }
-        slotHeaderText.text = string.Format(slotHeaderFormat, used, dailyMenu.SlotCount);
+
+        int total = dailyMenu.SlotCount;
+        int free = total - used;
+        string word = free == 1 ? "slot" : "slots";
+
+        while (chipRow != null && slotChips.Count < total) slotChips.Add(MakeSlotChip(slotChips.Count + 1));
+        for (int i = 0; i < slotChips.Count; i++)
+        {
+            SlotChip chip = slotChips[i];
+            bool filled = i < used; // ช่องว่างอยู่ท้ายเสมอ
+            chip.root.SetActive(i < total);
+            chip.background.color = filled ? MenuRowDecor.DrinkColor : MenuSlotRowUI.FreeColor;
+            chip.frame.enabled = filled;
+            chip.dashes.SetActive(!filled);
+            chip.label.color = filled ? CozyTheme.RibbonText : MenuSlotRowUI.FreeTextColor;
+        }
+
+        if (freePill != null)
+        {
+            freePill.gameObject.SetActive(free > 0);
+            freePillText.text = string.Format(freeSlotsFormat, free, word);
+            freePill.sizeDelta = new Vector2(Mathf.Ceil(freePillText.GetPreferredValues(freePillText.text).x) + 24f, 28f);
+        }
+
+        if (freeReminderText != null)
+        {
+            freeReminderText.text = free > 0 ? string.Format(freeReminderFormat, free, word) : "";
+        }
+
+        // ใส่/เอาเมนูออก หรือเพิ่งเปิดหน้าต่าง: ให้เห็นช่องว่างช่องแรก (เต็มแล้ว = ช่องสุดท้ายที่เพิ่งใส่)
+        if (used != lastUsedSlots)
+        {
+            lastUsedSlots = used;
+            ScrollToSlot(Mathf.Min(used, total - 1));
+        }
+    }
+
+    private void ScrollToSlot(int index)
+    {
+        if (slotScroll == null || slotScroll.content == null || index < 0 || index >= rows.Count)
+        {
+            return;
+        }
+
+        RectTransform content = slotScroll.content;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        RectTransform row = (RectTransform)rows[index].transform;
+
+        // ขอบบน/ล่างของแถว วัดลงมาจากขอบบนของรายการ
+        float top = -(row.localPosition.y + row.rect.yMax);
+        float bottom = -(row.localPosition.y + row.rect.yMin);
+        float view = slotScroll.viewport.rect.height;
+
+        Vector2 position = content.anchoredPosition;
+        if (bottom - position.y > view) position.y = bottom - view;
+        if (top < position.y) position.y = top;
+        position.y = Mathf.Clamp(position.y, 0f, Mathf.Max(0f, content.rect.height - view));
+        slotScroll.StopMovement();
+        content.anchoredPosition = position;
+    }
+
+    // เลขช่องในหัวรายการ: เขียว = ใส่แล้ว / เหลืองเส้นประ = ว่าง
+    private SlotChip MakeSlotChip(int number)
+    {
+        SlotChip chip = new SlotChip();
+        chip.background = CozyUIFactory.MakeImage(chipRow, $"Slot_{number}", CozyTheme.RoundSprite, Color.white, false);
+        chip.background.pixelsPerUnitMultiplier = 1.5f;
+        chip.root = chip.background.gameObject;
+        LayoutElement size = chip.root.AddComponent<LayoutElement>();
+        size.minWidth = size.preferredWidth = 32f;
+        size.minHeight = size.preferredHeight = 28f;
+
+        chip.frame = CozyUIFactory.MakeImage(chip.root.transform, "Frame", CozyTheme.FrameSprite, CozyTheme.Outline, false);
+        chip.frame.pixelsPerUnitMultiplier = 2f;
+        CozyUIFactory.Stretch(chip.frame.rectTransform, 0f, 0f, 0f, 0f);
+        chip.dashes = CozyUIFactory.MakeDashedFrame(chip.root.transform, MenuSlotRowUI.FreeFrameColor, 2, 5, 3);
+
+        chip.label = CozyUIFactory.MakeText(chip.root.transform, "Number", 17f, CozyTheme.RibbonText, TextAlignmentOptions.Center, false);
+        CozyUIFactory.Stretch(chip.label.rectTransform, 0f, 0f, 0f, 0f);
+        chip.label.text = number.ToString();
+        return chip;
+    }
+
+    // แถวเลขช่อง + ป้ายทอง (ลูกของหัวรายการ) และข้อความเหนือปุ่มเปิดร้าน
+    private void BuildFreeSlotHints()
+    {
+        if (slotHeaderText != null)
+        {
+            slotHeaderText.text = slotHeaderLabel;
+            float labelWidth = Mathf.Ceil(slotHeaderText.GetPreferredValues(slotHeaderLabel).x);
+            HorizontalLayoutGroup row = CozyUIFactory.MakeRow(slotHeaderText.transform, "SlotChips", 6f, TextAnchor.MiddleLeft);
+            CozyUIFactory.Stretch((RectTransform)row.transform, labelWidth + 14f, 0f, 0f, 0f);
+            chipRow = row.transform;
+
+            Image pill = CozyUIFactory.MakeImage(slotHeaderText.transform, "FreePill", CozyTheme.RoundSprite, CozyTheme.Highlight, false);
+            freePill = pill.rectTransform;
+            freePill.anchorMin = new Vector2(1f, 0.5f);
+            freePill.anchorMax = new Vector2(1f, 0.5f);
+            freePill.pivot = new Vector2(1f, 0.5f);
+            freePill.anchoredPosition = Vector2.zero;
+            freePillText = CozyUIFactory.MakeText(freePill, "Text", 18f, CozyTheme.Outline, TextAlignmentOptions.Center, false);
+            CozyUIFactory.Stretch(freePillText.rectTransform, 0f, 0f, 0f, 0f);
+        }
+
+        if (openShopButton != null)
+        {
+            // อยู่เหนือปุ่มพอดี (ลูกของปุ่ม ย้ายปุ่มแล้วตามไปด้วย)
+            freeReminderText = CozyUIFactory.MakeText(openShopButton.transform, "FreeReminder", 17f, new Color(1f, 0.88f, 0.55f, 1f), TextAlignmentOptions.Center, false);
+            RectTransform rect = freeReminderText.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.sizeDelta = new Vector2(0f, 22f);
+            rect.anchoredPosition = new Vector2(0f, 1f);
+        }
     }
 
     // ครั้งแรกที่เปิดหน้าต่าง: รายการช่องเลื่อนได้ / หัวรายการช่อง / แถว Needs / จำข้อความปุ่มเปิดร้าน
@@ -435,6 +577,7 @@ public class MenuSelectionUI : MonoBehaviour
         }
 
         BuildNeedsRow(listBottom);
+        BuildFreeSlotHints();
     }
 
     private void WrapSlotsInScroll(RectTransform slotsRt, float bottomShift)
@@ -457,6 +600,7 @@ public class MenuSelectionUI : MonoBehaviour
         scrollGo.AddComponent<RectMask2D>();
 
         ScrollRect scroll = scrollGo.AddComponent<ScrollRect>();
+        slotScroll = scroll;
         scroll.horizontal = false;
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;

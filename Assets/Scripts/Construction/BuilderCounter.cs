@@ -57,6 +57,7 @@ public class BuilderCounter : MonoBehaviour, IInteractable
 
     private void Start()
     {
+        WorldTextPaper.Ensure(labelText); // [22 ธ.ค.] กระดาษใต้ข้อความ
         PlayerInteractor interactor = FindFirstObjectByType<PlayerInteractor>();
         if (interactor != null) player = interactor.transform;
         RefreshLabel();

@@ -361,7 +361,25 @@ public class DailyMenu : MonoBehaviour
         entry.Planned = 0;
         entry.Remaining = 0;
         entry.Sold = 0;
+        CompactEntries();
         OnMenuChanged?.Invoke();
+    }
+
+    // [22 ธ.ค. ผู้ใช้] เลื่อนเมนูขึ้นมาแทนช่องว่าง ช่องว่างอยู่ท้ายเสมอ (ลำดับเดิม จำนวนจานย้ายตามไปด้วย)
+    private void CompactEntries()
+    {
+        int next = 0;
+        for (int i = 0; i < entries.Count; i++)
+        {
+            if (entries[i].IsEmpty) continue;
+            if (i != next)
+            {
+                MenuEntry empty = entries[next];
+                entries[next] = entries[i];
+                entries[i] = empty;
+            }
+            next++;
+        }
     }
 
     // ตั้งจำนวนจาน (ถูกจำกัดไม่เกินที่ทำได้) คืนค่าจำนวนที่ตั้งได้จริง
@@ -542,15 +560,22 @@ public class DailyMenu : MonoBehaviour
 
         EnsureSlotCount();
 
+        // [22 ธ.ค.] ล้างสูตรที่ไม่รู้แล้ว และเลื่อนช่องให้ชิดกันก่อน (เซฟเก่าอาจมีช่องว่างคั่นกลาง)
+        foreach (MenuEntry entry in entries)
+        {
+            if (!entry.IsEmpty && recipeBook != null && !recipeBook.Knows(entry.Recipe))
+            {
+                entry.Recipe = null;
+                entry.Planned = 0;
+            }
+        }
+        CompactEntries();
+
         // ล้างทุกช่องก่อน แล้วค่อยใส่กลับทีละช่อง เพื่อให้ช่องบนได้ของก่อน
         List<int> wanted = new List<int>(entries.Count);
         foreach (MenuEntry entry in entries)
         {
             wanted.Add(entry.Planned);
-            if (!entry.IsEmpty && recipeBook != null && !recipeBook.Knows(entry.Recipe))
-            {
-                entry.Recipe = null;
-            }
             entry.Planned = 0;
             entry.Remaining = 0;
             entry.Sold = 0;

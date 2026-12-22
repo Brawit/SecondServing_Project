@@ -1,18 +1,15 @@
 ﻿using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 // [2.5] เตาทำอาหาร (กด E) ใช้ได้ทุกเวลา วางกี่เตาก็ได้
-// - ตอนเปิดร้าน: แถบเลือกเมนูเหนือเตา เฉพาะเมนูวันนี้ที่ยังทำได้ ตามลำดับช่องในเมนู เช่น "< [Som Tam (2 waiting)]  Lemonade >"
-//   - มีเมนูเดียว = เริ่มทำเลย / scroll = เลื่อน (ขึ้น = ซ้าย) / คลิกตัวเลือก = เลือก / คลิกซ้ำหรือ E = เริ่มทำ / Esc หรือเดินห่าง = ปิด
-//   - [14 ธ.ค. ผู้ใช้] ใช้คีย์บอร์ดอย่างเดียวได้แบบเดียวกับแถบเสิร์ฟ: แถบเปิด = ตัวละครหยุดเดิน / A, ลูกศรซ้าย = ซ้าย / D, ลูกศรขวา = ขวา / E = เลือก (เริ่มทำ) / Esc = ย้อนกลับหรือปิด
-//   - [v2] แบบ carousel: แสดงทีละ Visible Options ตัวรอบตัวที่เลือก + ตำแหน่ง "4/12" / คลิกลูกศร < > = เลื่อนไป 1 ตัว
-//   - ถือจานอยู่ = ทำใหม่ไม่ได้ (ต้องเสิร์ฟหรือกด Q เก็บก่อน)
-//   - [v2 ผู้ใช้] แถบ 2 ชั้น: ชั้นแรก = ชื่อเมนู ตามลำดับช่องในเมนูที่ตั้งก่อนเปิดร้าน
-//     เลือกเมนูที่มีช่องหมวด (any_fish ฯลฯ) และมีวัตถุดิบในหมวด 2 ชนิดขึ้นไป → ชั้นสอง = เลือกวัตถุดิบ เรียงราคาจานที่จะได้ (OK) แพงสุดก่อน
-//     ชั้นสอง Esc = กลับชั้นแรก / เมนูไม่มีช่องหมวด หรือวัตถุดิบชนิดเดียว = เริ่มทำทันที / เริ่มทำแล้วจำเป็นตัวล่าสุดของสูตร (RecipeBook)
+// - ตอนเปิดร้าน: [22 ธ.ค. ผู้ใช้] แถบเลือกจานกลางล่างจอ หน้าตาและปุ่มแบบเดียวกับแถบเสิร์ฟ (ServeBarUI โหมด cooking สีเหล็กเตา + ป้ายไฟ Cook)
+//   - จาน = เมนูวันนี้ที่ยังทำได้ เรียงตามลำดับช่องที่เลือกไว้ใน Today's Menu / วัตถุดิบของจานหมวด เรียง A → Z เริ่มที่ตัวแรก
+//   - A/D (ลูกศรซ้ายขวา กดค้างได้ / scroll) = จาน / Shift + W/S = วัตถุดิบ (W/S เฉยๆ ก็ได้ เพราะไม่มีคุณภาพ) / E = ทำ / Esc = ปิด / ไม่วนรอบ
+//   - เมาส์: คลิกจานข้างๆ = เลื่อนไป / คลิกจานตรงกลาง = ทำ
+//   - เหลือเมนูเดียวและไม่มีวัตถุดิบให้เลือก = เริ่มทำเลย / แถบเปิด = ตัวละครหยุดเดิน
+//   - ถือจานอยู่ = ทำใหม่ไม่ได้ (ต้องเสิร์ฟหรือกด Q เก็บก่อน) / เริ่มทำแล้วจำวัตถุดิบเป็นตัวล่าสุดของสูตร (RecipeBook)
 // - นอกเวลาร้าน: เปิดหน้าต่างรายการสูตร (CookingMenuUI) ทำเสร็จเข้ากระเป๋า
 // ต้องมี Collider2D บนวัตถุเดียวกัน (แบบทึบ ลูกค้าจะเดินอ้อม / ผู้เล่นกด E ได้ในระยะ)
 // สร้าง prefab ได้จาก Tools > Second Serving > Build Cooking System (Assets/Prefabs/Stove.prefab)
@@ -32,11 +29,11 @@ public class Stove : MonoBehaviour, IInteractable
     [Tooltip("ปกติ scroll ขึ้น = เลื่อนไปทางซ้าย ติ๊กเพื่อกลับทิศ")]
     [SerializeField] private bool invertScroll = false;
 
-    [Tooltip("[v2] แบบ carousel: แสดงตัวเลือกพร้อมกันได้มากสุดเท่านี้ (รอบตัวที่เลือกอยู่) ที่เหลือเลื่อนดู")]
-    [Min(1)] [SerializeField] private int visibleOptions = 3;
+    [Tooltip("[22 ธ.ค.] กด A / D ค้างนานเท่านี้ (วินาที) ถึงเริ่มเลื่อนจานต่อเอง")]
+    [Min(0.05f)] [SerializeField] private float repeatDelay = 0.35f;
 
-    [Tooltip("[v2] ตัวบอกตำแหน่งเมื่อมีตัวเลือกมากกว่าที่แสดง ({0} = ลำดับที่เลือก, {1} = ทั้งหมด) เว้นว่าง = ไม่แสดง")]
-    [SerializeField] private string positionFormat = "{0}/{1}";
+    [Tooltip("[22 ธ.ค.] ตอนกดค้าง เลื่อน 1 จานทุกๆ กี่วินาที")]
+    [Min(0.02f)] [SerializeField] private float repeatInterval = 0.08f;
 
     [Header("Prompt")]
     [Tooltip("แสดงข้อความชวนกด E เมื่อผู้เล่นอยู่ใกล้ (เว้นว่าง = ไม่แสดง)")]
@@ -46,12 +43,6 @@ public class Stove : MonoBehaviour, IInteractable
     [Min(0.5f)] [SerializeField] private float promptDistance = 1.6f;
 
     [Header("Text")]
-    [Tooltip("ตัวเลือกในแถบ ({0} = ชื่อจาน, {1} = จำนวนลูกค้าที่รอ) ใช้เมื่อมีคนรอ")]
-    [SerializeField] private string waitingFormat = "{0} ({1} waiting)";
-
-    [Tooltip("บรรทัดวิธีใช้ใต้ตัวเลือก (เว้นว่าง = ไม่แสดง)")]
-    [SerializeField] private string pickerHint = "A / D or scroll to pick · E to cook · Esc to cancel";
-
     [Tooltip("ถือจานอยู่ ({0} = ชื่อจาน)")]
     [SerializeField] private string handsFullFormat = "Hands full! Serve {0} or press Q to stash it.";
 
@@ -61,29 +52,13 @@ public class Stove : MonoBehaviour, IInteractable
     [Tooltip("นอกเวลาร้านแต่ไม่มีหน้าต่างรายการสูตรในฉาก")]
     [SerializeField] private string noWindowMessage = "No cooking window in the scene. Run Build Cooking System.";
 
-    // [v2] ตัวเลือก 1 ตัวในแถบ: สูตร + วัตถุดิบที่ใส่ช่องหมวด (สูตรไม่มีช่องหมวด = null)
-    private struct CookOption
-    {
-        public RecipeData recipe;
-        public ItemData choice;
-
-        public bool Same(CookOption other) => recipe == other.recipe && choice == other.choice;
-    }
-
-    [Tooltip("[v2] ชั้นเลือกวัตถุดิบ: ข้อความตัวเลือก ({0} = ชื่อสูตร, {1} = ชื่อวัตถุดิบ, {2} = จำนวนในกระเป๋า, {3} = ราคาขาย OK)")]
-    [SerializeField] private string choiceOptionFormat = "{1} x{2} <size=80%>{3}</size>";
-
-    [Tooltip("[v2] ชั้นเลือกวัตถุดิบ: หัวแถบ ({0} = ชื่อสูตร)")]
-    [SerializeField] private string choiceHeaderFormat = "<size=80%>{0}:</size> ";
-
-    [Tooltip("[v2] ชั้นเลือกวัตถุดิบ: บรรทัดวิธีใช้ (เว้นว่าง = ไม่แสดง)")]
-    [SerializeField] private string choiceHint = "A / D or scroll to pick · E to cook · Esc to go back";
-
-    // [v2] สูตรที่กำลังเลือกวัตถุดิบ (null = ชั้นแรก เลือกเมนู)
-    private RecipeData pickedRecipe;
-
-    private readonly List<CookOption> options = new List<CookOption>();
-    private int selectedIndex;
+    // จานที่ทำได้ตอนนี้ (ตามลำดับช่องเมนู) + วัตถุดิบของจานที่เลือกอยู่ (A → Z / จานไม่มีช่องหมวด = ว่าง)
+    private readonly List<RecipeData> recipes = new List<RecipeData>();
+    private readonly List<ItemData> choices = new List<ItemData>();
+    private RecipeData selectedRecipe;
+    private ItemData selectedChoice;
+    private int heldDirection;
+    private float repeatTimer;
     private Transform player;
     private bool pickerOpen;
 
@@ -109,6 +84,7 @@ public class Stove : MonoBehaviour, IInteractable
 
     private void Start()
     {
+        WorldTextPaper.Ensure(bubbleText); // [22 ธ.ค.] กระดาษใต้ข้อความ
         PlayerInteractor interactor = FindFirstObjectByType<PlayerInteractor>();
         if (interactor != null) player = interactor.transform;
         RefreshBubble();
@@ -164,83 +140,28 @@ public class Stove : MonoBehaviour, IInteractable
             return;
         }
 
-        if (BuildOptions(options) == 0)
+        BuildRecipes();
+        if (recipes.Count == 0)
         {
             NotificationUI.Post(nothingToCookMessage);
             return;
         }
 
-        // มีเมนูเดียว: เลือกเลย (มีวัตถุดิบหลายชนิด = เปิดชั้นเลือกวัตถุดิบ)
-        if (options.Count == 1)
+        SelectRecipe(recipes[0]);
+
+        // เหลือเมนูเดียวและไม่มีวัตถุดิบให้เลือก: เริ่มเลย
+        if (recipes.Count == 1 && choices.Count <= 1)
         {
-            ChooseMenu(options[0].recipe);
+            StartCooking(selectedRecipe, selectedChoice);
             return;
         }
 
-        OpenPickerWith(0);
-    }
-
-    // [v2] เลือกเมนูในชั้นแรก: มีวัตถุดิบในหมวดหลายชนิด = ไปชั้นเลือกวัตถุดิบ / ไม่งั้นเริ่มทำเลย
-    private void ChooseMenu(RecipeData recipe)
-    {
-        if (recipe == null)
-        {
-            ClosePicker();
-            return;
-        }
-
-        DailyMenu menu = DailyMenu.Instance;
-        if (recipe.HasCategorySlot && menu != null && menu.Inventory != null && SortedChoices(recipe, menu.Inventory).Count >= 2)
-        {
-            EnterIngredientLevel(recipe);
-            return;
-        }
-
-        // วัตถุดิบชนิดเดียว = CookingSession เลือกตัวนั้นเอง (choice null)
-        ClosePicker();
-        StartCooking(new CookOption { recipe = recipe });
-    }
-
-    // [v2] เปิดชั้นเลือกวัตถุดิบของสูตรนี้ (เลือกตัวแพงสุดไว้ก่อน)
-    private void EnterIngredientLevel(RecipeData recipe)
-    {
-        pickedRecipe = recipe;
-        if (BuildOptions(options) == 0)
-        {
-            pickedRecipe = null;
-            ClosePicker();
-            return;
-        }
-
-        if (!pickerOpen)
-        {
-            OpenPickerWith(0);
-        }
-        else
-        {
-            selectedIndex = 0;
-            RefreshBubble();
-        }
-    }
-
-    // [v2] กลับจากชั้นเลือกวัตถุดิบไปชั้นเมนู (เลือกเมนูเดิมไว้)
-    private void BackToMenuLevel()
-    {
-        RecipeData previous = pickedRecipe;
-        pickedRecipe = null;
-        if (BuildOptions(options) == 0)
-        {
-            ClosePicker();
-            return;
-        }
-
-        selectedIndex = Mathf.Max(0, options.FindIndex(o => o.recipe == previous));
-        RefreshBubble();
+        OpenBar();
     }
 
     // ---------- แถบเลือกเมนู ----------
 
-    private void OpenPickerWith(int firstIndex)
+    private void OpenBar()
     {
         // ปิดแถบของเตาอื่น / แถบเลือกคุณภาพตอนเสิร์ฟ (ใช้ scroll เหมือนกัน)
         if (OpenPicker != null && OpenPicker != this) OpenPicker.ClosePicker();
@@ -249,7 +170,12 @@ public class Stove : MonoBehaviour, IInteractable
         pickerOpen = true;
         OpenPicker = this;
         openedFrame = Time.frameCount;
-        selectedIndex = Mathf.Clamp(firstIndex, 0, Mathf.Max(0, options.Count - 1));
+
+        // A / D ที่กดค้างมาจากการเดินเข้าเตา ไม่นับ จนกว่าจะปล่อยแล้วกดใหม่
+        Keyboard keyboard = Keyboard.current;
+        heldDirection = keyboard == null ? 0
+            : (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? -1 : 0) + (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1 : 0);
+        repeatTimer = float.MaxValue;
 
         // [14 ธ.ค.] หยุดเดินระหว่างเลือก (A/D ใช้เลื่อนตัวเลือก)
         if (lockMovementWhileOpen && lockedController == null && player != null)
@@ -263,6 +189,7 @@ public class Stove : MonoBehaviour, IInteractable
         }
 
         RefreshBubble();
+        UpdateBar();
     }
 
     public void ClosePicker()
@@ -273,8 +200,8 @@ public class Stove : MonoBehaviour, IInteractable
         }
 
         pickerOpen = false;
-        pickedRecipe = null;
         if (OpenPicker == this) OpenPicker = null;
+        ServeBarUI.HideCookIfShown();
 
         // [14 ธ.ค.] คืนการเดิน (ยกเว้นกำลังจบวัน) / เริ่มทำอาหารต่อ = CookingSession ล็อกการเดินเองอีกครั้ง
         if (lockedController != null)
@@ -296,33 +223,16 @@ public class Stove : MonoBehaviour, IInteractable
         if (OpenPicker != null) OpenPicker.ClosePicker();
     }
 
-    private bool HasSelection => selectedIndex >= 0 && selectedIndex < options.Count;
-
     private void ConfirmPicker()
     {
-        if (!HasSelection)
-        {
-            ClosePicker();
-            return;
-        }
-
-        CookOption option = options[selectedIndex];
-
-        // ชั้นแรก: เลือกเมนู (อาจไปต่อชั้นเลือกวัตถุดิบ)
-        if (pickedRecipe == null)
-        {
-            ChooseMenu(option.recipe);
-            return;
-        }
-
-        // ชั้นสอง: เริ่มทำด้วยวัตถุดิบที่เลือก
+        RecipeData recipe = selectedRecipe;
+        ItemData choice = selectedChoice;
         ClosePicker();
-        StartCooking(option);
+        StartCooking(recipe, choice);
     }
 
-    private void StartCooking(CookOption option)
+    private void StartCooking(RecipeData recipe, ItemData choice)
     {
-        RecipeData recipe = option.recipe;
         if (recipe == null)
         {
             return;
@@ -339,80 +249,135 @@ public class Stove : MonoBehaviour, IInteractable
 
         // [v2] วัตถุดิบที่ผู้เล่นเลือกในแถบ (สูตรไม่มีช่องหมวด = null) เริ่มทำได้ = จำเป็นตัวล่าสุดของสูตร
         DailyMenu menu = DailyMenu.Instance;
-        bool started = CookingSession.Instance.StartCooking(recipe, CookingSession.CookMode.InShop, option.choice);
+        bool started = CookingSession.Instance.StartCooking(recipe, CookingSession.CookMode.InShop, choice);
         if (started && recipe.HasCategorySlot && menu != null && menu.RecipeBook != null && CookingSession.Instance.CurrentChoice != null)
         {
             menu.RecipeBook.SetLastChoice(recipe, CookingSession.Instance.CurrentChoice);
         }
     }
 
-    // ตัวเลือกของชั้นที่เปิดอยู่
-    // - ชั้นแรก (pickedRecipe null) = เมนูวันนี้ที่ยังทำได้ เรียงตามช่องในเมนู
-    // - [v2] ชั้นสอง = วัตถุดิบในหมวดของ pickedRecipe ที่มีพอทำ เรียงราคาแพงสุดก่อน (สูตรนั้นทำไม่ได้แล้ว = 0)
-    private int BuildOptions(List<CookOption> result)
+    // ---------- เลือก ----------
+
+    // เมนูวันนี้ที่ยังทำได้ เรียงตามช่องในเมนู
+    private void BuildRecipes()
     {
-        result.Clear();
+        recipes.Clear();
         DailyMenu menu = DailyMenu.Instance;
         if (menu == null || !menu.IsActive)
         {
-            return 0;
-        }
-
-        if (pickedRecipe != null)
-        {
-            if (menu.Inventory == null || menu.IndexOf(pickedRecipe) < 0 || menu.GetCookRoom(pickedRecipe) <= 0)
-            {
-                return 0;
-            }
-
-            foreach (ItemData candidate in SortedChoices(pickedRecipe, menu.Inventory))
-            {
-                result.Add(new CookOption { recipe = pickedRecipe, choice = candidate });
-            }
-            return result.Count;
+            return;
         }
 
         foreach (DailyMenu.MenuEntry entry in menu.Entries)
         {
-            if (!entry.IsEmpty && menu.GetCookRoom(entry.Recipe) > 0)
+            if (!entry.IsEmpty && entry.Recipe.dishItem != null && menu.GetCookRoom(entry.Recipe) > 0)
             {
-                result.Add(new CookOption { recipe = entry.Recipe });
+                recipes.Add(entry.Recipe);
             }
         }
-
-        return result.Count;
     }
 
-    // [v2] วัตถุดิบในหมวดที่มีพอทำ เรียงราคาจานที่จะได้แพงสุดก่อน (ราคาเท่ากัน = มีมากกว่าก่อน ตามลำดับของ GetCandidates)
-    private static List<ItemData> SortedChoices(RecipeData recipe, Inventory inventory)
+    // วัตถุดิบในหมวดที่มีพอทำ เรียงตามชื่อ A → Z (แบบเดียวกับแถบเสิร์ฟ)
+    private void BuildChoices()
     {
-        List<ItemData> candidates = RecipeRequirements.GetCandidates(recipe, inventory);
-        List<ItemData> byCount = new List<ItemData>(candidates);
-        candidates.Sort((a, b) =>
+        choices.Clear();
+        DailyMenu menu = DailyMenu.Instance;
+        if (selectedRecipe == null || !selectedRecipe.HasCategorySlot || menu == null || menu.Inventory == null)
         {
-            int byPrice = PriceOf(new CookOption { recipe = recipe, choice = b }).CompareTo(PriceOf(new CookOption { recipe = recipe, choice = a }));
-            return byPrice != 0 ? byPrice : byCount.IndexOf(a).CompareTo(byCount.IndexOf(b));
-        });
-        return candidates;
-    }
-
-    // [v2] ราคาขายของจานที่ตัวเลือกนี้จะได้ ที่คุณภาพ OK (รวมตัวคูณดาวแล้ว ใช้เรียงวัตถุดิบในสูตรเดียวกัน)
-    private static int PriceOf(CookOption option)
-    {
-        if (option.recipe == null) return 0;
-        int basePrice = option.choice != null
-            ? DishPricing.VariantPrice(option.recipe, option.choice)
-            : (option.recipe.dishItem != null ? option.recipe.dishItem.sellPrice : option.recipe.sellPrice);
-        return DishPricing.PriceFor(basePrice, option.recipe.Difficulty, DishQuality.Ok);
-    }
-
-    private static int IndexOfOption(List<CookOption> list, CookOption option)
-    {
-        for (int i = 0; i < list.Count; i++)
-        {
-            if (list[i].Same(option)) return i;
+            return;
         }
-        return -1;
+
+        choices.AddRange(RecipeRequirements.GetCandidates(selectedRecipe, menu.Inventory));
+        choices.Sort((a, b) =>
+        {
+            int byName = string.Compare(a.itemName, b.itemName, System.StringComparison.OrdinalIgnoreCase);
+            return byName != 0 ? byName : string.CompareOrdinal(a.itemId, b.itemId);
+        });
+    }
+
+    // เปลี่ยนจาน = เริ่มที่วัตถุดิบตัวแรก A → Z
+    private void SelectRecipe(RecipeData recipe)
+    {
+        selectedRecipe = recipe;
+        BuildChoices();
+        selectedChoice = choices.Count > 0 ? choices[0] : null;
+    }
+
+    private void MoveRecipe(int direction)
+    {
+        int index = recipes.IndexOf(selectedRecipe);
+        int next = Mathf.Clamp(index + direction, 0, recipes.Count - 1);
+        if (next != index) SelectRecipe(recipes[next]);
+    }
+
+    private void MoveChoice(int direction)
+    {
+        if (choices.Count < 2) return;
+        int index = choices.IndexOf(selectedChoice);
+        selectedChoice = choices[Mathf.Clamp(index + direction, 0, choices.Count - 1)];
+    }
+
+    // กดครั้งแรก = เลื่อนทันที / กดค้างเกิน repeatDelay = เลื่อนทุก repeatInterval / ปล่อย = หยุด (เวลาจริง แบบเดียวกับแถบเสิร์ฟ)
+    private bool RepeatStep(int direction, bool justPressed)
+    {
+        if (direction == 0)
+        {
+            heldDirection = 0;
+            return false;
+        }
+
+        if (justPressed || direction != heldDirection)
+        {
+            heldDirection = direction;
+            repeatTimer = repeatDelay;
+            return true;
+        }
+
+        repeatTimer -= Time.unscaledDeltaTime;
+        if (repeatTimer <= 0f)
+        {
+            repeatTimer = Mathf.Max(repeatTimer + repeatInterval, 0f);
+            return true;
+        }
+        return false;
+    }
+
+    // ส่งข้อมูลที่เลือกอยู่ให้แถบกลางล่างจอ (ทุกเฟรมที่เปิด ของและลูกค้าเปลี่ยนได้)
+    private void UpdateBar()
+    {
+        DailyMenu menu = DailyMenu.Instance;
+        if (menu == null || selectedRecipe == null)
+        {
+            return;
+        }
+
+        Inventory bag = menu.Inventory;
+        int index = recipes.IndexOf(selectedRecipe);
+        ServeBarUI.View view = new ServeBarUI.View();
+        view.cooking = true;
+        view.dish = selectedRecipe.dishItem;
+        view.previousDish = index > 0 ? recipes[index - 1].dishItem : null;
+        view.nextDish = index < recipes.Count - 1 ? recipes[index + 1].dishItem : null;
+        view.dishName = selectedRecipe.recipeName;
+        view.groupIndex = index;
+        view.groupCount = recipes.Count;
+
+        int choiceIndex = selectedChoice != null ? choices.IndexOf(selectedChoice) : -1;
+        view.ingredient = selectedChoice;
+        view.variantIndex = choiceIndex;
+        view.variantCount = choices.Count;
+        view.previousIngredient = choiceIndex > 0 ? choices[choiceIndex - 1] : null;
+        view.nextIngredient = choiceIndex >= 0 && choiceIndex < choices.Count - 1 ? choices[choiceIndex + 1] : null;
+        if (bag != null)
+        {
+            view.variantTotal = bag.GetCount(selectedChoice);
+            view.previousVariantTotal = bag.GetCount(view.previousIngredient);
+            view.nextVariantTotal = bag.GetCount(view.nextIngredient);
+        }
+
+        view.waitingCount = CountWaiting(selectedRecipe);
+        view.leftToCook = menu.GetCookRoom(selectedRecipe);
+        ServeBarUI.ShowView(view);
     }
 
     // ลูกค้าที่นั่งรอจานนี้อยู่
@@ -454,51 +419,46 @@ public class Stove : MonoBehaviour, IInteractable
         }
 
         // ตัวเลือกเปลี่ยนได้ระหว่างเปิด (ลูกค้ามา/ไป ทำครบแล้ว) จำตัวที่เลือกไว้
-        bool hadSelection = HasSelection;
-        CookOption previous = hadSelection ? options[selectedIndex] : default;
-        if (BuildOptions(options) == 0)
+        BuildRecipes();
+        if (recipes.Count == 0)
         {
-            // [v2] ชั้นเลือกวัตถุดิบ: สูตรนั้นทำไม่ได้แล้ว = กลับชั้นเมนู
-            if (pickedRecipe != null)
-            {
-                BackToMenuLevel();
-                return;
-            }
             ClosePicker();
             return;
         }
-        selectedIndex = hadSelection ? Mathf.Max(0, IndexOfOption(options, previous)) : 0;
+        if (!recipes.Contains(selectedRecipe))
+        {
+            SelectRecipe(recipes[0]);
+        }
+        else
+        {
+            BuildChoices();
+            if (!choices.Contains(selectedChoice)) selectedChoice = choices.Count > 0 ? choices[0] : null;
+        }
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-        {
-            // [v2] ชั้นเลือกวัตถุดิบ: Esc = กลับชั้นเมนู
-            if (pickedRecipe != null)
-            {
-                BackToMenuLevel();
-                return;
-            }
-            ClosePicker();
-            return;
-        }
-
         if (keyboard != null)
         {
-            // [14 ธ.ค. ผู้ใช้] E = เลือก (รับเองที่นี่ เพราะตอนหยุดเดิน ระบบปุ่ม E ของตัวละครไม่ทำงาน) / ไม่นับ E ที่กดเปิดแถบในเฟรมเดียวกัน
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                ClosePicker();
+                return;
+            }
+
+            // [14 ธ.ค. ผู้ใช้] E = ทำ (รับเองที่นี่ เพราะตอนหยุดเดิน ระบบปุ่ม E ของตัวละครไม่ทำงาน) / ไม่นับ E ที่กดเปิดแถบในเฟรมเดียวกัน
             if (keyboard.eKey.wasPressedThisFrame && Time.frameCount != openedFrame)
             {
                 ConfirmPicker();
                 return;
             }
 
-            // A / ลูกศรซ้าย = ซ้าย, D / ลูกศรขวา = ขวา
-            int keyDirection = 0;
-            if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) keyDirection = -1;
-            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) keyDirection = 1;
-            if (keyDirection != 0)
-            {
-                selectedIndex = Mathf.Clamp(selectedIndex + keyDirection, 0, options.Count - 1);
-            }
+            int horizontal = (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? -1 : 0)
+                           + (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1 : 0);
+            bool horizontalPressed = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame
+                                  || keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;
+            if (RepeatStep(horizontal, horizontalPressed)) MoveRecipe(horizontal);
+            // ขึ้น = ตัวถัดไป (อยู่บนในวงล้อ) / ลง = ตัวก่อนหน้า / กด Shift หรือไม่ก็ได้
+            else if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame) MoveChoice(1);
+            else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame) MoveChoice(-1);
         }
 
         Mouse mouse = Mouse.current;
@@ -508,26 +468,22 @@ public class Stove : MonoBehaviour, IInteractable
             if (Mathf.Abs(scroll) > 0.01f)
             {
                 int direction = scroll > 0f ? -1 : 1;
-                if (invertScroll) direction = -direction;
-                selectedIndex = Mathf.Clamp(selectedIndex + direction, 0, options.Count - 1);
+                MoveRecipe(invertScroll ? -direction : direction);
             }
 
             if (mouse.leftButton.wasPressedThisFrame)
             {
-                int clicked = FindClickedOption(mouse.position.ReadValue());
-                if (clicked >= 0 && clicked < options.Count)
+                int? clicked = ServeBarUI.FindClickedCookSlot(mouse.position.ReadValue());
+                if (clicked == 0)
                 {
-                    if (clicked == selectedIndex)
-                    {
-                        ConfirmPicker();
-                        return;
-                    }
-                    selectedIndex = clicked;
+                    ConfirmPicker();
+                    return;
                 }
+                if (clicked.HasValue) MoveRecipe(clicked.Value);
             }
         }
 
-        RefreshBubble();
+        UpdateBar();
     }
 
     // ข้อความชวนกด E ตอนผู้เล่นอยู่ใกล้ (ไม่แสดงระหว่างทำอาหาร)
@@ -553,101 +509,7 @@ public class Stove : MonoBehaviour, IInteractable
             return;
         }
 
-        if (!pickerOpen)
-        {
-            bubbleText.text = promptShown ? promptText : "";
-            return;
-        }
-
-        // [v2] carousel: แสดงเฉพาะช่วงรอบตัวที่เลือก (ตัวที่เลือกอยู่กลาง ถ้าทำได้) ลูกศรบอกว่ายังมีอีกด้านไหน
-        int visible = Mathf.Clamp(visibleOptions, 1, Mathf.Max(1, options.Count));
-        int first = Mathf.Clamp(selectedIndex - visible / 2, 0, Mathf.Max(0, options.Count - visible));
-        int last = Mathf.Min(options.Count, first + visible);
-        bool moreLeft = first > 0;
-        bool moreRight = last < options.Count;
-
-        // ลูกศรคลิกได้ (เลื่อนไป 1 ตัว) / ฝั่งที่ไม่มีแล้ว = จาง
-        StringBuilder sb = new StringBuilder();
-        if (pickedRecipe != null && !string.IsNullOrEmpty(choiceHeaderFormat))
-        {
-            sb.Append(string.Format(choiceHeaderFormat, pickedRecipe.recipeName));
-        }
-        sb.Append(moreLeft
-            ? "<link=\"prev\"><b><noparse><</noparse></b></link> "
-            : "<alpha=#40><noparse><</noparse><alpha=#FF> ");
-        for (int i = first; i < last; i++)
-        {
-            RecipeData recipe = options[i].recipe;
-            ItemData choice = options[i].choice;
-            string text;
-            if (choice != null)
-            {
-                // [v2] ชั้นเลือกวัตถุดิบ เช่น "Salmon x2 B401"
-                Inventory bag = DailyMenu.Instance != null ? DailyMenu.Instance.Inventory : null;
-                text = string.Format(choiceOptionFormat, recipe.recipeName, choice.itemName,
-                    bag != null ? bag.GetCount(choice) : 0, PlayerWallet.Format(PriceOf(options[i])));
-            }
-            else
-            {
-                int waiting = CountWaiting(recipe);
-                text = waiting > 0 ? string.Format(waitingFormat, recipe.recipeName, waiting) : recipe.recipeName;
-
-                // [2.5b] ดาวความยากต่อท้ายชื่อ
-                CookingSettings settings = CookingSession.Instance != null ? CookingSession.Instance.Settings : null;
-                if (settings != null) text += $" <size=80%><noparse>{settings.Stars(recipe.Difficulty)}</noparse></size>";
-            }
-            if (i == selectedIndex) text = $"<b>[{text}]</b>";
-            text = $"<link=\"r{i}\">{text}</link>";
-            if (i > first) sb.Append("  ");
-            sb.Append(text);
-        }
-        sb.Append(moreRight
-            ? " <link=\"next\"><b><noparse>></noparse></b></link>"
-            : " <alpha=#40><noparse>></noparse><alpha=#FF>");
-
-        // ตำแหน่ง เช่น "4/12" (เฉพาะตอนมีตัวเลือกมากกว่าที่แสดง)
-        if (options.Count > visible && !string.IsNullOrEmpty(positionFormat))
-        {
-            sb.Append($"  <size=70%>{string.Format(positionFormat, selectedIndex + 1, options.Count)}</size>");
-        }
-
-        string hint = pickedRecipe != null ? choiceHint : pickerHint;
-        if (!string.IsNullOrEmpty(hint))
-        {
-            sb.Append($"\n<size=70%>{hint}</size>");
-        }
-
-        bubbleText.text = sb.ToString();
-    }
-
-    // หาว่าคลิกโดนตัวเลือกไหน (ห่อด้วย <link="r0"> ...) คืนค่า -1 ถ้าไม่โดน
-    private int FindClickedOption(Vector2 screenPosition)
-    {
-        Camera cam = Camera.main;
-        if (bubbleText == null || cam == null)
-        {
-            return -1;
-        }
-
-        Canvas canvas = bubbleText.canvas;
-        Camera useCam = canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : cam;
-
-        int linkIndex = TMP_TextUtilities.FindIntersectingLink(bubbleText, screenPosition, useCam);
-        if (linkIndex < 0 || linkIndex >= bubbleText.textInfo.linkCount)
-        {
-            return -1;
-        }
-
-        string id = bubbleText.textInfo.linkInfo[linkIndex].GetLinkID();
-
-        // [v2] ลูกศร carousel = เลือกตัวข้างๆ (ยังไม่เริ่มทำ)
-        if (id == "prev") return selectedIndex > 0 ? selectedIndex - 1 : -1;
-        if (id == "next") return selectedIndex < options.Count - 1 ? selectedIndex + 1 : -1;
-
-        if (id != null && id.Length > 1 && id[0] == 'r' && int.TryParse(id.Substring(1), out int option))
-        {
-            return option;
-        }
-        return -1;
+        // แถบเปิดอยู่ = ไม่มีข้อความเหนือเตา (ข้อมูลอยู่ในแถบกลางล่างจอ)
+        bubbleText.text = !pickerOpen && promptShown ? promptText : "";
     }
 }

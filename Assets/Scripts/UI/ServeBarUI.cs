@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,6 +17,9 @@ using UnityEngine.UI;
 //     [18 ธ.ค. ผู้ใช้] ไม่มีแผ่นไม้ด้านหลัง (กลัวบังฉาก) เหลือแค่ปุ่ม / ตัวหนังสือมีขอบน้ำตาลเข้มให้อ่านออกบนพื้นทุกแบบ
 // - ServePicker ส่งข้อมูลมาทุกเฟรมที่แถบเปิด (ShowView) และสั่งซ่อนตอนปิด (HideIfShown)
 // - สร้างด้วยโค้ดบน Canvas เดียวกับ Hotbar ตอนใช้ครั้งแรก ไม่ต้องวางในฉาก ไม่ต้องรัน Build หรือเมนู Cozy Theme ใดๆ
+// - [22 ธ.ค. ผู้ใช้] ใช้เป็นแถบเลือกจานที่เตาตอนเปิดร้านด้วย (View.cooking = true / Stove ส่งข้อมูลมา) ปุ่มและวงล้อวัตถุดิบเหมือนกัน
+//   กันสับสนกับแถบเสิร์ฟ: แผ่นสีเหล็กเตา + ป้ายไฟ Cook / ไม่มีคุณภาพ เปลี่ยนเป็น "waiting for this" กับ "left to cook" / คำใบ้ E = Cook
+//   เป็นคนละวัตถุกับแถบเสิร์ฟ (cookInstance) เปิดได้ทีละอัน
 // - ไอคอนใช้ภาพของไอเทม (ยังไม่มีภาพ = ตัวอักษรแรกของชื่อ)
 public class ServeBarUI : MonoBehaviour
 {
@@ -42,6 +45,13 @@ public class ServeBarUI : MonoBehaviour
         public DishQuality selectedQuality;
         public int[] counts;
         public string customerName;
+
+        // [22 ธ.ค.] แถบที่เตา: วัตถุดิบในวงล้อ (จานยังไม่ถูกทำ จึงส่งวัตถุดิบมาตรงๆ) + ตัวเลข 2 ช่องล่าง
+        public bool cooking;
+        public ItemData previousIngredient;
+        public ItemData nextIngredient;
+        public int waitingCount;
+        public int leftToCook;
     }
 
     // ช่องจาน (สี่เหลี่ยม)
@@ -74,6 +84,18 @@ public class ServeBarUI : MonoBehaviour
     }
 
     private static ServeBarUI instance;
+    private static ServeBarUI cookInstance;
+    private bool cooking;               // แถบนี้เป็นแถบที่เตา (ตั้งก่อน Build ไม่เปลี่ยนอีก)
+    private TMP_Text waitingText;
+    private TMP_Text leftToCookText;
+
+    // สีแถบที่เตา (เหล็กเตา)
+    private static readonly Color SteelFill = new Color(0.349f, 0.376f, 0.42f, 1f);
+    private static readonly Color SteelBorder = new Color(0.235f, 0.259f, 0.298f, 1f);
+    private static readonly Color SteelOutline = new Color(0.137f, 0.153f, 0.18f, 1f);
+    private static readonly Color CookBadgeColor = new Color(0.851f, 0.384f, 0.169f, 1f);
+    private static Sprite steelSprite;
+    private static Sprite flameSprite;
 
     // หน้าต่างแสดงอยู่ไหม (ServePicker ใช้ตัดสินว่าจะเขียนรายละเอียดในฟองลูกค้าด้วยไหม)
     public static bool IsShown => instance != null && instance.gameObject.activeSelf;
@@ -150,18 +172,44 @@ public class ServeBarUI : MonoBehaviour
             return;
         }
 
-        if (instance == null && !Create())
+        ServeBarUI bar = view.cooking ? cookInstance : instance;
+        if (bar == null)
         {
-            return;
+            bar = Create(view.cooking);
+            if (bar == null) return;
         }
 
-        if (!instance.gameObject.activeSelf)
+        if (!bar.gameObject.activeSelf)
         {
-            instance.gameObject.SetActive(true);
-            instance.transform.SetAsLastSibling();
-            instance.ResetReelAnimation();
+            bar.gameObject.SetActive(true);
+            bar.transform.SetAsLastSibling();
+            bar.ResetReelAnimation();
         }
-        instance.Apply(view);
+        bar.Apply(view);
+    }
+
+    // [22 ธ.ค.] ซ่อนแถบที่เตา
+    public static void HideCookIfShown()
+    {
+        if (cookInstance != null && cookInstance.gameObject.activeSelf)
+        {
+            cookInstance.gameObject.SetActive(false);
+        }
+    }
+
+    // [22 ธ.ค.] คลิกโดนช่องจานไหนในแถบที่เตา: -1 = จานก่อนหน้า / 0 = จานที่เลือก / 1 = จานถัดไป / null = ไม่โดน
+    public static int? FindClickedCookSlot(Vector2 screenPosition)
+    {
+        if (cookInstance == null || !cookInstance.gameObject.activeSelf) return null;
+        if (Contains(cookInstance.previousSlot.root.transform, screenPosition) || Contains(cookInstance.leftArrow.transform, screenPosition)) return -1;
+        if (Contains(cookInstance.currentSlot.root.transform, screenPosition)) return 0;
+        if (Contains(cookInstance.nextSlot.root.transform, screenPosition) || Contains(cookInstance.rightArrow.transform, screenPosition)) return 1;
+        return null;
+    }
+
+    private static bool Contains(Transform target, Vector2 screenPosition)
+    {
+        return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)target, screenPosition, null);
     }
 
     public static void HideIfShown()
@@ -174,8 +222,8 @@ public class ServeBarUI : MonoBehaviour
 
     // ---------- สร้าง ----------
 
-    // หา Canvas ของ Hotbar (ไม่เจอ = Canvas แบบ Overlay ตัวแรก) แล้วสร้างหน้าต่าง คืนค่า false ถ้าไม่มี Canvas
-    private static bool Create()
+    // หา Canvas ของ Hotbar (ไม่เจอ = Canvas แบบ Overlay ตัวแรก) แล้วสร้างหน้าต่าง คืนค่า null ถ้าไม่มี Canvas
+    private static ServeBarUI Create(bool forCooking)
     {
         Canvas canvas = null;
         HotbarUI hotbar = FindFirstObjectByType<HotbarUI>(FindObjectsInactive.Include);
@@ -198,10 +246,10 @@ public class ServeBarUI : MonoBehaviour
         if (canvas == null)
         {
             Debug.LogWarning("ServeBarUI: No UI Canvas found. The serve bar falls back to the customer's bubble text.");
-            return false;
+            return null;
         }
 
-        GameObject root = new GameObject("ServeBar", typeof(RectTransform));
+        GameObject root = new GameObject(forCooking ? "CookBar" : "ServeBar", typeof(RectTransform));
         root.layer = canvas.gameObject.layer;
         RectTransform rect = root.GetComponent<RectTransform>();
         rect.SetParent(canvas.transform, false);
@@ -213,10 +261,11 @@ public class ServeBarUI : MonoBehaviour
         // แผ่นไม้ (หน้าต่างบานนอก)
         Image bg = root.AddComponent<Image>();
         bg.raycastTarget = false;
-        CozyTheme.ApplySliced(bg, CozyTheme.WoodPanelSprite, Color.white);
+        if (forCooking && steelSprite == null) steelSprite = CozyTheme.MakeRounded(64, 14f, 2f, 4f, SteelFill, SteelBorder, SteelOutline);
+        CozyTheme.ApplySliced(bg, forCooking ? steelSprite : CozyTheme.WoodPanelSprite, Color.white);
 
         VerticalLayoutGroup layout = root.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(20, 20, 12, 10);
+        layout.padding = new RectOffset(20, 20, forCooking ? 26 : 12, forCooking ? 14 : 10); // แถบที่เตาเว้นที่ให้ป้ายไฟด้านบน
         layout.spacing = 8f;
         layout.childAlignment = TextAnchor.UpperCenter;
         layout.childControlWidth = true;
@@ -228,16 +277,21 @@ public class ServeBarUI : MonoBehaviour
         fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        instance = root.AddComponent<ServeBarUI>();
-        instance.Build(root.transform);
+        ServeBarUI bar = root.AddComponent<ServeBarUI>();
+        bar.cooking = forCooking;
+        bar.Build(root.transform);
         root.SetActive(false);
-        return true;
+        if (forCooking) cookInstance = bar;
+        else instance = bar;
+        return bar;
     }
 
     private void Build(Transform root)
     {
         // หัว: จานที่ลูกค้าสั่ง
         orderText = MakeText(root, "", 17f, CreamText, TextAlignmentOptions.Center, true);
+        orderText.gameObject.SetActive(!cooking);
+        if (cooking) BuildCookBadge(root);
 
         // บน: วงล้อวัตถุดิบ (W)
         BuildReel(root);
@@ -255,6 +309,14 @@ public class ServeBarUI : MonoBehaviour
         dishNameText = MakeText(nameRow.transform, "", 20f, CreamText, TextAlignmentOptions.Center, true);
         orderedPill = MakeOrderedPill(nameRow.transform);
         positionText = MakeText(nameRow.transform, "", 13f, CreamDim, TextAlignmentOptions.Center, true);
+
+        // แถบที่เตา: ไม่มีคุณภาพ = 2 ช่องตัวเลขแทน
+        if (cooking)
+        {
+            BuildCookInfo(root);
+            BuildKeyHints(root.parent);
+            return;
+        }
 
         // ล่าง: คุณภาพ 3 ระดับเรียงลง (S)
         GameObject qualityBox = MakePaperBox(root, "Qualities");
@@ -274,6 +336,120 @@ public class ServeBarUI : MonoBehaviour
 
         // [18 ธ.ค.] กลุ่มปุ่มคำใบ้ ยึดขอบขวาของจอ (สร้างบน Canvas เดียวกับแถบ)
         BuildKeyHints(root.parent);
+    }
+
+    // [22 ธ.ค.] ป้ายไฟ "Cook" คร่อมขอบบนของแถบที่เตา
+    private void BuildCookBadge(Transform root)
+    {
+        GameObject go = MakeRow(root, "CookBadge", 8f);
+        go.AddComponent<LayoutElement>().ignoreLayout = true;
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 1f);
+        rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = new Vector2(0f, -2f);
+
+        Image bg = go.AddComponent<Image>();
+        bg.raycastTarget = false;
+        CozyTheme.ApplySliced(bg, CozyTheme.RoundSprite, CookBadgeColor);
+        go.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(14, 18, 4, 5);
+        ContentSizeFitter fitter = go.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        GameObject flameGo = new GameObject("Flame", typeof(RectTransform));
+        flameGo.layer = gameObject.layer;
+        flameGo.transform.SetParent(go.transform, false);
+        Image flame = flameGo.AddComponent<Image>();
+        flame.sprite = FlameSprite;
+        flame.preserveAspect = true;
+        flame.raycastTarget = false;
+        LayoutElement size = flameGo.AddComponent<LayoutElement>();
+        size.minWidth = size.preferredWidth = 24f;
+        size.minHeight = size.preferredHeight = 26f;
+
+        MakeText(go.transform, "Cook", 22f, CreamText, TextAlignmentOptions.Center, true);
+        MakeFrameOverlay(go.transform, SteelOutline);
+    }
+
+    // [22 ธ.ค.] 2 ช่องล่างของแถบที่เตา: กี่คนรอจานนี้ / ทำได้อีกกี่จาน
+    private void BuildCookInfo(Transform root)
+    {
+        GameObject row = MakeRow(root, "CookInfo", 8f);
+        waitingText = MakeInfoCard(row.transform, "waiting for this");
+        leftToCookText = MakeInfoCard(row.transform, "left to cook");
+    }
+
+    private TMP_Text MakeInfoCard(Transform parent, string caption)
+    {
+        GameObject go = new GameObject("InfoCard", typeof(RectTransform));
+        go.layer = gameObject.layer;
+        go.transform.SetParent(parent, false);
+        Image bg = go.AddComponent<Image>();
+        bg.raycastTarget = false;
+        CozyTheme.ApplySliced(bg, CozyTheme.SlotSprite, CardColor);
+        LayoutElement size = go.AddComponent<LayoutElement>();
+        size.minWidth = size.preferredWidth = (BoxWidth - 8f) * 0.5f;
+
+        VerticalLayoutGroup v = go.AddComponent<VerticalLayoutGroup>();
+        v.padding = new RectOffset(4, 4, 4, 6);
+        v.spacing = 0f;
+        v.childAlignment = TextAnchor.MiddleCenter;
+        v.childControlWidth = true;
+        v.childControlHeight = true;
+        v.childForceExpandWidth = false;
+        v.childForceExpandHeight = false;
+
+        TMP_Text number = MakeText(go.transform, "0", 22f, CozyTheme.Text, TextAlignmentOptions.Center, true);
+        MakeText(go.transform, caption, 14f, CozyTheme.Text, TextAlignmentOptions.Center, true);
+        return number;
+    }
+
+    // เปลวไฟพิกเซล 12 x 13 (o = ส้มเหลือง / y = ใจกลางสว่าง) แถวบนสุดของรูปแบบ = แถวบนของภาพ
+    private static readonly string[] FlamePattern =
+    {
+        ".....oo.....",
+        ".....oo.....",
+        ".....ooo....",
+        "...o.ooo....",
+        "...oooooo...",
+        "..ooooooo...",
+        "..oooyyooo..",
+        ".ooooyyoooo.",
+        ".oooyyyyooo.",
+        ".oooyyyyooo.",
+        "..ooyyyyoo..",
+        "..oooyyooo..",
+        "...oooooo...",
+    };
+
+    private static Sprite FlameSprite
+    {
+        get
+        {
+            if (flameSprite != null) return flameSprite;
+
+            int height = FlamePattern.Length;
+            int width = FlamePattern[0].Length;
+            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.hideFlags = HideFlags.DontSave;
+            Color outer = new Color(1f, 0.69f, 0.18f, 1f);
+            Color inner = new Color(1f, 0.95f, 0.7f, 1f);
+            for (int row = 0; row < height; row++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    char c = FlamePattern[row][x];
+                    texture.SetPixel(x, height - 1 - row, c == 'o' ? outer : (c == 'y' ? inner : new Color(1f, 1f, 1f, 0f)));
+                }
+            }
+            texture.Apply();
+            flameSprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 16f);
+            flameSprite.hideFlags = HideFlags.DontSave;
+            return flameSprite;
+        }
     }
 
     // วงล้อวัตถุดิบ: กล่องกระดาษ + ช่องมองที่ตัดขอบ (RectMask2D) + แถว 3 แถว (ก่อนหน้า / ที่เลือก / ถัดไป)
@@ -365,7 +541,7 @@ public class ServeBarUI : MonoBehaviour
     // เปิด / ปิดพร้อมแถบ (OnEnable / OnDisable)
     private void BuildKeyHints(Transform canvasTransform)
     {
-        GameObject panel = new GameObject("ServeBarKeyHints", typeof(RectTransform));
+        GameObject panel = new GameObject(cooking ? "CookBarKeyHints" : "ServeBarKeyHints", typeof(RectTransform));
         panel.layer = gameObject.layer;
         panel.transform.SetParent(canvasTransform, false);
         RectTransform rt = panel.GetComponent<RectTransform>();
@@ -389,9 +565,9 @@ public class ServeBarUI : MonoBehaviour
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         MakeHintRow(panel.transform, "Dish", false, "A", "D");
-        MakeHintRow(panel.transform, "Quality", false, "W", "S");
+        if (!cooking) MakeHintRow(panel.transform, "Quality", false, "W", "S");
         shiftHintRow = MakeHintRow(panel.transform, "Ingredient", true, "W", "S");
-        MakeHintRow(panel.transform, "Serve", false, "E");
+        MakeHintRow(panel.transform, cooking ? "Cook" : "Serve", false, "E");
         MakeHintRow(panel.transform, "Close", false, "Esc");
     }
 
@@ -623,9 +799,18 @@ public class ServeBarUI : MonoBehaviour
         if (shiftHintRow.activeSelf != showIngredient) shiftHintRow.SetActive(showIngredient);
         if (showIngredient)
         {
-            SetReelRow(reelPrevious, view.previousVariant, view.previousVariantTotal, false);
-            SetReelRow(reelCurrent, view.dish, view.variantTotal, true);
-            SetReelRow(reelNext, view.nextVariant, view.nextVariantTotal, false);
+            if (cooking)
+            {
+                SetIngredientRow(reelPrevious, view.previousIngredient != null, view.previousIngredient, view.previousVariantTotal, false);
+                SetIngredientRow(reelCurrent, view.ingredient != null, view.ingredient, view.variantTotal, true);
+                SetIngredientRow(reelNext, view.nextIngredient != null, view.nextIngredient, view.nextVariantTotal, false);
+            }
+            else
+            {
+                SetReelRow(reelPrevious, view.previousVariant, view.previousVariantTotal, false);
+                SetReelRow(reelCurrent, view.dish, view.variantTotal, true);
+                SetReelRow(reelNext, view.nextVariant, view.nextVariantTotal, false);
+            }
             StartReelAnimationIfMoved(view);
         }
         lastDish = view.dish;
@@ -642,6 +827,14 @@ public class ServeBarUI : MonoBehaviour
         dishNameText.text = view.dishName;
         if (orderedPill.activeSelf != view.isOrdered) orderedPill.SetActive(view.isOrdered);
         positionText.text = view.groupCount > 1 ? $"{view.groupIndex + 1}/{view.groupCount}" : "";
+
+        if (cooking)
+        {
+            waitingText.text = view.waitingCount.ToString();
+            waitingText.color = view.waitingCount > 0 ? CozyTheme.LossText : CozyTheme.MutedText;
+            leftToCookText.text = view.leftToCook.ToString();
+            return;
+        }
 
         // คุณภาพครบ 3 ระดับ (OK บนสุด)
         for (int i = 0; i < QualityOrder.Length; i++)
@@ -661,14 +854,19 @@ public class ServeBarUI : MonoBehaviour
     // แถววงล้อ: dish null = ช่องว่าง (สุดรายการ) / ชื่อ = วัตถุดิบของจานแบบ (จานแม่ไม่มีวัตถุดิบ = "Basic")
     private void SetReelRow(ReelRow row, ItemData dish, int total, bool center)
     {
-        if (dish == null)
+        SetIngredientRow(row, dish != null, dish != null ? dish.variantIngredient : null, total, center);
+    }
+
+    // present = false → ช่องว่าง (สุดรายการ)
+    private void SetIngredientRow(ReelRow row, bool present, ItemData ingredient, int total, bool center)
+    {
+        if (!present)
         {
             row.group.alpha = 0f;
             return;
         }
 
         row.group.alpha = center ? 1f : 0.7f;
-        ItemData ingredient = dish.variantIngredient;
         Sprite sprite = ingredient != null ? ingredient.icon : null;
         row.icon.sprite = sprite;
         row.icon.enabled = sprite != null;
@@ -682,7 +880,7 @@ public class ServeBarUI : MonoBehaviour
     // จานเดิม แต่เปลี่ยนแบบ (กด W / Shift + W) = เริ่มเลื่อน / เปลี่ยนชนิดจาน = ไม่เลื่อน
     private void StartReelAnimationIfMoved(View view)
     {
-        if (lastDish == null || view.dish == lastDish || view.groupIndex != lastGroupIndex || lastVariantIndex < 0 || view.variantIndex == lastVariantIndex)
+        if (lastDish == null || (!cooking && view.dish == lastDish) || view.groupIndex != lastGroupIndex || lastVariantIndex < 0 || view.variantIndex == lastVariantIndex)
         {
             return;
         }
@@ -742,10 +940,8 @@ public class ServeBarUI : MonoBehaviour
         {
             Destroy(hintsRoot.gameObject);
         }
-        if (instance == this)
-        {
-            instance = null;
-        }
+        if (instance == this) instance = null;
+        if (cookInstance == this) cookInstance = null;
     }
 
     private void Update()

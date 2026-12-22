@@ -118,6 +118,67 @@ public static class CozyUIFactory
         return group.gameObject;
     }
 
+    // [22 ธ.ค.] กรอบเส้นประ 4 ด้านรอบ parent (ช่องว่างที่รอให้เติม) / dash, gap = ความยาวขีดและช่องว่าง (px)
+    public static GameObject MakeDashedFrame(Transform parent, Color color, int thickness, int dash, int gap)
+    {
+        RectTransform root = MakeRect(parent, "DashedFrame");
+        Stretch(root, 0f, 0f, 0f, 0f);
+        root.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+
+        Sprite horizontal = MakeDashSprite(dash, gap, thickness, true);
+        Sprite vertical = MakeDashSprite(dash, gap, thickness, false);
+        MakeDashedSide(root, "Top", horizontal, color, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, thickness));
+        MakeDashedSide(root, "Bottom", horizontal, color, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, thickness));
+        MakeDashedSide(root, "Left", vertical, color, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(thickness, 0f));
+        MakeDashedSide(root, "Right", vertical, color, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(thickness, 0f));
+        return root.gameObject;
+    }
+
+    private static void MakeDashedSide(Transform parent, string name, Sprite sprite, Color color, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 size)
+    {
+        RectTransform rect = MakeRect(parent, name);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = pivot;
+        rect.sizeDelta = size;
+        rect.anchoredPosition = Vector2.zero;
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.sprite = sprite;
+        image.type = Image.Type.Tiled;
+        image.color = color;
+        image.raycastTarget = false;
+    }
+
+    private static readonly System.Collections.Generic.Dictionary<string, Sprite> dashSprites = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+    // ลาย 1 ช่วง (ขีด + ช่องว่าง) ใช้ต่อกันแบบ Tiled
+    private static Sprite MakeDashSprite(int dash, int gap, int thickness, bool horizontal)
+    {
+        string key = $"{dash}_{gap}_{thickness}_{horizontal}";
+        if (dashSprites.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+        int length = dash + gap;
+        int width = horizontal ? length : thickness;
+        int height = horizontal ? thickness : length;
+        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Point;
+        texture.wrapMode = TextureWrapMode.Repeat;
+        texture.hideFlags = HideFlags.DontSave;
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                bool filled = (horizontal ? x : y) < dash;
+                texture.SetPixel(x, y, filled ? Color.white : new Color(1f, 1f, 1f, 0f));
+            }
+        }
+        texture.Apply();
+        Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        sprite.hideFlags = HideFlags.DontSave;
+        dashSprites[key] = sprite;
+        return sprite;
+    }
+
     // ขอบน้ำตาลเข้มรอบตัวหนังสือครีม (อ่านออกบนพื้นไม้)
     public static void AddOutline(TMP_Text text)
     {
