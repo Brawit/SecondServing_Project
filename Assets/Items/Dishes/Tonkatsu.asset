@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: jp_tonkatsu
   itemName: Tonkatsu
   nameTh: "\u0E17\u0E07\u0E04\u0E31\u0E15\u0E2A\u0E36"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 19e731ea83196dd48806b5dcb13d588e, type: 3}
   description: Crispy breaded pork with shredded cabbage. That crunch is the whole
     point.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 610
   restoreHealth: 66
   restoreStamina: 136

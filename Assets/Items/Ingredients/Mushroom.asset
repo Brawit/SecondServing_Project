@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mushroom
   itemName: Mushroom
   nameTh: "\u0E40\u0E2B\u0E47\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 002a84396b764744d90dcdebc4410ce1, type: 3}
   description: Found where the forest keeps its secrets. Smells like rain and good
     decisions.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 40
   restoreHealth: 6
   restoreStamina: 18

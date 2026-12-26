@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_chicken_waffles
   itemName: Chicken and Waffles
   nameTh: "\u0E44\u0E01\u0E48\u0E17\u0E2D\u0E14\u0E01\u0E31\u0E1A\u0E27\u0E32\u0E1F\u0E40\u0E1F\u0E34\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 476d287bca6a69f4a88fdd47d33bd984, type: 3}
   description: Fried chicken on a waffle with syrup. Breakfast and dinner made friends.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 1235
   restoreHealth: 57
   restoreStamina: 176

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: sardine
   itemName: Sardine
   nameTh: "\u0E1B\u0E25\u0E32\u0E0B\u0E32\u0E23\u0E4C\u0E14\u0E35\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e8b4f86d62d08f54d8a271bf8a52b7fe, type: 3}
   description: Tiny, oily and full of flavor. Usually travels with friends.
   itemType: 0
   category: 18
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 30
   restoreHealth: 6
   restoreStamina: 12

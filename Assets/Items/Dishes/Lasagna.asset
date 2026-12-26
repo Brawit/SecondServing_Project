@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: it_lasagna
   itemName: Lasagna
   nameTh: "\u0E25\u0E32\u0E0B\u0E32\u0E19\u0E0D\u0E48\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e5771dce59210d440a1b120047f7a975, type: 3}
   description: Layers of pasta, meat sauce and cheese. Takes time, feeds a crowd.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 685
   restoreHealth: 58
   restoreStamina: 134

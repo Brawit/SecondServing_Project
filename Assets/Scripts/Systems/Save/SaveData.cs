@@ -127,6 +127,27 @@ public class SaveData
 
     // [20 ธ.ค. ต่อท้าย v9 แผนขยายร้าน E6] ขั้นห้องนอน 1–3 (งานช่างขยายห้องนอน) เซฟเก่าไม่มี = 1
     public int bedroomLevel = 1;
+
+    // [23 ธ.ค. ต่อท้าย v9 เฟส 2 ข้อ 5+6] ที่ดินใหม่: เซฟเก่าไม่มี (landSaved = false) = สุ่มผังใหม่
+    public bool landSaved = false;
+    // [26 ธ.ค. ต่อท้าย v9] ผังที่ดินรุ่นไหน (ไม่ตรงกับในฉาก = สุ่มของในที่ดินใหม่ ไม่ใช้ตำแหน่งเก่า) เซฟเก่าไม่มี = 0
+    public int landLayoutVersion = 0;
+    // สิ่งกีดขวางที่เหลือในที่ดิน ลำดับเดียวกันทุกรายการ: ชนิด / ช่อง / แบบภาพ / วันที่วาง / เหลือแต่ตอ
+    public List<string> landObjectIds = new List<string>();
+    public List<int> landObjectX = new List<int>();
+    public List<int> landObjectY = new List<int>();
+    public List<int> landObjectVariants = new List<int>();
+    public List<int> landObjectDays = new List<int>();
+    public List<bool> landObjectStumps = new List<bool>();
+    // ช่องดินที่ขุดแล้ว
+    public List<int> soilX = new List<int>();
+    public List<int> soilY = new List<int>();
+    // [26 ธ.ค. ต่อท้าย v9] วันที่ขุด (ดินว่างนานกลับเป็นหญ้า) เซฟเก่าไม่มี = นับจากวันที่โหลด
+    public List<int> soilDays = new List<int>();
+    // ต้นไม้ในป่า/ทุ่งที่ถูกตัด: รหัส / วันที่ตัด / เหลือแต่ตอ
+    public List<string> wildClearedIds = new List<string>();
+    public List<int> wildClearedDays = new List<int>();
+    public List<bool> wildClearedStumps = new List<bool>();
 }
 
 // ของหนึ่งชนิดในกระเป๋า

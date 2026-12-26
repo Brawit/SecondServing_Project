@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_enchiladas
   itemName: Enchiladas
   nameTh: "\u0E40\u0E2D\u0E19\u0E0A\u0E34\u0E25\u0E32\u0E14\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e414c774bd36c224a978eada5ee4d175, type: 3}
   description: Rolled tortillas with chicken in chili sauce. Saucy in the best way.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 445
   restoreHealth: 34
   restoreStamina: 122

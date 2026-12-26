@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_mole
   itemName: Chicken Mole
   nameTh: "\u0E44\u0E01\u0E48\u0E0B\u0E2D\u0E2A\u0E42\u0E21\u0E40\u0E25\u0E48"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c8bac6d9210362549a012e273ed07d8b, type: 3}
   description: Chicken in a deep sauce of chili and chocolate. Mysterious and wonderful.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 780
   restoreHealth: 43
   restoreStamina: 146

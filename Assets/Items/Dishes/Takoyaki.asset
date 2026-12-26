@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: jp_takoyaki
   itemName: Takoyaki
   nameTh: "\u0E17\u0E32\u0E42\u0E01\u0E30\u0E22\u0E32\u0E01\u0E34"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2433b4323ab8b3c47893db429a4ab021, type: 3}
   description: Crispy balls with octopus inside. Lava-hot. Wait. No, really, wait.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 565
   restoreHealth: 44
   restoreStamina: 108

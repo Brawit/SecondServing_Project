@@ -15,12 +15,20 @@ MonoBehaviour:
   itemId: test_top
   itemName: Test Shirt
   nameTh: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7bc87883c4c6bbe40bb57b64c53b144c, type: 3}
   description: Test item for equipment slots.
   itemType: 4
   category: 0
   source: 0
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
   equipType: 5
+  wearPart: top_hoodie
+  wearColor: {r: 0.5412, g: 0.4196, b: 0.6588, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 0
   restoreHealth: 0
   restoreStamina: 0

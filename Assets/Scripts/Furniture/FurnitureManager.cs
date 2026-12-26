@@ -812,7 +812,7 @@ public class FurnitureManager : MonoBehaviour
     // กระเป๋าเต็ม / ไม่มีกระเป๋า = คงไว้ที่เดิม (ไม่ให้ของหาย)
     private void ReturnWallPieceToBag(PlacedFurniture piece, Inventory inventory)
     {
-        if (inventory == null || inventory.GetSpaceFor(piece.Data) < 1 || !inventory.AddItem(piece.Data, 1))
+        if (inventory == null || inventory.GetSpaceFor(piece.Data) < 1 || !inventory.AddItem(piece.Data, 1, DishQuality.Good, false))
         {
             Debug.LogWarning($"FurnitureManager: No wall space and no bag space for {piece.Data.itemName} ({piece.FurnitureId}). Left where it was.", piece);
             return;
@@ -870,7 +870,7 @@ public class FurnitureManager : MonoBehaviour
 
             piece.gameObject.SetActive(false);
             changed = true;
-            if (inventory == null || !inventory.AddItem(piece.Data, 1))
+            if (inventory == null || !inventory.AddItem(piece.Data, 1, DishQuality.Good, false))
             {
                 Debug.LogWarning($"FurnitureManager: Couldn't add new furniture {piece.Data.itemName} ({piece.FurnitureId}) to the bag.", piece);
                 continue;

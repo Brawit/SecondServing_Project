@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: potato
   itemName: Potato
   nameTh: "\u0E21\u0E31\u0E19\u0E1D\u0E23\u0E31\u0E48\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 328c1c4c8267157459c9101838e3894b, type: 3}
   description: Fry it, bake it, mash it. The potato will forgive you.
   itemType: 0
   category: 2
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 80
   restoreHealth: 8
   restoreStamina: 16

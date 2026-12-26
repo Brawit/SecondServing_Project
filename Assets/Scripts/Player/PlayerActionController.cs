@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 // ตัวรับปุ่ม "ใช้ของ" ของผู้เล่น ทำงานตามของในช่อง Hotbar ที่เลือก
 //
 // | ปุ่ม           | ถืออาหาร | ถือเครื่องมือ | ถืออาวุธ     |
-// | คลิกซ้าย       | -        | ใช้เครื่องมือ | Attack       |
+// | คลิกซ้าย       | -        | ใช้เครื่องมือ (กดค้าง = ทำต่อเนื่อง) | Attack |
 // | คลิกขวา        | กิน      | -             | Heavy Attack |
 // | F (ค้าง)       | -        | -             | Block        |
 // | R              | -        | -             | Skill        |
@@ -34,8 +34,8 @@ public class PlayerActionController : MonoBehaviour
     [Tooltip("Mana ที่ใช้ต่อการใช้สกิล")]
     [Min(0f)] [SerializeField] private float skillManaCost = 20f;
 
-    [Header("Tool Costs (placeholder until Phase 3)")]
-    [Tooltip("Stamina ที่ใช้ต่อการใช้เครื่องมือ 1 ครั้ง ([v2] 2 จากเพดาน 250 แบบ Stardew ปรับจริงตอนทำเครื่องมือเฟส 3)")]
+    [Header("Tool Costs")]
+    [Tooltip("[เฟส 2 ข้อ 6] ไม่ใช้แล้ว: ค่า Stamina อยู่ในไฟล์ไอเทมของเครื่องมือแต่ละชิ้น (Tool Stamina) ช่องนี้เหลือไว้ให้เมนู Debug ของ PlayerStats อ่าน")]
     [Min(0f)] [SerializeField] private float toolStaminaCost = 2f;
 
     [Header("Cooldowns (seconds)")]
@@ -81,6 +81,8 @@ public class PlayerActionController : MonoBehaviour
 
     [Tooltip("ข้อความตอนของในช่องหมด ({0} = ชื่อ)")]
     [SerializeField] private string noItemLeftFormat = "No {0} left.";
+
+    private bool isToolHeld; // [เฟส 2 ข้อ 6] กดเมาส์ซ้ายค้างไว้ตั้งแต่ใช้เครื่องมือครั้งแรก
 
     private Hotbar hotbar;
     private PlayerStats stats;
@@ -282,6 +284,12 @@ public class PlayerActionController : MonoBehaviour
             else DoSkill(item);
         }
 
+        // [เฟส 2 ข้อ 6] ปล่อยเมาส์ หรือเปลี่ยนไปถือของอื่น = เลิกใช้เครื่องมือต่อเนื่อง
+        if (mouse == null || !mouse.leftButton.isPressed || !hasItem || item.itemType != ItemType.Tool)
+        {
+            isToolHeld = false;
+        }
+
         if (mouse == null || pointerOverUI)
         {
             return;
@@ -291,7 +299,15 @@ public class PlayerActionController : MonoBehaviour
         if (mouse.leftButton.wasPressedThisFrame && hasItem && !IsBlocking)
         {
             if (item.itemType == ItemType.Weapon) DoAttack(item);
-            else if (item.itemType == ItemType.Tool) DoUseTool(item);
+            else if (item.itemType == ItemType.Tool)
+            {
+                isToolHeld = true;
+                DoUseTool(item, false);
+            }
+        }
+        else if (isToolHeld)
+        {
+            DoUseTool(item, true);
         }
 
         // ---- คลิกขวา ----
@@ -384,12 +400,27 @@ public class PlayerActionController : MonoBehaviour
         OnUltimate?.Invoke(weapon);
     }
 
-    private void DoUseTool(ItemData tool)
+    // [เฟส 2 ข้อ 6] ใช้เครื่องมือกับเป้าหมาย (LandManager หาเป้าหมายและทำให้เกิดผล)
+    // [26 ธ.ค. ผู้ใช้] เหวี่ยงได้ตลอด ไม่ต้องมีเป้าหมาย: โดนหรือไม่โดนก็เสีย Stamina และเล่นท่าเหวี่ยง
+    // isRepeat = กดเมาส์ค้าง (ไม่ขึ้นข้อความเตือนซ้ำ)
+    private void DoUseTool(ItemData tool, bool isRepeat)
     {
-        if (!IsReady() || !stats.TrySpend(StatType.Stamina, toolStaminaCost)) return;
+        if (!IsReady()) return;
 
+        LandManager land = LandManager.Instance;
+        if (land == null || tool.toolKind == ToolKind.None)
+        {
+            if (!isRepeat) Debug.Log($"PlayerAction: Used tool {tool.itemName} (no effect).");
+            return;
+        }
+
+        land.FaceMouse(); // หันไปทางที่คลิกเสมอ ไม่ว่าตรงนั้นจะมีของหรือไม่
+        LandManager.ToolUse use = land.FindUse(tool, isRepeat);
+        if (!stats.TrySpend(StatType.Stamina, tool.toolStamina, !isRepeat)) return;
+
+        if (!use.isValid && !isRepeat && !string.IsNullOrEmpty(use.message)) NotificationUI.Post(use.message);
         SetCooldown(toolCooldown);
-        Debug.Log($"PlayerAction: Used tool {tool.itemName} (no effect yet).");
+        land.Apply(tool, use);
         OnToolUsed?.Invoke(tool);
     }
 

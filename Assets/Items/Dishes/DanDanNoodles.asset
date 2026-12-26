@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cn_dan_dan
   itemName: Dan Dan Noodles
   nameTh: "\u0E1A\u0E30\u0E2B\u0E21\u0E35\u0E48\u0E15\u0E31\u0E19\u0E15\u0E31\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4bdd5e34ef2928c469176c99aac75940, type: 3}
   description: Noodles, spicy pork and peanut sauce. Stir it all up and dig in.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 655
   restoreHealth: 62
   restoreStamina: 145

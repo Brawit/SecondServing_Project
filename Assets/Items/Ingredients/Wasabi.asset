@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: wasabi
   itemName: Wasabi
   nameTh: "\u0E27\u0E32\u0E0B\u0E32\u0E1A\u0E34"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a106f6d4e13a3144f8773b26bd5108fb, type: 3}
   description: A green root with a sharp kick straight up the nose. Respect it.
   itemType: 0
   category: 24
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 180
   restoreHealth: 0
   restoreStamina: 0

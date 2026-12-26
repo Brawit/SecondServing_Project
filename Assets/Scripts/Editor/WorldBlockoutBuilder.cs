@@ -34,7 +34,7 @@ public static class WorldBlockoutBuilder
     private const string TileFolderParent = "Assets/Tiles";
     private const string TileFolderName = "World";
     internal const string TileFolder = TileFolderParent + "/" + TileFolderName;
-    private static readonly string[] ObjectFolders = { "Assets/Sprites/World", "Assets/Sprites/Village", "Assets/Sprites/Interior" };
+    private static readonly string[] ObjectFolders = { "Assets/Sprites/World", "Assets/Sprites/Village", "Assets/Sprites/Interior", ItemIconBuilder.ToolIconFolder };
     private static readonly string[] AreaIds = { "Land", "Village", "Meadow", "Forest", "Mountains", "Cave", "Beach", "DeepForest" };
 
     private const int PixelsPerUnit = 16;
@@ -51,7 +51,7 @@ public static class WorldBlockoutBuilder
     private static readonly Color LightLabelColor = new Color(1f, 0.96f, 0.86f);
 
     // ตัวอักษรในผัง → ชื่อ tile
-    private static readonly Dictionary<char, string> GroundSymbols = new Dictionary<char, string>
+    internal static readonly Dictionary<char, string> GroundSymbols = new Dictionary<char, string>
     {
         { 'a', "GrassL0" },
         { 'b', "GrassL1" },
@@ -66,9 +66,10 @@ public static class WorldBlockoutBuilder
         { 'k', "MountainL3" },
         { 'l', "CaveL0" },
         { 'm', "CaveL1" },
+        { 'n', "DirtL0" },
     };
 
-    private static readonly Dictionary<char, string> DetailSymbols = new Dictionary<char, string>
+    internal static readonly Dictionary<char, string> DetailSymbols = new Dictionary<char, string>
     {
         { 'r', "Road" },
         { 'p', "Plaza" },
@@ -79,9 +80,10 @@ public static class WorldBlockoutBuilder
         { 's', "Stairs" },
         { 'q', "SteppingStones" },
         { 'x', "Shadow" },
+        { 'l', "Lawn" },
     };
 
-    private static readonly Dictionary<char, string> SolidSymbols = new Dictionary<char, string>
+    internal static readonly Dictionary<char, string> SolidSymbols = new Dictionary<char, string>
     {
         { 'w', "Water" },
         { 'h', "HotSpring" },
@@ -529,9 +531,12 @@ public static class WorldBlockoutBuilder
                 continue;
             }
 
-            if (importer.spriteImportMode != SpriteImportMode.Single || !Mathf.Approximately(importer.spritePixelsPerUnit, PixelsPerUnit))
+            // ไอคอนไอเทมละเอียดกว่าภาพในโลก (32 พิกเซล = 1 ช่อง)
+            bool isIcon = folder == ItemIconBuilder.ToolIconFolder;
+            int pixelsPerUnit = isIcon ? ItemIconBuilder.IconPixelsPerUnit : PixelsPerUnit;
+            if (importer.spriteImportMode != SpriteImportMode.Single || !Mathf.Approximately(importer.spritePixelsPerUnit, pixelsPerUnit))
             {
-                ApplyPixelSettings(importer, SpriteImportMode.Single, SpriteAlignment.BottomCenter);
+                ApplyPixelSettings(importer, SpriteImportMode.Single, isIcon ? SpriteAlignment.Center : SpriteAlignment.BottomCenter, pixelsPerUnit);
                 importer.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -539,14 +544,14 @@ public static class WorldBlockoutBuilder
         return null;
     }
 
-    private static void ApplyPixelSettings(TextureImporter importer, SpriteImportMode mode, SpriteAlignment alignment)
+    internal static void ApplyPixelSettings(TextureImporter importer, SpriteImportMode mode, SpriteAlignment alignment, int pixelsPerUnit = PixelsPerUnit)
     {
         importer.textureType = TextureImporterType.Sprite;
         TextureImporterSettings settings = new TextureImporterSettings();
         importer.ReadTextureSettings(settings);
         settings.npotScale = TextureImporterNPOTScale.None;
         settings.spriteMode = (int)mode;
-        settings.spritePixelsPerUnit = PixelsPerUnit;
+        settings.spritePixelsPerUnit = pixelsPerUnit;
         settings.spriteAlignment = (int)alignment;
         settings.spriteMeshType = SpriteMeshType.FullRect;
         settings.filterMode = FilterMode.Point;
@@ -580,7 +585,7 @@ public static class WorldBlockoutBuilder
         return go.transform;
     }
 
-    private static void CreateObject(Transform parent, ObjectData data, Sprite sprite)
+    internal static void CreateObject(Transform parent, ObjectData data, Sprite sprite)
     {
         GameObject go = new GameObject(data.name);
         go.transform.SetParent(parent, false);

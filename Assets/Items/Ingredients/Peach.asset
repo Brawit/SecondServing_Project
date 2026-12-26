@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: peach
   itemName: Peach
   nameTh: "\u0E1E\u0E35\u0E0A"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ecda30b68dd22424a846326773d9a9e1, type: 3}
   description: Soft, fuzzy and juicy. Smells like a summer afternoon.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 90
   restoreHealth: 10
   restoreStamina: 22

@@ -28,9 +28,6 @@ public class CarriedDish : MonoBehaviour
     [SerializeField] private string headFormat = "{0} ({1})\n<size=70%>[Q] stash</size>";
 
     [Header("Messages")]
-    [Tooltip("เก็บเข้ากระเป๋าแล้ว ({0} = ชื่อจาน)")]
-    [SerializeField] private string stashedFormat = "Put {0} in the bag.";
-
     [Tooltip("กระเป๋าเต็ม เก็บไม่ได้ ({0} = ชื่อจาน)")]
     [SerializeField] private string bagFullFormat = "Bag is full. Can't stash {0}.";
 
@@ -175,10 +172,6 @@ public class CarriedDish : MonoBehaviour
             Debug.LogWarning($"CarriedDish: Could not stash {dish.itemName} (bag full). Dropped.");
             NotificationUI.Post(string.Format(droppedFormat, dish.itemName));
         }
-        else if (!force)
-        {
-            NotificationUI.Post(string.Format(stashedFormat, dish.itemName));
-        }
 
         Debug.Log($"CarriedDish: Stashed {dish.itemName} ({dish.itemId}, {DishQualityUtil.Label(Quality)}) into the bag: {added}.");
         Item = null;
@@ -216,7 +209,8 @@ public class CarriedDish : MonoBehaviour
 
         GameObject go = new GameObject("CarriedDishText");
         go.transform.SetParent(transform, false);
-        go.transform.localPosition = headTextOffset;
+        // [23 ธ.ค.] ภาพคนสูงกว่ากล่องเดิม = ยกข้อความขึ้นเหนือหัว
+        go.transform.localPosition = headTextOffset + new Vector3(0f, CharacterParts.IsAvailable ? CharacterParts.HeadRaise : 0f, 0f);
 
         TextMeshPro text = go.AddComponent<TextMeshPro>();
         if (TMP_Settings.defaultFontAsset != null) text.font = TMP_Settings.defaultFontAsset;

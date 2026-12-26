@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_chicken_rice
   itemName: Hainanese Chicken Rice
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E21\u0E31\u0E19\u0E44\u0E01\u0E48"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8d2950d08be9355499ae8d848efa3669, type: 3}
   description: Silky chicken over rice cooked in its broth. Simple, comforting, never
     boring.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 330
   restoreHealth: 32
   restoreStamina: 102

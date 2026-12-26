@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_th_pad_kra_pao
   itemName: Duck Kra Pao with Truffle Egg
   nameTh: "\u0E1C\u0E31\u0E14\u0E01\u0E30\u0E40\u0E1E\u0E23\u0E32\u0E40\u0E1B\u0E47\u0E14\u0E44\u0E02\u0E48\u0E14\u0E32\u0E27\u0E17\u0E23\u0E31\u0E1F\u0E40\u0E1F\u0E34\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 89244d670cb08cf43ab64db494ec4698, type: 3}
   description: Street food in a tuxedo. Holy basil, duck and a truffle-kissed egg.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 3145
   restoreHealth: 67
   restoreStamina: 198

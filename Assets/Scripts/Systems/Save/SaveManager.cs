@@ -218,7 +218,7 @@ public class SaveManager : MonoBehaviour
     {
         // F9 = ลบไฟล์เซฟ (ใช้ตอนทดสอบ ให้เปิดเกมครั้งหน้าเริ่มใหม่ตั้งแต่วันที่ 1)
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.f9Key.wasPressedThisFrame)
+        if (DebugInput.Enabled && keyboard != null && keyboard.f9Key.wasPressedThisFrame)
         {
             DeleteSave();
         }
@@ -317,6 +317,12 @@ public class SaveManager : MonoBehaviour
         if (ShopExpansion.Instance != null)
         {
             ShopExpansion.Instance.CaptureState(data);
+        }
+
+        // [เฟส 2 ข้อ 5+6] สิ่งกีดขวางในที่ดิน ดินที่ขุด ต้นไม้ในป่าที่ถูกตัด
+        if (LandManager.Instance != null)
+        {
+            LandManager.Instance.CaptureState(data);
         }
 
         // [v3] ช่อง Hotbar, FEVER และค่าสูงสุดที่เพิ่มถาวร
@@ -646,6 +652,12 @@ public class SaveManager : MonoBehaviour
         if (ShopExpansion.Instance != null)
         {
             ShopExpansion.Instance.RestoreState(data);
+        }
+
+        // 11) [เฟส 2 ข้อ 5+6] ที่ดิน (เซฟเก่าไม่มีข้อมูล = ใช้ของที่วางในฉาก)
+        if (LandManager.Instance != null)
+        {
+            LandManager.Instance.RestoreState(data);
         }
 
         int inventoryCount = data.inventory != null ? data.inventory.Count : 0;

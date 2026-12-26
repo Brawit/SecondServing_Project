@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: tofu
   itemName: Tofu
   nameTh: "\u0E40\u0E15\u0E49\u0E32\u0E2B\u0E39\u0E49"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3f4f343950c46654386b75726897fe28, type: 3}
   description: Soft bean curd that soaks up any flavor you give it. Very agreeable.
   itemType: 0
   category: 23
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 50
   restoreHealth: 6
   restoreStamina: 17

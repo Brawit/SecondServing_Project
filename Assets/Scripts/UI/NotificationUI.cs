@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 // การแจ้งเตือนของทั้งเกม เรียกจากที่ไหนก็ได้
 // - NotificationUI.Post("ข้อความ")      = เรื่องทั่วไป: กล่องเล็กมุมซ้ายล่าง ข้อความละกล่อง ซ้อนขึ้นไปด้านบน แล้วจางหายเอง (แบบ Stardew)
+// - NotificationUI.PostItem(ไอเทม, จำนวน) = ได้ของเข้ากระเป๋า: กล่องเดียวกัน มีรูปไอเทม ได้ชนิดเดิมซ้ำ = รวมจำนวนในกล่องเดิม (Inventory เรียกให้เอง)
 // - NotificationUI.PostMajor("ข้อความ") = เรื่องใหญ่ (ได้สูตรใหม่ ร้านเลเวลอัป สร้างเสร็จ): ป้ายริบบิ้นกลางจอด้านบน มาหลายอัน = ต่อคิวทีละอัน
 // [16 ธ.ค. ผู้ใช้] เดิมเป็นกล่องเดียวกลางจอ หลายข้อความมาพร้อมกัน (ตอนเช้า: จดหมาย + เมนูยอดฮิต) ต่อกันจนล้นกรอบ → แยกกล่องกัน
 // - กล่องสร้างด้วยโค้ดตอนเล่น (สไตล์ cozy จาก CozyTheme) / กล่องเดิมในฉาก (Window Root) ไม่ใช้แล้ว ซ่อนไว้ตลอด
@@ -37,6 +38,9 @@ public class NotificationUI : MonoBehaviour
     [Tooltip("ขนาดตัวอักษรในกล่อง")]
     [Min(8f)] [SerializeField] private float toastFontSize = 24f;
 
+    [Tooltip("ขนาดรูปไอเทมในกล่องได้ของ")]
+    [Min(16f)] [SerializeField] private float itemIconSize = 44f;
+
     [Tooltip("ระยะห่างระหว่างกล่อง")]
     [Min(0f)] [SerializeField] private float toastSpacing = 8f;
 
@@ -67,6 +71,7 @@ public class NotificationUI : MonoBehaviour
         public TMP_Text text;
         public LayoutElement layout;
         public string message;
+        public ItemData item; // กล่องได้ของ (null = ข้อความทั่วไป)
         public int count;
         public float timeLeft;
     }
@@ -155,7 +160,7 @@ public class NotificationUI : MonoBehaviour
         // ข้อความเดิมที่ยังแสดงอยู่ = ไม่เพิ่มกล่องซ้ำ นับเพิ่ม (x2, x3) แล้วต่อเวลา
         foreach (Toast existing in toasts)
         {
-            if (existing.message == message)
+            if (existing.item == null && existing.message == message)
             {
                 existing.count++;
                 existing.text.text = $"{message} <color=#{ColorUtility.ToHtmlStringRGB(CozyTheme.MutedText)}>x{existing.count}</color>";
@@ -175,6 +180,29 @@ public class NotificationUI : MonoBehaviour
         toasts.Add(CreateToast(message, time));
     }
 
+    // ได้ของ: รูป + ชื่อ + จำนวน / กล่องของชนิดเดียวกันยังอยู่ = บวกจำนวนแล้วต่อเวลา
+    public void ShowItem(ItemData item, int amount, string note)
+    {
+        if (item == null || amount <= 0 || toastStack == null) return;
+
+        string message = string.IsNullOrEmpty(note) ? item.itemName : $"{item.itemName} ({note})";
+        Toast toast = toasts.Find(t => t.item == item && t.message == message);
+        if (toast == null)
+        {
+            while (toasts.Count >= maxToasts) RemoveToast(0);
+            toast = CreateToast(message, defaultDuration, item.icon);
+            toast.item = item;
+            toast.count = 0;
+            toasts.Add(toast);
+        }
+
+        toast.count += amount;
+        toast.timeLeft = Mathf.Max(toast.timeLeft, defaultDuration);
+        toast.group.alpha = 1f;
+        toast.text.text = $"{message} <color=#{ColorUtility.ToHtmlStringRGB(CozyTheme.GainText)}><b>x{toast.count}</b></color>";
+        FitWidth(toast.text, toast.layout, toastMaxWidth, 36f + (item.icon != null ? itemIconSize + 12f : 0f));
+    }
+
     // ซ่อนทันทีทั้งหมด
     public void Hide()
     {
@@ -187,7 +215,7 @@ public class NotificationUI : MonoBehaviour
         if (bannerRoot != null) bannerRoot.gameObject.SetActive(false);
     }
 
-    private Toast CreateToast(string message, float time)
+    private Toast CreateToast(string message, float time, Sprite icon = null)
     {
         GameObject go = new GameObject("Toast", typeof(RectTransform));
         go.layer = gameObject.layer;
@@ -204,7 +232,8 @@ public class NotificationUI : MonoBehaviour
         padding.childAlignment = TextAnchor.MiddleLeft;
         padding.childControlWidth = true;
         padding.childControlHeight = true;
-        padding.childForceExpandWidth = true;
+        padding.childForceExpandWidth = false;
+        padding.spacing = 12f;
         padding.childForceExpandHeight = true;
 
         // ขนาดกล่อง: กองกล่อง (Vertical Layout) จัดให้ตามขนาดข้อความ
@@ -212,6 +241,21 @@ public class NotificationUI : MonoBehaviour
         CanvasGroup group = go.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
         group.interactable = false;
+
+        if (icon != null)
+        {
+            padding.padding = new RectOffset(14, 18, 8, 8);
+            GameObject iconGo = new GameObject("Icon", typeof(RectTransform));
+            iconGo.layer = gameObject.layer;
+            iconGo.transform.SetParent(go.transform, false);
+            Image image = iconGo.AddComponent<Image>();
+            image.sprite = icon;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            LayoutElement iconLayout = iconGo.AddComponent<LayoutElement>();
+            iconLayout.preferredWidth = itemIconSize;
+            iconLayout.preferredHeight = itemIconSize;
+        }
 
         TMP_Text text = CreateText(go.transform, "Text", toastFontSize, CozyTheme.Text, TextAlignmentOptions.MidlineLeft);
         text.text = message;
@@ -393,6 +437,15 @@ public class NotificationUI : MonoBehaviour
         if (Instance != null)
         {
             Instance.Show(message, duration);
+        }
+    }
+
+    // ได้ของเข้ากระเป๋า (note = เช่น คุณภาพจาน)
+    public static void PostItem(ItemData item, int amount, string note = "")
+    {
+        if (Instance != null)
+        {
+            Instance.ShowItem(item, amount, note);
         }
     }
 

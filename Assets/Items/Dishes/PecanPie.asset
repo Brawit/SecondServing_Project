@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_pecan_pie
   itemName: Pecan Pie
   nameTh: "\u0E1E\u0E35\u0E41\u0E04\u0E19\u0E1E\u0E32\u0E22"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 95773325b8ec7ef4f9e1c2fac6816fb6, type: 3}
   description: Toasty pecans in a sweet, gooey filling. A holiday in every slice.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 1470
   restoreHealth: 42
   restoreStamina: 156

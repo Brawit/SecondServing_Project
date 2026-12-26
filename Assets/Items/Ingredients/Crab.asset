@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: crab
   itemName: Crab
   nameTh: "\u0E1B\u0E39"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e8df627684997c84e88574994e33250e, type: 3}
   description: Walks sideways and pinches back. Worth every bit of the effort.
   itemType: 0
   category: 19
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 150
   restoreHealth: 12
   restoreStamina: 17

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: jp_sushi
   itemName: Sushi
   nameTh: "\u0E0B\u0E39\u0E0A\u0E34"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9d3e6a65db314644f9a819a5dfe684fb, type: 3}
   description: Vinegared rice and fresh fish. Small bites, big respect.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 295
   restoreHealth: 39
   restoreStamina: 104

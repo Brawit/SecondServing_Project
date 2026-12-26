@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: tuna
   itemName: Tuna
   nameTh: "\u0E1B\u0E25\u0E32\u0E17\u0E39\u0E19\u0E48\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 907cc3e8b78bb7b4489be17e01944d32, type: 3}
   description: Big fish, big flavor. Best handled by someone who respects it.
   itemType: 0
   category: 18
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 120
   restoreHealth: 17
   restoreStamina: 37

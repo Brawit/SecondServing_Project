@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: clam
   itemName: Clam
   nameTh: "\u0E2B\u0E2D\u0E22"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 141e5c4b6d3c50f489f4d22e57c1bcbf, type: 3}
   description: Keeps its mouth shut until it's cooked. Then it's all flavor.
   itemType: 0
   category: 19
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 50
   restoreHealth: 5
   restoreStamina: 11

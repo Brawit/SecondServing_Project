@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_baked_potato
   itemName: Baked Potato
   nameTh: "\u0E21\u0E31\u0E19\u0E1D\u0E23\u0E31\u0E48\u0E07\u0E2D\u0E1A"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9339f7ed3f798ca4c81e89989a91b9c5, type: 3}
   description: One potato, an oven and patience. Fluffy inside, crispy outside.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 250
   restoreHealth: 22
   restoreStamina: 54

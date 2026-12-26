@@ -15,12 +15,20 @@ MonoBehaviour:
   itemId: test_hat
   itemName: Test Hat
   nameTh: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 20a76e99c5d3d9548ac8b23602c1b521, type: 3}
   description: Test item for equipment slots.
   itemType: 4
   category: 0
   source: 0
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
   equipType: 4
+  wearPart: head_straw
+  wearColor: {r: 0.8902, g: 0.7216, b: 0.4157, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 0
   restoreHealth: 0
   restoreStamina: 0

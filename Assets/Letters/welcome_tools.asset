@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c3f0043affaeb344b2fe3a5896d7acc, type: 3}
+  m_Name: welcome_tools
+  m_EditorClassIdentifier: Assembly-CSharp::LetterData
+  letterId: welcome_tools
+  senderName: The Builder
+  senderSubtitle: House by the woods
+  subject: For your land
+  body: 'Hello, neighbor!
+
+
+    So you''re the one with the new restaurant. Your
+    land has been asleep for years, and the last few storms left it in quite a state.
+
+
+    These
+    are my old tools. They''re yours now. The axe is for wood, the hammer is for
+    stone, the scythe is for anything that grows faster than you''d like, and the
+    hoe is for the day you want your own vegetables.
+
+
+    Fair warning: every now
+    and then a big storm blows through and drops more branches in your yard. Don''t
+    take it personally. It does that to everyone.'
+  signOff: 'Swing away,
+
+    The Builder'
+  attachments:
+  - kind: 1
+    recipe: {fileID: 0}
+    item: {fileID: 11400000, guid: 526703b4f5133c24aa7e2f53362c1f30, type: 2}
+    amount: 1
+    money: 0
+  - kind: 1
+    recipe: {fileID: 0}
+    item: {fileID: 11400000, guid: 1e2dddfda886f3149a82422f79364d8c, type: 2}
+    amount: 1
+    money: 0
+  - kind: 1
+    recipe: {fileID: 0}
+    item: {fileID: 11400000, guid: 5d6a6c1a4da93ac4daaa4feaa9a1560a, type: 2}
+    amount: 1
+    money: 0
+  - kind: 1
+    recipe: {fileID: 0}
+    item: {fileID: 11400000, guid: 627394b16a582904490489194d1283e1, type: 2}
+    amount: 1
+    money: 0
+  trigger: 2

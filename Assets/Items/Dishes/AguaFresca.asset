@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_agua_fresca
   itemName: Agua Fresca
   nameTh: "\u0E2D\u0E32\u0E01\u0E31\u0E27\u0E40\u0E1F\u0E23\u0E2A\u0E01\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f3c74fd87d1da5642840a110dc16c5b0, type: 3}
   description: Fresh fruit blended with water and ice. Light, bright and refreshing.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 195
   restoreHealth: 9
   restoreStamina: 55

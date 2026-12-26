@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: saffron
   itemName: Saffron
   nameTh: "\u0E2B\u0E0D\u0E49\u0E32\u0E1D\u0E23\u0E31\u0E48\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7df96fb2889d3524e988f2eb3c48d5be, type: 3}
   description: Red threads worth more than gold by weight. Use a tiny pinch.
   itemType: 0
   category: 24
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 300
   restoreHealth: 0
   restoreStamina: 0

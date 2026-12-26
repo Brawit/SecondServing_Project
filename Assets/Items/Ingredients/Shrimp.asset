@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: shrimp
   itemName: Shrimp
   nameTh: "\u0E01\u0E38\u0E49\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 31b46c30f4386a7419779012f01305b3, type: 3}
   description: Curls up when cooked, like it's embarrassed by how tasty it is.
   itemType: 0
   category: 19
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 80
   restoreHealth: 8
   restoreStamina: 12

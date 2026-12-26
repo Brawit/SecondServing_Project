@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: it_aglio_olio
   itemName: Spaghetti Aglio e Olio
   nameTh: "\u0E2A\u0E1B\u0E32\u0E40\u0E01\u0E15\u0E15\u0E35\u0E2D\u0E32\u0E25\u0E34\u0E42\u0E2D\u0E42\u0E2D\u0E25\u0E34\u0E42\u0E2D"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7955ea350b2dab146b50e690688e3813, type: 3}
   description: Pasta, garlic, oil and chili. Midnight cooking at its finest.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 250
   restoreHealth: 18
   restoreStamina: 90

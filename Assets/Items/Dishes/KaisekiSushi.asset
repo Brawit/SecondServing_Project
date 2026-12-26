@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_jp_kaiseki_sushi
   itemName: Kaiseki Sushi
   nameTh: "\u0E0B\u0E39\u0E0A\u0E34\u0E44\u0E04\u0E40\u0E0B\u0E01\u0E34"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c1b970e8b5b02794bb44b6e2a06e5382, type: 3}
   description: A careful parade of salmon, tuna and sea urchin. Eat slowly. Bowing
     optional.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 2900
   restoreHealth: 97
   restoreStamina: 232

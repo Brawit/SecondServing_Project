@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: lamb
   itemName: Lamb
   nameTh: "\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E41\u0E01\u0E30"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f9d592c5a512d104f8a92ba52f9adc88, type: 3}
   description: Tender meat with a gentle gaminess. Loves cumin and a hot grill.
   itemType: 0
   category: 7
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 160
   restoreHealth: 20
   restoreStamina: 36

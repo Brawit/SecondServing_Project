@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_guacamole
   itemName: Guacamole
   nameTh: "\u0E01\u0E31\u0E27\u0E01\u0E32\u0E42\u0E21\u0E40\u0E25\u0E48"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 79963fea6ce736c4a982c533e4f7b085, type: 3}
   description: Mashed avocado with lime. Disappears faster than you can make it.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 360
   restoreHealth: 32
   restoreStamina: 81

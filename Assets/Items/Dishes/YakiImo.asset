@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: jp_yaki_imo
   itemName: Yaki Imo
   nameTh: "\u0E21\u0E31\u0E19\u0E2B\u0E27\u0E32\u0E19\u0E40\u0E1C\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: af325939125d6d44c821655d21acb90f, type: 3}
   description: A slow-roasted sweet potato. Warm your hands first, then your stomach.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 220
   restoreHealth: 26
   restoreStamina: 58

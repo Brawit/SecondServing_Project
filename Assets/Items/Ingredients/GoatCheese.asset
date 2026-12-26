@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: goat_cheese
   itemName: Goat Cheese
   nameTh: "\u0E0A\u0E35\u0E2A\u0E19\u0E21\u0E41\u0E1E\u0E30"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 76b0dc76b7139d64f97cd17aeeb7a5bb, type: 3}
   description: Soft, tangy and crumbly. The goats are very proud.
   itemType: 0
   category: 26
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 270
   restoreHealth: 12
   restoreStamina: 30

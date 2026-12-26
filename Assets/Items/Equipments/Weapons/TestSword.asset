@@ -15,11 +15,20 @@ MonoBehaviour:
   itemId: testsword
   itemName: TestSword
   nameTh: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6752e3fcc2080b146a0188a68ccd2b92, type: 3}
   description: 
   itemType: 3
   category: 0
   source: 0
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
+  equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 0
   restoreHealth: 0
   restoreStamina: 0

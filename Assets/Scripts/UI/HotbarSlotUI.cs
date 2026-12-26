@@ -360,6 +360,11 @@ public class HotbarSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandl
         if (!isFood)
         {
             sb.Append($"\n<size=85%>{item.itemType}</size>");
+            // [เฟส 2 ข้อ 6] เครื่องมือ/วัสดุ: บอกด้วยว่าใช้ทำอะไร
+            if ((item.itemType == ItemType.Tool || item.itemType == ItemType.Material) && !string.IsNullOrWhiteSpace(item.description))
+            {
+                sb.Append($"\n<size=85%>{item.description}</size>");
+            }
             return sb.ToString();
         }
 

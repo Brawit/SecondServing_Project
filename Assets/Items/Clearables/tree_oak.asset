@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bec1e220375a5ee4eacecb35b366a3af, type: 3}
+  m_Name: tree_oak
+  m_EditorClassIdentifier: Assembly-CSharp::ClearableData
+  clearableId: tree_oak
+  sprites:
+  - {fileID: 21300000, guid: 025d8b6dd2c28cb4daa02175ef86eacb, type: 3}
+  tool: 1
+  hits: 6
+  drops:
+  - item: {fileID: 11400000, guid: dffae3e097d867846a564fd23c1dd4da, type: 2}
+    min: 4
+    max: 6
+  leavesStump: 1
+  stumpSprite: {fileID: 21300000, guid: d9dd621f07895e0489d8184a6311ecb2, type: 3}
+  stumpHits: 3
+  stumpDrops:
+  - item: {fileID: 11400000, guid: dffae3e097d867846a564fd23c1dd4da, type: 2}
+    min: 1
+    max: 2
+  blockerSize: {x: 0.6, y: 0.5}
+  growsInto: []
+  growDays: 10
+  stormAmount: 0

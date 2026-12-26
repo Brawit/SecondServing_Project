@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_grilled_fish
   itemName: Grilled Fish
   nameTh: "\u0E1B\u0E25\u0E32\u0E40\u0E1C\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f8322fdf12d4fc9429de47c7079550ff, type: 3}
   description: Fish, fire, a pinch of salt. Some things don't need a plot twist.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 250
   restoreHealth: 32
   restoreStamina: 74

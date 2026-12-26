@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cn_candied_chestnut
   itemName: Candied Chestnuts
   nameTh: "\u0E40\u0E01\u0E32\u0E25\u0E31\u0E14\u0E04\u0E31\u0E48\u0E27\u0E19\u0E49\u0E33\u0E15\u0E32\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 07a8fd66bda936e4292cf23679d3065c, type: 3}
   description: Chestnuts roasted with sugar. The village smells like this all winter.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 170
   restoreHealth: 17
   restoreStamina: 55

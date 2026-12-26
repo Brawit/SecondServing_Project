@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: it_risotto
   itemName: Mushroom Risotto
   nameTh: "\u0E23\u0E34\u0E0B\u0E2D\u0E15\u0E42\u0E15\u0E40\u0E2B\u0E47\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 41c5aea9f5d8bf640875b785dabfea56, type: 3}
   description: Creamy rice with earthy mushrooms. Keep stirring; it's worth it.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 830
   restoreHealth: 41
   restoreStamina: 125

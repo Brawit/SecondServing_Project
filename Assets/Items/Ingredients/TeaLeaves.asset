@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: tea_leaves
   itemName: Tea Leaves
   nameTh: "\u0E43\u0E1A\u0E0A\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3ce1e49da82a2084d8e37abe26de2e01, type: 3}
   description: Dried leaves that turn into comfort in a cup.
   itemType: 0
   category: 1
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 40
   restoreHealth: 0
   restoreStamina: 0

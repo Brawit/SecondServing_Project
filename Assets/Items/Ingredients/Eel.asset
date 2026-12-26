@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: eel
   itemName: Eel
   nameTh: "\u0E1B\u0E25\u0E32\u0E44\u0E2B\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cb9c19e78352b484bafb51112a7988a0, type: 3}
   description: Slippery, strong and rich. Catching one is a story you'll tell for
     years.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 110
   restoreHealth: 18
   restoreStamina: 35

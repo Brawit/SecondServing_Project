@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: catfish
   itemName: Catfish
   nameTh: "\u0E1B\u0E25\u0E32\u0E14\u0E38\u0E01"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d68626a0415ad7c41b645b677d8bbdd8, type: 3}
   description: Whiskers and all. Tastes better than it looks, and it knows it.
   itemType: 0
   category: 18
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 45
   restoreHealth: 10
   restoreStamina: 20

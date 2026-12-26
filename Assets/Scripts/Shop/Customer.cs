@@ -325,7 +325,8 @@ public class Customer : MonoBehaviour, IInteractable
             bubbleBaseColor = bubbleText.color;
         }
 
-        if (randomizeColor && bodyRenderer != null)
+        // [23 ธ.ค.] มีภาพคนแล้ว = สุ่มหน้าตาและเสื้อผ้า / ไม่มีภาพ = กล่องสุ่มสีแบบเดิม
+        if (!CustomerVisual.TryAttach(this, bodyRenderer, bubbleText) && randomizeColor && bodyRenderer != null)
         {
             bodyRenderer.color = Color.HSVToRGB(Random.value, 0.45f, 0.95f);
         }

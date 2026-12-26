@@ -520,11 +520,11 @@ public class Hotbar : MonoBehaviour
 
             if (item.itemType == ItemType.Weapon || item.itemType == ItemType.Tool)
             {
-                if (inventory.GetCount(item) == 0) inventory.AddItem(item, 1);
+                if (inventory.GetCount(item) == 0) inventory.AddItem(item, 1, DishQuality.Good, false);
             }
             else if (item.IsEdible && edibleGiven < 6)
             {
-                if (inventory.AddItem(item, 5)) edibleGiven++;
+                if (inventory.AddItem(item, 5, DishQuality.Good, false)) edibleGiven++;
             }
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: coconut
   itemName: Coconut
   nameTh: "\u0E21\u0E30\u0E1E\u0E23\u0E49\u0E32\u0E27"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f56fdd0cb49068949ad37056dfe51b88, type: 3}
   description: A snack, a drink and a bowling ball. Open with patience and a firm
     hand.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 60
   restoreHealth: 16
   restoreStamina: 39

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: duck_egg
   itemName: Duck Egg
   nameTh: "\u0E44\u0E02\u0E48\u0E40\u0E1B\u0E47\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 341d182dc24b1224d92229c1709e8e9a, type: 3}
   description: Bigger and richer than a chicken egg. Great for congee and desserts.
   itemType: 0
   category: 20
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 60
   restoreHealth: 6
   restoreStamina: 14

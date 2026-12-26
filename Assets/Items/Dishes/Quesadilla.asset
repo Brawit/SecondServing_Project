@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_quesadilla
   itemName: Quesadilla
   nameTh: "\u0E40\u0E04\u0E0B\u0E32\u0E14\u0E34\u0E22\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: af190517f966af04988b4eb938bd13c1, type: 3}
   description: A tortilla folded over melted cheese. The cheese pull is mandatory.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 780
   restoreHealth: 36
   restoreStamina: 92

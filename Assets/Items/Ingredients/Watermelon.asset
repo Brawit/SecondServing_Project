@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: watermelon
   itemName: Watermelon
   nameTh: "\u0E41\u0E15\u0E07\u0E42\u0E21"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 85742ed4e7e7ce3479493cdacb3fb1a0, type: 3}
   description: Summer in a striped shell. Mostly water, entirely joy.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 120
   restoreHealth: 18
   restoreStamina: 40

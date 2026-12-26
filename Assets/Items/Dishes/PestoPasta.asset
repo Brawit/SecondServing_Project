@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: it_pesto_pasta
   itemName: Pesto Pasta
   nameTh: "\u0E1E\u0E32\u0E2A\u0E15\u0E49\u0E32\u0E40\u0E1E\u0E2A\u0E42\u0E15\u0E49"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6a8b299c490b241439825db7e0c926f3, type: 3}
   description: Basil, cheese and pasta in a bright green tangle. Tastes like a garden.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 850
   restoreHealth: 43
   restoreStamina: 126

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_churros
   itemName: Churros
   nameTh: "\u0E0A\u0E39\u0E42\u0E23\u0E2A"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 09ee10f5319065348a47e08a8e2a6932, type: 3}
   description: Crispy fried dough with chocolate for dipping. Dangerously snackable.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 675
   restoreHealth: 38
   restoreStamina: 114

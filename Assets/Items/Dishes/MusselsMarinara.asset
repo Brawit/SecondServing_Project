@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: it_mussels_marinara
   itemName: Mussels Marinara
   nameTh: "\u0E2B\u0E2D\u0E22\u0E41\u0E21\u0E25\u0E07\u0E20\u0E39\u0E48\u0E0B\u0E2D\u0E2A\u0E21\u0E30\u0E40\u0E02\u0E37\u0E2D\u0E40\u0E17\u0E28"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 52efbc60290ac674795594f7a7a713b8, type: 3}
   description: Mussels in tomato sauce. Save some bread for the bottom of the bowl.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 300
   restoreHealth: 28
   restoreStamina: 64

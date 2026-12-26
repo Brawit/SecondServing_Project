@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cn_mango_pomelo_sago
   itemName: Mango Pomelo Sago
   nameTh: "\u0E2A\u0E32\u0E04\u0E39\u0E21\u0E30\u0E21\u0E48\u0E27\u0E07\u0E2A\u0E49\u0E21\u0E42\u0E2D"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: bea990deab3f7d246abed74e450439ab, type: 3}
   description: Mango, pomelo and coconut in a chilled bowl. Summer's favorite dessert.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 655
   restoreHealth: 80
   restoreStamina: 237

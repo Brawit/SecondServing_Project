@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: dates
   itemName: Dates
   nameTh: "\u0E2D\u0E34\u0E19\u0E17\u0E1C\u0E25\u0E31\u0E21"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c90e579c75d60ca48a78cf19b9b2628b, type: 3}
   description: Sweet, sticky desert fruit. Nature's caramel.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 150
   restoreHealth: 10
   restoreStamina: 30

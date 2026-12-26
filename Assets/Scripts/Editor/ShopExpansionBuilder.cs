@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 // [แผนขยายร้าน E1–E6 20 ธ.ค. / แก้งาน 2+3 20 ธ.ค. ค่ำ] เตรียมทุกอย่างของการขยายร้านและห้องนอน
 // - [งาน 2+3] ผนังสูง 3 ช่องทุกห้อง + รูปทรงร้านใหม่ (Lv2 22x12 / Lv3 หน้าโค้ง / Lv4 แปดเหลี่ยม 26x22) อยู่ใน World_InteriorLevels.json
 //   กดแล้วทาผังเลเวล 1 (ร้าน + ห้องนอน) ลงฉากด้วย ให้ Scene view เห็นผนัง 3 ช่องตรงกับตอนเล่น (Ctrl+Z ย้อนได้)
-//   คิดค่าเลื่อนของติดผนังรายชิ้นทุกเลเวล + ตั้งประตูหน้าในร้านให้เลื่อนตามเลเวล + ตั้งปีกบ้านด้านนอกเป็น 0 (บ้านนอกไม่ขยายแล้ว)
+//   คิดค่าเลื่อนของติดผนังรายชิ้นทุกเลเวล + ตั้งประตูหน้าในร้านให้เลื่อนตามเลเวล
 // เมนู: Tools > Second Serving > Setup Shop Expansion
 // - ผังห้อง: อ่าน Assets/Scripts/Editor/WorldMap/World_InteriorLevels.json (ร้าน 4 เลเวล + ห้องนอน 3 ขั้น ตัวอักษรเดียวกับ World_Interior.json)
 //   → Assets/Construction/ShopExpansionLayouts.asset (สร้างใหม่ทับทุกครั้ง: เป็นข้อมูลที่ได้จาก JSON ล้วน)
@@ -18,8 +18,8 @@ using Object = UnityEngine.Object;
 //   + ใส่ในรายการ Projects ของ ConstructionManager ถ้ายังไม่มี
 // - เตียงคู่: ภาพ Assets/Sprites/Interior/Int_BedDouble.png → ข้อมูล Assets/Items/Furniture/DoubleBed.asset + prefab Assets/Prefabs/DoubleBed.prefab
 //   (มีแล้ว = ไม่ทับ) + อัปเดต ItemDatabase (ใช้ในเซฟ)
-// - ภาพปีกใหม่ด้านนอก: Assets/Sprites/World/Building_RestaurantWing_L2/L3/L4.png (ภาพชั่วคราว)
-// - ฉาก: วัตถุ ShopExpansion (คอมโพเนนต์ ShopExpansion) + ลูก Building_RestaurantWing ใต้ Area_Land / มีแล้ว = ผูกค่าใหม่ทั้งหมด
+// - บ้านด้านนอก [เฟส 2 ข้อ 4]: ภาพ Assets/Sprites/World/Building_Restaurant_L1–L4.png + Building_RestaurantAnnex_L1–L4.png สลับตามเลเวลร้าน
+// - ฉาก: วัตถุ ShopExpansion (คอมโพเนนต์ ShopExpansion) / มีแล้ว = ผูกค่าใหม่ทั้งหมด
 //   ตำแหน่งเดิม (เลเวล 1) อ่านจากฉากตอนกด → ต้องกดตอนฉากยังเป็นห้องเลเวล 1 (ฉากปกติเป็นเลเวล 1 เสมอ เพราะการขยายเกิดตอนเล่นเท่านั้น)
 // - ไม่ทา tile ในฉาก (ทาตอนเล่นตามเลเวล) / Ctrl+Z ย้อนส่วนฉากได้ (ไฟล์ที่สร้างไม่ถูกลบ) / ไม่บันทึกฉากให้เอง
 public static class ShopExpansionBuilder
@@ -43,22 +43,16 @@ public static class ShopExpansionBuilder
     private const string AnnexName = "Building_RestaurantAnnex";
     private const string DecorRootName = "Interior_Decor";
 
-    // ความกว้างตัวกันทางของตัวร้านเดิม (ช่อง) = ขอบขวาของร้านอยู่ที่ x + ครึ่งหนึ่ง
-    private const float BuildingColliderWidth = 9f;
-
     // ของติดผนังบนของร้าน (เลื่อนขึ้นตามผนัง)
     private static readonly string[] ShopWallDecorNames = { "WallShelf_1", "WallShelf_2", "Lantern_1", "Window_1", "PaintingSea_1" };
 
     // ประตูหลังในห้องนอน (เลื่อนตามผนังซ้าย)
     private static readonly string[] BedroomDoorNames = { "DoorBackInside", "ShopEntryBack", "DoorSide_1" };
 
-    // ของทางขวาของร้านด้านนอก (เลื่อนตามปีกใหม่)
-    private static readonly string[] OutsideRightNames = { AnnexName, "DoorBackOutside", "OutsideBack" };
-
     // [งาน 2+3] ประตูหน้าในร้าน (เลื่อนไปกลางผนังล่างของห้องใหม่)
     private static readonly string[] FrontDoorNames = { "DoorFrontInside", "ShopEntryFront", "DoorSouth_1" };
 
-    private static readonly string[] WingSpriteNames = { "", "Building_RestaurantWing_L2", "Building_RestaurantWing_L3", "Building_RestaurantWing_L4" };
+    private const int ShopLevelCount = 4;
 
     // ตัวอักษรในผัง (ตรงกับ WorldMoveInBuilder)
     private static readonly Dictionary<char, string> GroundSymbols = new Dictionary<char, string>
@@ -204,16 +198,6 @@ public static class ShopExpansionBuilder
             return "ConstructionManager was not found in the scene. Run Build Economy first. Nothing was changed.";
         }
 
-        Sprite[] wingSprites = new Sprite[WingSpriteNames.Length];
-        for (int i = 1; i < WingSpriteNames.Length; i++)
-        {
-            wingSprites[i] = WorldBlockoutBuilder.LoadObjectSprite(WingSpriteNames[i]);
-            if (wingSprites[i] == null)
-            {
-                return $"Sprite '{WingSpriteNames[i]}' was not found in Assets/Sprites/World. Nothing was changed.";
-            }
-        }
-
         Sprite doubleBedSprite = WorldBlockoutBuilder.LoadObjectSprite("Int_BedDouble");
         if (doubleBedSprite == null)
         {
@@ -264,41 +248,11 @@ public static class ShopExpansionBuilder
             expansion = Undo.AddComponent<ShopExpansion>(expansionObject);
         }
 
-        // ปีกใหม่ข้างร้าน (ลูกของ Area_Land ระดับเดียวกับตัวร้าน)
-        float wingLeftX = building.position.x + BuildingColliderWidth * 0.5f;
-        Transform wing = land.Find(WingName);
-        if (wing == null)
-        {
-            GameObject wingObject = new GameObject(WingName);
-            Undo.RegisterCreatedObjectUndo(wingObject, UndoName);
-            wingObject.transform.SetParent(land, false);
-            wing = wingObject.transform;
-            report.Add("Created the new wing next to the restaurant (hidden at shop level 1).");
-        }
-        Undo.RecordObject(wing, UndoName);
-        wing.position = new Vector3(wingLeftX, building.position.y, building.position.z);
-
-        SpriteRenderer wingRenderer = wing.GetComponent<SpriteRenderer>();
-        if (wingRenderer == null) wingRenderer = Undo.AddComponent<SpriteRenderer>(wing.gameObject);
-        Undo.RecordObject(wingRenderer, UndoName);
-        SpriteRenderer buildingRenderer = building.GetComponent<SpriteRenderer>();
-        wingRenderer.sortingLayerID = buildingRenderer != null ? buildingRenderer.sortingLayerID : 0;
-        wingRenderer.sortingOrder = WorldBlockoutBuilder.ObjectOrder;
-        wingRenderer.sprite = null;
-        wingRenderer.enabled = false;
-
-        BoxCollider2D wingCollider = wing.GetComponent<BoxCollider2D>();
-        if (wingCollider == null) wingCollider = Undo.AddComponent<BoxCollider2D>(wing.gameObject);
-        Undo.RecordObject(wingCollider, UndoName);
-        wingCollider.isTrigger = false;
-        wingCollider.enabled = false;
-
         // ของในฉากที่เลื่อนตามเลเวล
         // [แขวนผนัง 22 ธ.ค.] ของที่แปลงเป็นเฟอร์นิเจอร์แล้ว = FurnitureManager เลื่อนให้ ไม่ผูกกลับเข้าระบบเลื่อนเก่า
         Transform[] wallDecor = FindAll(ShopWallDecorNames, missing)
             .Where(t => t != null && t.GetComponent<PlacedFurniture>() == null).ToArray();
         Transform[] doorParts = FindAll(BedroomDoorNames, missing);
-        Transform[] rightParts = FindAll(OutsideRightNames, missing);
         Transform[] doorParts2 = FindAll(FrontDoorNames, missing);
 
         SerializedObject so = new SerializedObject(expansion);
@@ -308,7 +262,6 @@ public static class ShopExpansionBuilder
         so.FindProperty("detailTilemap").objectReferenceValue = detail;
         SetTransforms(so, "shopWallDecor", "shopWallDecorBase", wallDecor);
         SetTransforms(so, "bedroomDoorParts", "bedroomDoorBase", doorParts);
-        SetTransforms(so, "outsideRightParts", "outsideRightBase", rightParts);
         SetTransforms(so, "frontDoorParts", "frontDoorBase", doorParts2);
 
         // [งาน 2+3] ค่าเลื่อนประตูหน้าแต่ละเลเวล
@@ -336,22 +289,8 @@ public static class ShopExpansionBuilder
             }
         }
 
-        // [งาน 2+3] บ้านด้านนอกไม่ขยายแล้ว = ปีกใหม่กว้าง 0 ทุกเลเวล
-        SerializedProperty widths = so.FindProperty("wingWidths");
-        for (int i = 0; i < widths.arraySize; i++)
-        {
-            widths.GetArrayElementAtIndex(i).intValue = 0;
-        }
-        so.FindProperty("wingRenderer").objectReferenceValue = wingRenderer;
-        so.FindProperty("wingCollider").objectReferenceValue = wingCollider;
-        so.FindProperty("wingLeftX").floatValue = wingLeftX;
-        SerializedProperty spriteList = so.FindProperty("wingSprites");
-        spriteList.arraySize = wingSprites.Length;
-        for (int i = 0; i < wingSprites.Length; i++)
-        {
-            spriteList.GetArrayElementAtIndex(i).objectReferenceValue = wingSprites[i];
-        }
         so.ApplyModifiedProperties();
+        report.Add(BindExterior(expansion, land));
 
         // [งาน 2+3] ทาผังเลเวล 1 (ผนัง 3 ช่อง) ลงฉาก ให้ Scene view ตรงกับตอนเล่น
         Undo.RegisterCompleteObjectUndo(ground, UndoName);
@@ -386,6 +325,60 @@ public static class ShopExpansionBuilder
         }
         report.Add("Save the scene (Ctrl+S) to keep it.");
         return string.Join("\n", report);
+    }
+
+    // ---------- บ้านด้านนอก ----------
+
+    // [เฟส 2 ข้อ 4] ผูกภาพบ้าน 4 เลเวล + ใส่ภาพเลเวล 1 ในฉาก + ลบปีกเก่าที่ไม่ใช้แล้ว (เมนู Finish Phase 2 Setup ก็เรียก)
+    internal static string BindExterior(ShopExpansion expansion, Transform land)
+    {
+        SpriteRenderer building = FindRenderer(land, BuildingName);
+        SpriteRenderer annex = FindRenderer(land, AnnexName);
+        if (building == null || annex == null)
+        {
+            return $"House look: '{BuildingName}' or '{AnnexName}' was not found under {land.name}. Skipped.";
+        }
+
+        Sprite[] buildingSprites = new Sprite[ShopLevelCount];
+        Sprite[] annexSprites = new Sprite[ShopLevelCount];
+        for (int i = 0; i < ShopLevelCount; i++)
+        {
+            buildingSprites[i] = WorldBlockoutBuilder.LoadObjectSprite($"Building_Restaurant_L{i + 1}");
+            annexSprites[i] = WorldBlockoutBuilder.LoadObjectSprite($"Building_RestaurantAnnex_L{i + 1}");
+            if (buildingSprites[i] == null || annexSprites[i] == null)
+            {
+                return $"House look: a level {i + 1} picture is missing in Assets/Sprites/World. Skipped.";
+            }
+        }
+
+        SerializedObject so = new SerializedObject(expansion);
+        so.FindProperty("buildingRenderer").objectReferenceValue = building;
+        so.FindProperty("annexRenderer").objectReferenceValue = annex;
+        SetSprites(so.FindProperty("buildingSprites"), buildingSprites);
+        SetSprites(so.FindProperty("annexSprites"), annexSprites);
+        so.ApplyModifiedProperties();
+
+        Undo.RecordObject(building, UndoName);
+        Undo.RecordObject(annex, UndoName);
+        building.sprite = buildingSprites[0];
+        annex.sprite = annexSprites[0];
+
+        Transform wing = land.Find(WingName);
+        if (wing != null) Undo.DestroyObjectImmediate(wing.gameObject);
+
+        return "House look: 4 levels linked to the shop level.";
+    }
+
+    private static SpriteRenderer FindRenderer(Transform parent, string objectName)
+    {
+        Transform child = parent != null ? parent.Find(objectName) : null;
+        return child != null ? child.GetComponent<SpriteRenderer>() : null;
+    }
+
+    private static void SetSprites(SerializedProperty list, Sprite[] sprites)
+    {
+        list.arraySize = sprites.Length;
+        for (int i = 0; i < sprites.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = sprites[i];
     }
 
     // ---------- ผังห้อง ----------

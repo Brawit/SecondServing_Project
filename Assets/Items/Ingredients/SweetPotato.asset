@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: sweet_potato
   itemName: Sweet Potato
   nameTh: "\u0E21\u0E31\u0E19\u0E2B\u0E27\u0E32\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 153a0713e773c024f8e46488f9097efd, type: 3}
   description: A potato that went to dessert school. Roast it slow and it rewards
     you.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 70
   restoreHealth: 14
   restoreStamina: 22

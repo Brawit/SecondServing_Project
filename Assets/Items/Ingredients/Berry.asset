@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: berry
   itemName: Wild Berry
   nameTh: "\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E23\u0E35\u0E1B\u0E48\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 432764613054d7b408cba0e8e5d2d8bb, type: 3}
   description: Tiny, tart and impossible to carry home without eating a few.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 25
   restoreHealth: 7
   restoreStamina: 14

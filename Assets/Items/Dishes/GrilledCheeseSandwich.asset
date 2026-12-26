@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_grilled_cheese
   itemName: Grilled Cheese Sandwich
   nameTh: "\u0E41\u0E0B\u0E19\u0E14\u0E4C\u0E27\u0E34\u0E0A\u0E0A\u0E35\u0E2A\u0E22\u0E48\u0E32\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a9a91027bec1dea4bb4dc52d5e53fbf3, type: 3}
   description: Golden bread, melted cheese. Best eaten while it's still too hot.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 825
   restoreHealth: 39
   restoreStamina: 107

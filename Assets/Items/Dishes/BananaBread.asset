@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_banana_bread
   itemName: Banana Bread
   nameTh: "\u0E02\u0E19\u0E21\u0E1B\u0E31\u0E07\u0E01\u0E25\u0E49\u0E27\u0E22\u0E2B\u0E2D\u0E21"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f38798ea5fcb9c447bfe59416aa4430d, type: 3}
   description: What happens to bananas that waited too long. A happy ending.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 340
   restoreHealth: 35
   restoreStamina: 108

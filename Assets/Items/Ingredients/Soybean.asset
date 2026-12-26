@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: soybean
   itemName: Soybean
   nameTh: "\u0E16\u0E31\u0E48\u0E27\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: eda6067c93be36847af9e8309725404c, type: 3}
   description: 'A humble bean with a big career: milk, tofu, sauce and more.'
   itemType: 0
   category: 21
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 20
   restoreHealth: 4
   restoreStamina: 9

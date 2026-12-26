@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: avocado
   itemName: Avocado
   nameTh: "\u0E2D\u0E30\u0E42\u0E27\u0E04\u0E32\u0E42\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8e2a4f8dbe7ce7648b1c4084b038bf2e, type: 3}
   description: Not ripe, not ripe, not ripe... too ripe. Timing is everything.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 100
   restoreHealth: 10
   restoreStamina: 18

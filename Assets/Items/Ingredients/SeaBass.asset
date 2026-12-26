@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: sea_bass
   itemName: Sea Bass
   nameTh: "\u0E1B\u0E25\u0E32\u0E01\u0E30\u0E1E\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4c1194d365a06474e90940c29f1df2d7, type: 3}
   description: Firm, white and mild. Steam it and it shines.
   itemType: 0
   category: 18
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 80
   restoreHealth: 15
   restoreStamina: 30

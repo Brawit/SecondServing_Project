@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: glutinous_rice
   itemName: Glutinous Rice
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E40\u0E2B\u0E19\u0E35\u0E22\u0E27"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 02ab098089f2d2449a78e00507e23089, type: 3}
   description: Rice that loves to stick together. Unlike some people at the market.
   itemType: 0
   category: 9
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 25
   restoreHealth: 0
   restoreStamina: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: goat_milk
   itemName: Goat Milk
   nameTh: "\u0E19\u0E21\u0E41\u0E1E\u0E30"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2fabd8e59f334c5468ed4f45314cf8cb, type: 3}
   description: Fresh milk with a slight tang. The goats won't stop talking about
     it.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 150
   restoreHealth: 10
   restoreStamina: 28

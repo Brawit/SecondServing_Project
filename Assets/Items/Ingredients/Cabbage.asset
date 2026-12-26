@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cabbage
   itemName: Cabbage
   nameTh: "\u0E01\u0E30\u0E2B\u0E25\u0E48\u0E33\u0E1B\u0E25\u0E35"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7c827a094d2bed14bb18fbf6268aa667, type: 3}
   description: Layers upon layers, like a good story. Crunchy fresh, sweet when cooked.
   itemType: 0
   category: 2
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 70
   restoreHealth: 11
   restoreStamina: 15

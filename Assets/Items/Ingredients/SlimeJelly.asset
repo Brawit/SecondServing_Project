@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: slime_jelly
   itemName: Slime Jelly
   nameTh: "\u0E27\u0E38\u0E49\u0E19\u0E2A\u0E44\u0E25\u0E21\u0E4C"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f13773d3bcbc1404e8131c7eb87abf2c, type: 3}
   description: Wobbly, sweet and suspiciously clean. Tastes better than it sounds.
     Probably.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 60
   restoreHealth: 4
   restoreStamina: 15

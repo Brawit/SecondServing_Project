@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: pineapple
   itemName: Pineapple
   nameTh: "\u0E2A\u0E31\u0E1A\u0E1B\u0E30\u0E23\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 77831ddc071235e41bc968ca55f49b0a, type: 3}
   description: Spiky outside, sweet inside. A bit like the grumpy neighbor.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 100
   restoreHealth: 12
   restoreStamina: 27

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cn_duck_egg_congee
   itemName: Duck Egg Congee
   nameTh: "\u0E42\u0E08\u0E4A\u0E01\u0E44\u0E02\u0E48\u0E40\u0E1B\u0E47\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1eec11e2cdfc1b346a1e76a654822026, type: 3}
   description: Silky rice porridge with a rich duck egg. Perfect for slow mornings.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 250
   restoreHealth: 26
   restoreStamina: 81

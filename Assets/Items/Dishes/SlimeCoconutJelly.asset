@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: house_slime_coconut_jelly
   itemName: Slime Coconut Jelly
   nameTh: "\u0E27\u0E38\u0E49\u0E19\u0E01\u0E30\u0E17\u0E34\u0E2A\u0E44\u0E25\u0E21\u0E4C"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a01f9266a48ed8b44b79a9740c5ddd19, type: 3}
   description: Wobbly slime jelly in coconut milk. Delicious, if you don't think
     about it.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 340
   restoreHealth: 35
   restoreStamina: 106

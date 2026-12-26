@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_ceviche
   itemName: Ceviche
   nameTh: "\u0E40\u0E0B\u0E27\u0E34\u0E40\u0E0A\u0E48"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 62b15ce6bbb87b743b31a9c642752675, type: 3}
   description: Fresh fish 'cooked' in lime juice. Bright, sharp and refreshing.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 450
   restoreHealth: 50
   restoreStamina: 116

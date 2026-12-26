@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: octopus
   itemName: Octopus
   nameTh: "\u0E1B\u0E25\u0E32\u0E2B\u0E21\u0E36\u0E01\u0E22\u0E31\u0E01\u0E29\u0E4C"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 78ff6e404f64fb44bbedec26f0ddd275, type: 3}
   description: Eight arms and very clever. Tender if you cook it with care.
   itemType: 0
   category: 19
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 130
   restoreHealth: 12
   restoreStamina: 22

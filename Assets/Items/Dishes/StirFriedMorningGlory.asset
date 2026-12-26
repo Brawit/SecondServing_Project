@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_stir_fried_morning_glory
   itemName: Stir-fried Morning Glory
   nameTh: "\u0E1C\u0E31\u0E14\u0E1C\u0E31\u0E01\u0E1A\u0E38\u0E49\u0E07\u0E44\u0E1F\u0E41\u0E14\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0a310e6e6ff82c246ae099448c433d9a, type: 3}
   description: Flash-fried over roaring flames. Watch the cook, not the fire.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 180
   restoreHealth: 16
   restoreStamina: 75

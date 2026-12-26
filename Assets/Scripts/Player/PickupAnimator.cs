@@ -90,7 +90,9 @@ public class PickupAnimator : MonoBehaviour
             playerController.PauseMovement(movementPause);
         }
 
-        PlaySound(collectSound, collectVolume);
+        // [23 ธ.ค.] ไม่ได้ใส่ Collect Sound = ใช้เสียงกลางของเกม
+        if (collectSound != null) PlaySound(collectSound, collectVolume);
+        else GameSfx.Play("pickup", collectVolume, 0.08f);
 
         if (source == null || source.sprite == null)
         {

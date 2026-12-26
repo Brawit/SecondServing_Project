@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: tilapia
   itemName: Tilapia
   nameTh: "\u0E1B\u0E25\u0E32\u0E19\u0E34\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ad49020efec96034386246c31ddf3a2c, type: 3}
   description: A gentle freshwater fish that tastes good in almost anything.
   itemType: 0
   category: 18
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 40
   restoreHealth: 10
   restoreStamina: 20

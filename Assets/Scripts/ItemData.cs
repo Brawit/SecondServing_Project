@@ -45,7 +45,19 @@ public enum ItemType
     Weapon,     // อาวุธ เช่น ดาบ คทา ธนู
     Equipment,  // ของสวมใส่ เช่น หมวก เสื้อ รองเท้า
     Accessory,  // เครื่องประดับ เช่น แหวน สร้อย
-    Furniture   // [เฟอร์นิเจอร์] เฟอร์นิเจอร์ (FurnitureData) เก็บในแท็บ Furniture วางจาก Hotbar
+    Furniture,  // [เฟอร์นิเจอร์] เฟอร์นิเจอร์ (FurnitureData) เก็บในแท็บ Furniture วางจาก Hotbar
+    Material    // [เฟส 2 ข้อ 6] วัสดุ เช่น ไม้ หิน ใยพืช (แท็บ Crafting) เก็บได้มากกว่าของอื่น
+}
+
+// [เฟส 2 ข้อ 6] ชนิดของเครื่องมือ
+// หมายเหตุ: เพิ่มค่าใหม่ต่อท้ายเท่านั้น ห้ามสลับลำดับ
+public enum ToolKind
+{
+    None,
+    Axe,    // ขวาน: ต้นไม้ ตอไม้ ท่อนไม้ กิ่งไม้
+    Hammer, // ค้อน: หิน / เกลี่ยดินกลับเป็นหญ้า
+    Scythe, // เคียว: หญ้ารก
+    Hoe     // จอบ: ขุดแปลง
 }
 
 // ของสวมใส่ชิ้นนี้ใส่ช่องประเภทไหนได้ (None = สวมใส่ไม่ได้)
@@ -140,6 +152,19 @@ public class ItemData : ScriptableObject
     [Header("Equip")]
     [Tooltip("สวมใส่ที่ช่องประเภทไหน (None = สวมใส่ไม่ได้)\nแนะนำ: รองเท้าและของแฟชัน ใช้ Item Type = Equipment / แหวนและสร้อย ใช้ Item Type = Accessory")]
     public EquipType equipType = EquipType.None;
+
+    [Tooltip("ภาพตอนสวม = ชื่อไฟล์ใน Assets/Resources/Characters เช่น top_hoodie (ว่าง = สวมแล้วหน้าตาไม่เปลี่ยน)")]
+    public string wearPart;
+
+    [Tooltip("สีที่ย้อมชิ้นนี้ตอนสวม")]
+    public Color wearColor = Color.white;
+
+    [Header("Tool")]
+    [Tooltip("ชนิดของเครื่องมือ (ใช้เมื่อ Item Type = Tool)")]
+    public ToolKind toolKind = ToolKind.None;
+
+    [Tooltip("Stamina ที่ใช้ต่อการเหวี่ยงโดนเป้าหมาย 1 ครั้ง (เหวี่ยงไม่โดนอะไร = ไม่เสีย)")]
+    [Min(0f)] public float toolStamina = 2f;
 
     [Header("Economy")]
     [Tooltip("ราคาที่ร้านค้ารับซื้อจากผู้เล่น (0 = ยังไม่ได้ตั้ง)")]

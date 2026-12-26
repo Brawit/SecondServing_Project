@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: mx_elote
   itemName: Elote
   nameTh: "\u0E40\u0E2D\u0E42\u0E25\u0E40\u0E15\u0E49 (\u0E02\u0E49\u0E32\u0E27\u0E42\u0E1E\u0E14\u0E22\u0E48\u0E32\u0E07)"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: db462a46324623d4d8cfb349e30e28ff, type: 3}
   description: Grilled corn on the cob, slathered and spiced. Street food royalty.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 180
   restoreHealth: 25
   restoreStamina: 56

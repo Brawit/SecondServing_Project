@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_cn_peking_duck
   itemName: Peking Duck
   nameTh: "\u0E40\u0E1B\u0E47\u0E14\u0E1B\u0E31\u0E01\u0E01\u0E34\u0E48\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: efed608d880c05545a830889fd8079f7, type: 3}
   description: Lacquered crispy skin wrapped in thin pancakes. A dish for celebrations.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 1850
   restoreHealth: 70
   restoreStamina: 177

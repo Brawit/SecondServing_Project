@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_bua_loy_egg
   itemName: Bua Loy with Sweet Egg
   nameTh: "\u0E1A\u0E31\u0E27\u0E25\u0E2D\u0E22\u0E44\u0E02\u0E48\u0E2B\u0E27\u0E32\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8fa4cb5287b220144a755a3988d65f12, type: 3}
   description: Chewy rice balls in warm coconut milk, with a sweet egg hiding inside.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 950
   restoreHealth: 80
   restoreStamina: 203

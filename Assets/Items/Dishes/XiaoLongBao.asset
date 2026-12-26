@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cn_xiao_long_bao
   itemName: Xiao Long Bao
   nameTh: "\u0E40\u0E2A\u0E35\u0E48\u0E22\u0E27\u0E2B\u0E25\u0E07\u0E40\u0E1B\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: eb0213c1fc2fdd7419f7f6e6d16c3726, type: 3}
   description: Delicate dumplings filled with hot soup. Bite small, sip carefully.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 1080
   restoreHealth: 80
   restoreStamina: 205

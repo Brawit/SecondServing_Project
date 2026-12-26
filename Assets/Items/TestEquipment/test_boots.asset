@@ -15,12 +15,20 @@ MonoBehaviour:
   itemId: test_boots
   itemName: Test Boots
   nameTh: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 991bf83463242fb4c99d8da70fc4d6eb, type: 3}
   description: Test item for equipment slots.
   itemType: 4
   category: 0
   source: 0
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
   equipType: 1
+  wearPart: shoes_boots
+  wearColor: {r: 0.4196, g: 0.2549, b: 0.1569, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 0
   restoreHealth: 0
   restoreStamina: 0

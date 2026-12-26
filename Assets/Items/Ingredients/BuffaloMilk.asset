@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: buffalo_milk
   itemName: Buffalo Milk
   nameTh: "\u0E19\u0E21\u0E04\u0E27\u0E32\u0E22"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4faf221ea3ba75b4cb319cf96310fff3, type: 3}
   description: Rich, creamy milk from a very calm buffalo. Perfect for soft cheese.
   itemType: 0
   category: 10
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 180
   restoreHealth: 12
   restoreStamina: 30

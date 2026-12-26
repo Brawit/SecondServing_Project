@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: tomato
   itemName: Tomato
   nameTh: "\u0E21\u0E30\u0E40\u0E02\u0E37\u0E2D\u0E40\u0E17\u0E28"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4a582e95410017d4fbc7d0993c79a40e, type: 3}
   description: Fruit? Vegetable? It's delicious, so it doesn't care.
   itemType: 0
   category: 2
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 60
   restoreHealth: 7
   restoreStamina: 12

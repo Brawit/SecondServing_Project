@@ -15,12 +15,20 @@ MonoBehaviour:
   itemId: test_necklace
   itemName: Test Necklace
   nameTh: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 864593e337eae5e439c77eb956fde9ec, type: 3}
   description: Test item for equipment slots.
   itemType: 5
   category: 0
   source: 0
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
   equipType: 3
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 0
   restoreHealth: 0
   restoreStamina: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cacao_pod
   itemName: Cacao Pod
   nameTh: "\u0E1C\u0E25\u0E42\u0E01\u0E42\u0E01\u0E49"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b27ea44721605774aa3904ca49d057a5, type: 3}
   description: Where chocolate begins. Takes some work, but you know it's worth it.
   itemType: 0
   category: 5
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 80
   restoreHealth: 0
   restoreStamina: 0

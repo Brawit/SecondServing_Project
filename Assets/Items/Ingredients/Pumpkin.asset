@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: pumpkin
   itemName: Pumpkin
   nameTh: "\u0E1F\u0E31\u0E01\u0E17\u0E2D\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b67b139917c4dca4a8d572e0d2e22ecd, type: 3}
   description: Heavy, round and full of autumn. Carrying one home counts as exercise.
   itemType: 0
   category: 2
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 150
   restoreHealth: 18
   restoreStamina: 27

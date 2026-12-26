@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_fried_chicken
   itemName: Fried Chicken
   nameTh: "\u0E44\u0E01\u0E48\u0E17\u0E2D\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3b57f2eb696cc43478eba0ab1c1a3cd5, type: 3}
   description: Crunchy outside, juicy inside. Loud enough to hear across the room.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 370
   restoreHealth: 32
   restoreStamina: 102

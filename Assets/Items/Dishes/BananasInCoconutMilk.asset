@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_banana_coconut
   itemName: Bananas in Coconut Milk
   nameTh: "\u0E01\u0E25\u0E49\u0E27\u0E22\u0E1A\u0E27\u0E0A\u0E0A\u0E35"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 260de6571d0134741a78e431859da1fe, type: 3}
   description: Soft bananas in warm, sweet coconut milk. A gentle little dessert.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 290
   restoreHealth: 44
   restoreStamina: 121

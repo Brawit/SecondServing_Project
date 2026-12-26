@@ -19,10 +19,6 @@ public class ConfirmDialog : MonoBehaviour
     [SerializeField] private string hintText = "[E] Yes    [Esc] No";
 
     [Header("Look")]
-    [SerializeField] private Color backdropColor = new Color(0f, 0f, 0f, 0.45f);
-    [SerializeField] private Color panelColor = new Color(0.12f, 0.1f, 0.08f, 0.97f);
-    [SerializeField] private Color accentColor = new Color(1f, 0.835f, 0.29f, 1f);
-    [SerializeField] private Color noButtonColor = new Color(0.35f, 0.32f, 0.28f, 1f);
     [SerializeField] private Vector2 panelSize = new Vector2(620f, 260f);
 
     [Header("Input")]

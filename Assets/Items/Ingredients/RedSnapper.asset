@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: red_snapper
   itemName: Red Snapper
   nameTh: "\u0E1B\u0E25\u0E32\u0E01\u0E30\u0E1E\u0E07\u0E41\u0E14\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6451a9a429e86fa4bbd4d00237cd1c69, type: 3}
   description: A handsome red fish with sweet, firm meat. Very photogenic.
   itemType: 0
   category: 18
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 100
   restoreHealth: 16
   restoreStamina: 32

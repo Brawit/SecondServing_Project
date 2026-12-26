@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_it_truffle_carbonara
   itemName: Truffle Carbonara
   nameTh: "\u0E04\u0E32\u0E42\u0E1A\u0E19\u0E32\u0E23\u0E32\u0E17\u0E23\u0E31\u0E1F\u0E40\u0E1F\u0E34\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6e80d6201728b9b4a8e2d9ee5f1a9357, type: 3}
   description: Carbonara with crispy pork and shaved truffle. A midnight snack for
     royalty.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 4200
   restoreHealth: 82
   restoreStamina: 207

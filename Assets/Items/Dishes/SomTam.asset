@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_som_tam
   itemName: Som Tam
   nameTh: "\u0E2A\u0E49\u0E21\u0E15\u0E33"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: bdc9d6f0566d8734baa03a9e8ee44884, type: 3}
   description: Sour, spicy, crunchy, loud. Pounded with love and a little aggression.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 270
   restoreHealth: 19
   restoreStamina: 64

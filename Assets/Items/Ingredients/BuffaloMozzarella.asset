@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: buffalo_mozzarella
   itemName: Buffalo Mozzarella
   nameTh: "\u0E21\u0E2D\u0E0B\u0E0B\u0E32\u0E40\u0E23\u0E25\u0E25\u0E32\u0E19\u0E21\u0E04\u0E27\u0E32\u0E22"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3ffdde3e5d2a0e34dab16ad99e8b72da, type: 3}
   description: Soft, milky and impossibly fresh. Eat it the same day.
   itemType: 0
   category: 26
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 325
   restoreHealth: 14
   restoreStamina: 32

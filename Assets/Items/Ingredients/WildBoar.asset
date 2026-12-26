@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: boar
   itemName: Wild Boar
   nameTh: "\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E2B\u0E21\u0E39\u0E1B\u0E48\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 95ca193ff98ba1c4cb4c604b646ea7d0, type: 3}
   description: Wild and full-flavored. It did not go quietly.
   itemType: 0
   category: 7
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 140
   restoreHealth: 22
   restoreStamina: 38

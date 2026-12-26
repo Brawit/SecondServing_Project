@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_th_bua_loy
   itemName: Royal Bua Loy with Sweet Egg
   nameTh: "\u0E1A\u0E31\u0E27\u0E25\u0E2D\u0E22\u0E44\u0E02\u0E48\u0E2B\u0E27\u0E32\u0E19\u0E2A\u0E39\u0E15\u0E23\u0E0A\u0E32\u0E27\u0E27\u0E31\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2abf1bca37e7e264982002e83f58ca6a, type: 3}
   description: Bua loy fit for a palace, scented with pandan. Every ball perfectly
     round.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 2375
   restoreHealth: 94
   restoreStamina: 239

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -155,7 +155,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         label.fontStyle = FontStyles.Bold; // [17 ธ.ค.] แถวรายการ = ตัวหนาทั้งหมด
         label.alignment = TextAlignmentOptions.MidlineLeft;
         label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.overflowMode = TextOverflowModes.Ellipsis;
+        label.overflowMode = TextOverflowModes.Truncate;
         label.richText = true;
         label.raycastTarget = false;
         LayoutElement labelLayout = labelGo.AddComponent<LayoutElement>();
@@ -256,7 +256,7 @@ public class DishVariantRowUI : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.textWrappingMode = TextWrappingModes.NoWrap;
-        tmp.overflowMode = TextOverflowModes.Ellipsis;
+        tmp.overflowMode = TextOverflowModes.Truncate;
         tmp.richText = true;
         tmp.raycastTarget = false;
         tmp.text = text;

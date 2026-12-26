@@ -34,7 +34,8 @@ public class LetterAttachment
 public enum LetterTrigger
 {
     Manual,
-    PassOut // สลบตอน 03:00 → เช้าถัดไปได้จดหมาย (สุ่ม 1 ฉบับจากจดหมาย PassOut ทั้งหมด)
+    PassOut, // สลบตอน 03:00 → เช้าถัดไปได้จดหมาย (สุ่ม 1 ฉบับจากจดหมาย PassOut ทั้งหมด)
+    FirstMorning // [เฟส 2 ข้อ 6] มาเช้าแรกที่เล่น ครั้งเดียว (เซฟเก่าที่ยังไม่เคยได้ = ได้เช้าถัดไป) เช่น จดหมายแนบเครื่องมือ
 }
 
 // [2.5c] จดหมาย 1 ฉบับที่ไม่ใช่จดหมายสูตรจากเชฟ เช่น จดหมายตอนสลบ, แจ้งเทศกาล, NPC สนิท/สนับสนุน (เฟส 3)
@@ -64,6 +65,11 @@ public class LetterData : ScriptableObject
 
     [Tooltip("ของแนบ (ผู้เล่นกดรับเอง)")]
     public List<LetterAttachment> attachments = new List<LetterAttachment>();
+
+    [Header("Desk")]
+    [Tooltip("อ่านแล้วเก็บไว้ที่โต๊ะจดหมายไหม (วันสำคัญ เทศกาล ของขวัญ = ติ๊ก / ข่าวทั่วไป = ไม่ติ๊ก)\n" +
+             "จดหมายตอนสลบ (Trigger = Pass Out) ไม่เก็บเสมอ / จดหมายสูตรจากเชฟเก็บเสมอ")]
+    public bool keepAtDesk = true;
 
     [Header("Trigger")]
     public LetterTrigger trigger = LetterTrigger.Manual;

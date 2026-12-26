@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cn_stir_fried_greens
   itemName: Garlic Stir-fried Greens
   nameTh: "\u0E1C\u0E31\u0E14\u0E1C\u0E31\u0E01\u0E01\u0E23\u0E30\u0E40\u0E17\u0E35\u0E22\u0E21"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9c7cbb07d8265194e8f769e341eb3524, type: 3}
   description: Whatever greens you have, a hot wok and lots of garlic. Done in a
     minute.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 210
   restoreHealth: 22
   restoreStamina: 51

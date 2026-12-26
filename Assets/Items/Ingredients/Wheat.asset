@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: wheat
   itemName: Wheat
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E2A\u0E32\u0E25\u0E35"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: aeb3410bf5f4ed841b13c590a29c992c, type: 3}
   description: Golden and patient. Someday it will be bread, and it knows it.
   itemType: 0
   category: 9
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 15
   restoreHealth: 0
   restoreStamina: 0

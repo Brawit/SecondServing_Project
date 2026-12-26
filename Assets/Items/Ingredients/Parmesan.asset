@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: parmesan
   itemName: Parmesan
   nameTh: "\u0E0A\u0E35\u0E2A\u0E1E\u0E32\u0E23\u0E4C\u0E40\u0E21\u0E0B\u0E32\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b3ae368a40ba87147a349a7c17f01f69, type: 3}
   description: Aged for years, full of crunchy little crystals. Grate generously.
   itemType: 0
   category: 27
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 260
   restoreHealth: 10
   restoreStamina: 25

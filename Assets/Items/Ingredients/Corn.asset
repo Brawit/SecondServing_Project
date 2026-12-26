@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: corn
   itemName: Corn
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E42\u0E1E\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 29bf760793bb4c84b83f716506940e06, type: 3}
   description: Sweet, crunchy and full of ears. It has heard everything.
   itemType: 0
   category: 2
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 50
   restoreHealth: 10
   restoreStamina: 17

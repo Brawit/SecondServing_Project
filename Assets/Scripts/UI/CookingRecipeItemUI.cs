@@ -470,7 +470,7 @@ public class CookingRecipeItemUI : MonoBehaviour, IPointerEnterHandler, IPointer
         labelRt.offsetMax = new Vector2(-ArrowSize - 8f, 0f);
 
         choiceText = MakeLabel(labelGo, 17f, CozyTheme.Text, TextAlignmentOptions.Center);
-        choiceText.overflowMode = TextOverflowModes.Ellipsis;
+        choiceText.overflowMode = TextOverflowModes.Truncate;
 
         // คำว่า "Using" ทางซ้ายของป้าย
         GameObject usingGo = new GameObject("ChoiceUsing", typeof(RectTransform));

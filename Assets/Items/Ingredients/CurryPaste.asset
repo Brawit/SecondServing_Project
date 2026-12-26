@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: curry_paste
   itemName: Curry Paste
   nameTh: "\u0E1E\u0E23\u0E34\u0E01\u0E41\u0E01\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e1fa5c596fc36f44bac4e82401ac3270, type: 3}
   description: Pounded chili, herbs and spice. One spoon and the kitchen smells like
     home.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 80
   restoreHealth: 0
   restoreStamina: 0

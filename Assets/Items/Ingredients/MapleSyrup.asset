@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: maple_syrup
   itemName: Maple Syrup
   nameTh: "\u0E40\u0E21\u0E40\u0E1B\u0E34\u0E25\u0E44\u0E0B\u0E23\u0E31\u0E1B"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 66d9af9d1d79e934a9aabfe474c83509, type: 3}
   description: Tree sap boiled for hours into something wonderful. Patience, bottled.
   itemType: 0
   category: 24
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 200
   restoreHealth: 0
   restoreStamina: 0

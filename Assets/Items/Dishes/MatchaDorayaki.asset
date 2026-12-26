@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: jp_matcha_dorayaki
   itemName: Matcha Dorayaki
   nameTh: "\u0E42\u0E14\u0E23\u0E32\u0E22\u0E32\u0E01\u0E34\u0E44\u0E2A\u0E49\u0E21\u0E31\u0E17\u0E09\u0E30"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ed6131c2a01c6dd4aa8a439a2eecf6bd, type: 3}
   description: Two fluffy pancakes hugging matcha and red bean. A dessert sandwich.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 1160
   restoreHealth: 46
   restoreStamina: 161

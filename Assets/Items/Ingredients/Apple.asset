@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: apple
   itemName: Apple
   nameTh: "\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3ab4b1cb89c4c2c4b967dae46b47e48d, type: 3}
   description: Crisp, sweet and keeps the doctor guessing.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 60
   restoreHealth: 10
   restoreStamina: 18

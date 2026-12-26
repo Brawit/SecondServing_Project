@@ -25,8 +25,6 @@ public class FineDiningInventionPopup : MonoBehaviour
 
     [Header("Look")]
     [SerializeField] private Color goldColor = new Color(1f, 0.835f, 0.29f, 1f);
-    [SerializeField] private Color backdropColor = new Color(0f, 0f, 0f, 0.85f);
-    [SerializeField] private Color panelColor = new Color(0.12f, 0.1f, 0.08f, 0.97f);
     [SerializeField] private Vector2 panelSize = new Vector2(760f, 480f);
     [SerializeField] private float iconSize = 160f;
 

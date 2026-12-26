@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_mussel_basil
   itemName: Stir-fried Mussels with Basil
   nameTh: "\u0E1C\u0E31\u0E14\u0E2B\u0E2D\u0E22\u0E41\u0E21\u0E25\u0E07\u0E20\u0E39\u0E48\u0E42\u0E2B\u0E23\u0E30\u0E1E\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4131d507196aa5346916b0583eeb6557, type: 3}
   description: Mussels, basil and chili tossed in a hot wok. Spicy, briny, wonderful.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 275
   restoreHealth: 26
   restoreStamina: 100

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: orange
   itemName: Orange
   nameTh: "\u0E2A\u0E49\u0E21"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 02e4719a8846fd847ab9b65b0af0d1bc, type: 3}
   description: Juicy and bright. Peeling it in one piece is a skill worth bragging
     about.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 50
   restoreHealth: 8
   restoreStamina: 20

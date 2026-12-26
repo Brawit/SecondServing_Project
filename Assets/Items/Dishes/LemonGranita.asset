@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: it_lemon_granita
   itemName: Lemon Granita
   nameTh: "\u0E40\u0E25\u0E21\u0E2D\u0E19\u0E01\u0E23\u0E32\u0E19\u0E34\u0E15\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4a81db7aada04274f91b6091ecde6920, type: 3}
   description: Shaved lemon ice. Like a cold breeze in a glass.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 120
   restoreHealth: 16
   restoreStamina: 52

@@ -362,6 +362,12 @@ public class GameClock : MonoBehaviour
 
     private void HandleDebugInput()
     {
+        // [เฟส 2 ข้อ 9] เกมที่ Build แล้วไม่มีปุ่ม Debug
+        if (!DebugInput.Enabled)
+        {
+            return;
+        }
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
         {
@@ -392,6 +398,6 @@ public class GameClock : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
         // ใช้ F7 แทน F เดิม เพราะ F เป็นปุ่ม Block ของผู้เล่นแล้ว
-        return keyboard != null && keyboard.f7Key.isPressed;
+        return DebugInput.Enabled && keyboard != null && keyboard.f7Key.isPressed;
     }
 }

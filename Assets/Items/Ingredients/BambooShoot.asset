@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: bamboo_shoot
   itemName: Bamboo Shoot
   nameTh: "\u0E2B\u0E19\u0E48\u0E2D\u0E44\u0E21\u0E49"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 69f6732f1fc06684f9b496cf32c681b0, type: 3}
   description: Grows so fast you can almost hear it. Pick it before it becomes a
     fence.
   itemType: 0
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 35
   restoreHealth: 0
   restoreStamina: 8

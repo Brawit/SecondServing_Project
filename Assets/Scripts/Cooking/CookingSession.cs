@@ -46,9 +46,6 @@ public class CookingSession : MonoBehaviour
     [SerializeField] private PlayerController playerController;
 
     [Header("Messages")]
-    [Tooltip("ทำเสร็จนอกเวลาร้าน ({0} = ชื่อจาน, {1} = คุณภาพ)")]
-    [SerializeField] private string cookedFormat = "Cooked {0} ({1})!";
-
     [Tooltip("วัตถุดิบไม่พอ ({0} = ชื่อจาน)")]
     [SerializeField] private string missingFormat = "Not enough ingredients for {0}.";
 
@@ -280,6 +277,7 @@ public class CookingSession : MonoBehaviour
     {
         results.Add(result);
         current = null;
+        GameSfx.Play(result == DishQuality.Perfect ? "cook_perfect" : result == DishQuality.Good ? "cook_good" : "cook_ok", 0.8f, 0f);
 
         // แถบกระพริบสีตามผล + ชื่อผล
         view.FlashBar(DishQualityUtil.GetColor(result));
@@ -352,7 +350,6 @@ public class CookingSession : MonoBehaviour
         else
         {
             inventory.AddItem(dish, 1, quality);
-            NotificationUI.Post(string.Format(cookedFormat, dish.itemName, DishQualityUtil.Label(quality)));
         }
 
         string destination = toHand ? "hand" : "bag";

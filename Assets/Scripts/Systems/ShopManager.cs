@@ -388,7 +388,7 @@ public class ShopManager : MonoBehaviour
 
     private void HandleDebugInput()
     {
-        if (!enableDebugKeys)
+        if (!enableDebugKeys || !DebugInput.Enabled)
         {
             return;
         }

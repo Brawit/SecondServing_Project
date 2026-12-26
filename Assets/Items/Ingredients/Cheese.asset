@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cheese
   itemName: Cheese
   nameTh: "\u0E0A\u0E35\u0E2A"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e617c9cda0c24b543a15026dc0d79217, type: 3}
   description: Aged with patience. Melts beautifully, smells interesting.
   itemType: 0
   category: 26
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 180
   restoreHealth: 8
   restoreStamina: 23

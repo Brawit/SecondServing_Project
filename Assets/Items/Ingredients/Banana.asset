@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: banana
   itemName: Banana
   nameTh: "\u0E01\u0E25\u0E49\u0E27\u0E22"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fde394d6353229b47b8103664c0089d8, type: 3}
   description: Comes in its own wrapper. Nature's most convenient snack.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 40
   restoreHealth: 10
   restoreStamina: 25

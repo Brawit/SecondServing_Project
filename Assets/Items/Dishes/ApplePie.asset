@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_apple_pie
   itemName: Apple Pie
   nameTh: "\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25\u0E1E\u0E32\u0E22"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 856484e3dc7caf84f9aa684c4f17510b, type: 3}
   description: Sweet apples under a golden crust. Smells like home before it's even
     done.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 580
   restoreHealth: 35
   restoreStamina: 112

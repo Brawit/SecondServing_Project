@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_clam_chowder
   itemName: Clam Chowder
   nameTh: "\u0E04\u0E25\u0E31\u0E21\u0E40\u0E0A\u0E32\u0E40\u0E14\u0E2D\u0E23\u0E4C"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4f6a6d8346e64dd4795db2dad354f1c0, type: 3}
   description: Thick, creamy soup full of clams and potatoes. A warm coat in a bowl.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 610
   restoreHealth: 42
   restoreStamina: 106

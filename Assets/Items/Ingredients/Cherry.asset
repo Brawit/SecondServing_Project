@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cherry
   itemName: Cherry
   nameTh: "\u0E40\u0E0A\u0E2D\u0E23\u0E4C\u0E23\u0E35"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 452dd5372a4558c418e1f4f2fe60d487, type: 3}
   description: Small, sweet and usually in pairs. Watch out for the pit.
   itemType: 0
   category: 3
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 80
   restoreHealth: 6
   restoreStamina: 15

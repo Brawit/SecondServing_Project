@@ -15,12 +15,20 @@ MonoBehaviour:
   itemId: test_bottom
   itemName: Test Pants
   nameTh: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 84d1fb3a5f071be4195e70dbddd46bca, type: 3}
   description: Test item for equipment slots.
   itemType: 4
   category: 0
   source: 0
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
   equipType: 6
+  wearPart: bottom_shorts
+  wearColor: {r: 0.7882, g: 0.6588, b: 0.4706, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 0
   restoreHealth: 0
   restoreStamina: 0

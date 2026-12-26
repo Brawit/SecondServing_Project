@@ -57,13 +57,28 @@ public class MailLetter
 
     public bool IsClaimed(int index) => (claimedMask & (1 << index)) != 0;
 
+    // [26 ธ.ค. ผู้ใช้] อ่านแล้วและรับของแนบหมดแล้ว = ออกจากตู้จดหมาย / ยังรับไม่หมด = ค้างในตู้ และกั้นฉบับถัดไป
+    public bool IsDone => isRead && !HasUnclaimed;
+
+    // โต๊ะเก็บเฉพาะจดหมายสำคัญที่จบที่ตู้แล้ว
+    public bool IsAtDesk => IsDone && IsImportant;
+
+    private bool IsImportant => data == null || (data.keepAtDesk && data.trigger != LetterTrigger.PassOut);
+
     public bool HasUnclaimed
     {
         get
         {
             for (int i = 0; i < AttachmentCount; i++)
             {
-                if (GetAttachment(i) != null && !IsClaimed(i)) return true;
+                LetterAttachment attachment = GetAttachment(i);
+                if (attachment == null || IsClaimed(i)) continue;
+
+                // ข้อมูลของแนบไม่ครบ = ไม่มีทางรับได้ ไม่นับ (ไม่งั้นจดหมายค้างในตู้ตลอดไป)
+                bool isValid = attachment.kind == LetterAttachmentKind.Recipe ? attachment.recipe != null
+                    : attachment.kind == LetterAttachmentKind.Item ? attachment.item != null
+                    : attachment.money > 0;
+                if (isValid) return true;
             }
             return false;
         }
@@ -74,7 +89,7 @@ public class MailLetter
 // - ทุกเช้า (OnDayStarted): ส่งจดหมายที่รอส่ง (QueueLetter) + จดหมายสูตรจากเชฟทุกฉบับที่ถึงเกณฑ์ เข้าตู้ (ไม่จำกัดจำนวน)
 //   จดหมายเชฟ = ยังไม่เคยได้ + ยังไม่รู้สูตร + เลเวลร้านและชื่อเสียงถึงเกณฑ์ (คำนวณใหม่ทุกเช้า)
 // - สลบ (OnPassedOut) = สุ่มจดหมาย PassOut 1 ฉบับ รอส่งเช้าถัดไป
-// - เปิดอ่าน = อ่านแล้ว / ของแนบต้องกดรับเอง (สูตร = เรียนรู้, ไอเทม = เข้ากระเป๋า) กระเป๋าเต็ม = ยังรับไม่ได้ เก็บไว้รับทีหลังที่โต๊ะ
+// - เปิดอ่าน = อ่านแล้ว / ของแนบต้องกดรับเอง (สูตร = เรียนรู้, ไอเทม = เข้ากระเป๋า) กระเป๋าเต็ม = จดหมายค้างในตู้จนกว่าจะรับหมด
 // - เซฟใน SaveData v7: จดหมายที่ได้, วันที่ได้, อ่านแล้ว, ของที่รับแล้ว, จดหมายที่รอส่ง
 // ทำงานหลัง SaveManager (-100 คืนจดหมายจากเซฟ) และก่อน GameClock (0 เริ่มวันแรกใน Start) เพื่อไม่พลาดเช้าวันแรก
 [DefaultExecutionOrder(-50)]
@@ -102,11 +117,6 @@ public class MailSystem : MonoBehaviour
     [Tooltip("[16 ธ.ค.] แจ้งเตือนตอนเช้า/ตอนเข้าเกม เมื่อไม่มีจดหมายใหม่ แต่ยังมีฉบับที่ไม่ได้อ่าน ({0} = จำนวนฉบับ) เว้นว่าง = ไม่แจ้ง")]
     [SerializeField] private string unreadReminderFormat = "Unread letters in your mailbox: {0}";
 
-    [Tooltip("รับไอเทมสำเร็จ ({0} = จำนวน, {1} = ชื่อ)")]
-    [SerializeField] private string itemClaimedFormat = "Got {1} x{0}!";
-
-    [Tooltip("กระเป๋าเต็ม ({0} = จำนวน, {1} = ชื่อ)")]
-    [SerializeField] private string bagFullFormat = "Your bag can't hold {1} x{0}. It stays in the letter for now.";
 
     [Tooltip("[2.6] รับเงินจากจดหมาย ({0} = จำนวนเงิน)")]
     [SerializeField] private string moneyClaimedFormat = "Got {0}!";
@@ -124,6 +134,7 @@ public class MailSystem : MonoBehaviour
 
     public IReadOnlyList<MailLetter> Letters => letters;
 
+    // จดหมายที่ยังอยู่ในตู้ (ยังไม่อ่าน หรือยังรับของไม่หมด)
     public int UnreadCount
     {
         get
@@ -131,7 +142,7 @@ public class MailSystem : MonoBehaviour
             int count = 0;
             foreach (MailLetter letter in letters)
             {
-                if (!letter.isRead) count++;
+                if (!letter.IsDone) count++;
             }
             return count;
         }
@@ -245,6 +256,7 @@ public class MailSystem : MonoBehaviour
     private void HandleDayStarted(int day)
     {
         int delivered = DeliverPending();
+        delivered += DeliverFirstMorningLetters();
         delivered += DeliverChefLetters(true);
         Announce(delivered);
 
@@ -253,6 +265,21 @@ public class MailSystem : MonoBehaviour
         {
             NotificationUI.Post(string.Format(unreadReminderFormat, UnreadCount));
         }
+    }
+
+    // [เฟส 2 ข้อ 6] จดหมายต้อนรับ (แนบเครื่องมือ): ส่งครั้งเดียว ฉบับที่เคยได้แล้วไม่ส่งซ้ำ
+    private int DeliverFirstMorningLetters()
+    {
+        int count = 0;
+        foreach (LetterData data in letterLibrary)
+        {
+            if (data == null || data.trigger != LetterTrigger.FirstMorning) continue;
+            if (letters.Exists(letter => letter.data == data)) continue;
+            letters.Add(new MailLetter { data = data, dayReceived = CurrentDay });
+            Debug.Log($"MailSystem: Letter '{data.letterId}' from {data.senderName} arrived (day {CurrentDay}).");
+            count++;
+        }
+        return count;
     }
 
     private int DeliverPending()
@@ -343,11 +370,12 @@ public class MailSystem : MonoBehaviour
     }
 
     // ฉบับยังไม่อ่านที่เก่าสุด (ตู้จดหมายหยิบฉบับนี้) ไม่มี = null
+    // ฉบับเก่าสุดที่ยังอยู่ในตู้ (ฉบับที่รับของไม่หมดจึงมาก่อนฉบับใหม่เสมอ)
     public MailLetter NextUnread()
     {
         foreach (MailLetter letter in letters)
         {
-            if (!letter.isRead) return letter;
+            if (!letter.IsDone) return letter;
         }
         return null;
     }
@@ -396,12 +424,13 @@ public class MailSystem : MonoBehaviour
             case LetterAttachmentKind.Item:
                 if (attachment.item == null || inventory == null) return false;
                 int amount = Mathf.Max(1, attachment.amount);
-                if (!inventory.AddItem(attachment.item, amount))
+                // กระเป๋าเต็ม = Inventory แจ้งเตือนเอง ของอยู่ในจดหมายต่อ
+                if (!inventory.AddItem(attachment.item, amount, DishQuality.Good, true, inventory.GetCount(attachment.item) == 0)) return false;
+                // [เฟส 2 ข้อ 6] เครื่องมือไปอยู่ช่องว่างของ Hotbar เลย พร้อมใช้
+                if (attachment.item.itemType == ItemType.Tool && inventory.TryGetComponent(out Hotbar hotbar))
                 {
-                    NotificationUI.Post(string.Format(bagFullFormat, amount, attachment.item.itemName));
-                    return false;
+                    hotbar.AddPickedUp(attachment.item);
                 }
-                NotificationUI.Post(string.Format(itemClaimedFormat, amount, attachment.item.itemName));
                 break;
 
             case LetterAttachmentKind.Money:
@@ -423,6 +452,32 @@ public class MailSystem : MonoBehaviour
         letter.isRead = true;
         OnMailChanged?.Invoke();
         return true;
+    }
+
+    // กระเป๋ารับของแนบชิ้นนี้ได้ไหม / ไม่มีของชนิดนี้เลย = รับได้เสมอ (ของแนบมากกว่าเพดานจะได้ไม่ค้างในตู้ตลอดไป)
+    private bool HasRoomFor(LetterAttachment attachment)
+    {
+        return inventory != null && (inventory.GetCount(attachment.item) == 0 || inventory.GetSpaceFor(attachment.item) >= Mathf.Max(1, attachment.amount));
+    }
+
+    // ยังมีของแนบที่กดรับได้ตอนนี้ไหม (กระเป๋าเต็ม = ไม่นับ ผู้เล่นจะได้ปิดจดหมายไปจัดของก่อนได้)
+    public bool HasClaimable(MailLetter letter)
+    {
+        if (letter == null) return false;
+        for (int i = 0; i < letter.AttachmentCount; i++)
+        {
+            LetterAttachment attachment = letter.GetAttachment(i);
+            if (attachment == null || letter.IsClaimed(i)) continue;
+
+            switch (attachment.kind)
+            {
+                case LetterAttachmentKind.Recipe when attachment.recipe != null && recipeBook != null:
+                case LetterAttachmentKind.Item when attachment.item != null && HasRoomFor(attachment):
+                case LetterAttachmentKind.Money when attachment.money > 0 && PlayerWallet.Instance != null:
+                    return true;
+            }
+        }
+        return false;
     }
 
     // ---------- เซฟ / โหลด ----------

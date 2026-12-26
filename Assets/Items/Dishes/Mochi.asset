@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: jp_mochi
   itemName: Mochi
   nameTh: "\u0E42\u0E21\u0E08\u0E34"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: af58bb6363b349145bec10edfbd8c555, type: 3}
   description: Soft, chewy rice cake with sweet bean inside. Chew slowly.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 280
   restoreHealth: 23
   restoreStamina: 90

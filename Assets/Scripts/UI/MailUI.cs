@@ -6,9 +6,9 @@ using UnityEngine.UI;
 
 // [2.5c] หน้าต่างจดหมาย (แบบ Stardew) ใช้ 2 โหมด
 // - Mailbox (ตู้จดหมาย): หยิบฉบับยังไม่อ่านที่เก่าสุดมาอ่านทีละฉบับ ไม่มีรายการ / ปิดแล้วกด E ที่ตู้อีกครั้ง = ฉบับถัดไป
-// - Archive (โต๊ะคอมในห้องนอน): รายการจดหมายทั้งหมด (ใหม่สุดบน) อ่านซ้ำได้ตลอด รับของที่ยังไม่ได้รับได้
+// - Archive (โต๊ะคอมในห้องนอน): รายการจดหมายสำคัญที่อ่านจากตู้แล้ว (ใหม่สุดบน) อ่านซ้ำได้ตลอด รับของที่ยังไม่ได้รับได้
 // เนื้อจดหมาย: จาก (ผู้ส่ง · บรรทัดรอง), วันที่ได้, เนื้อความ (เลื่อนได้), คำลงท้าย, ช่องของแนบด้านล่างตรงกลาง (คลิก = รับ)
-// Esc หรือปุ่ม Close = ปิด
+// Esc หรือปุ่ม Close = ปิด / [26 ธ.ค. ผู้ใช้] โหมด Mailbox: ต้องรับของแนบให้หมดก่อนถึงปิดได้ / กระเป๋าเต็ม = ปิดได้ จดหมายค้างในตู้ ต้องรับให้หมดก่อนถึงจะได้ฉบับถัดไป
 // ระหว่างเปิดหน้าต่าง: นาฬิกาหยุด เดินไม่ได้ เปิดกระเป๋าไม่ได้ ใช้ Hotbar ไม่ได้ (เหมือนหน้าต่างเลือกเมนู)
 // หมายเหตุ: วางสคริปต์นี้บนวัตถุที่เปิดอยู่ตลอด (ไม่ใช่ตัวหน้าต่างที่ถูกซ่อน)
 // สร้างและผูกอัตโนมัติได้จาก Tools > Second Serving > Build Mail System
@@ -87,6 +87,12 @@ public class MailUI : MonoBehaviour
     [Tooltip("{0} = จำนวนฉบับที่ยังเหลือในตู้")]
     [SerializeField] private string mailboxMoreHint = "{0} more in the mailbox · Click a gift to take it · Esc to close";
     [SerializeField] private string mailboxLastHint = "Click a gift to take it · Esc to close";
+    [Tooltip("ยังมีของแนบที่ต้องรับก่อนปิด")]
+    [SerializeField] private string claimFirstHint = "Click every gift to take it before closing";
+    [Tooltip("กระเป๋าเต็ม รับของไม่หมด (คำแนะนำในหน้าจดหมาย / แจ้งเตือนตอนปิด)")]
+    [SerializeField] private string heldHint = "Your bag is full. Make room, then open this letter again.";
+    [SerializeField] private string heldMessage = "The rest stays in the mailbox. Make room in your bag first.";
+    [SerializeField] private string claimFirstMessage = "Take everything from the letter first.";
     [SerializeField] private string archiveHint = "Click a letter to read · Click a gift to take it · Esc to close";
 
     [Tooltip("{0} = ผู้ส่ง, {1} = บรรทัดรอง")]
@@ -130,7 +136,7 @@ public class MailUI : MonoBehaviour
 
         if (itemTemplate != null) itemTemplate.gameObject.SetActive(false);
         if (attachmentTemplate != null) attachmentTemplate.gameObject.SetActive(false);
-        if (closeButton != null) closeButton.onClick.AddListener(Close);
+        if (closeButton != null) closeButton.onClick.AddListener(TryClose);
     }
 
     private void Start()
@@ -196,7 +202,7 @@ public class MailUI : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
-            Close();
+            TryClose();
             return;
         }
 
@@ -221,14 +227,14 @@ public class MailUI : MonoBehaviour
         return OpenInMode(Mode.Mailbox, next);
     }
 
-    // โต๊ะ: เปิดกล่องจดหมายทั้งหมด (ไม่มีจดหมาย = ขึ้นข้อความว่าง)
+    // โต๊ะ: เปิดกล่องจดหมายที่เก็บไว้ (ไม่มีจดหมาย = ขึ้นข้อความว่าง) ฉบับที่ยังอยู่ในตู้ไม่ขึ้นที่นี่
     public bool OpenArchive()
     {
         MailSystem mail = MailSystem.Instance;
         MailLetter first = null;
-        if (mail != null && mail.Letters.Count > 0)
+        for (int i = mail != null ? mail.Letters.Count - 1 : -1; i >= 0 && first == null; i--)
         {
-            first = mail.Letters[mail.Letters.Count - 1];
+            if (mail.Letters[i].IsAtDesk) first = mail.Letters[i];
         }
         return OpenInMode(Mode.Archive, first);
     }
@@ -265,6 +271,29 @@ public class MailUI : MonoBehaviour
         return true;
     }
 
+    // ผู้เล่นขอปิด (ปุ่ม Close / Esc)
+    private void TryClose()
+    {
+        if (MustClaimFirst())
+        {
+            NotificationUI.Post(claimFirstMessage);
+            return;
+        }
+        if (IsHeldInMailbox()) NotificationUI.Post(heldMessage, 5f);
+        Close();
+    }
+
+    // ยังรับของไม่หมดเพราะกระเป๋าเต็ม
+    private bool IsHeldInMailbox()
+    {
+        return CurrentMode == Mode.Mailbox && selected != null && selected.HasUnclaimed && !MustClaimFirst();
+    }
+
+    private bool MustClaimFirst()
+    {
+        return CurrentMode == Mode.Mailbox && MailSystem.Instance != null && MailSystem.Instance.HasClaimable(selected);
+    }
+
     public void Close()
     {
         if (!IsOpen)
@@ -295,6 +324,7 @@ public class MailUI : MonoBehaviour
     {
         if (windowRoot != null)
         {
+            if (visible && !windowRoot.activeSelf) GameSfx.Play("letter");
             windowRoot.SetActive(visible);
         }
     }
@@ -364,6 +394,7 @@ public class MailUI : MonoBehaviour
         {
             for (int i = mail.Letters.Count - 1; i >= 0; i--)
             {
+                if (CurrentMode == Mode.Archive && !mail.Letters[i].IsAtDesk) continue;
                 ordered.Add(mail.Letters[i]); // ใหม่สุดอยู่บน
             }
         }
@@ -412,9 +443,11 @@ public class MailUI : MonoBehaviour
             else
             {
                 int remaining = mail != null ? mail.UnreadCount : 0;
-                hintText.text = remaining > 0 ? string.Format(mailboxMoreHint, remaining) : mailboxLastHint;
+                hintText.text = MustClaimFirst() ? claimFirstHint : IsHeldInMailbox() ? heldHint : remaining > 0 ? string.Format(mailboxMoreHint, remaining) : mailboxLastHint;
             }
         }
+
+        if (closeButton != null) closeButton.interactable = !MustClaimFirst();
 
         ShowLetter(selected);
     }

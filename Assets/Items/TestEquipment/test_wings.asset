@@ -15,12 +15,20 @@ MonoBehaviour:
   itemId: test_wings
   itemName: Test Wings
   nameTh: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8d308e920ecb0544fba875891899187c, type: 3}
   description: Test item for equipment slots.
   itemType: 4
   category: 0
   source: 0
+  originType: 0
+  seasons: 15
+  inStore: 0
+  earlyGame: 0
   equipType: 7
+  wearPart: back_backpack
+  wearColor: {r: 0.8157, g: 0.5412, b: 0.2431, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 0
   restoreHealth: 0
   restoreStamina: 0

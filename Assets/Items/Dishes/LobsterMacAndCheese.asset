@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_us_lobster_mac
   itemName: Lobster Mac and Cheese
   nameTh: "\u0E41\u0E21\u0E04\u0E41\u0E2D\u0E19\u0E14\u0E4C\u0E0A\u0E35\u0E2A\u0E01\u0E38\u0E49\u0E07\u0E21\u0E31\u0E07\u0E01\u0E23"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9b82561df519bf24c9ca3dd438b4916b, type: 3}
   description: Mac and cheese with lobster and butter. Comfort food that got a raise.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 4475
   restoreHealth: 79
   restoreStamina: 208

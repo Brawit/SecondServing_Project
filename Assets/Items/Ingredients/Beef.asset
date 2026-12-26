@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: beef
   itemName: Beef
   nameTh: "\u0E40\u0E19\u0E37\u0E49\u0E2D\u0E27\u0E31\u0E27"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 53e7bd2aee9adb74ea8640bec29d0b45, type: 3}
   description: Hearty and full-flavored. Cook it with respect and a hot pan.
   itemType: 0
   category: 7
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 150
   restoreHealth: 20
   restoreStamina: 37

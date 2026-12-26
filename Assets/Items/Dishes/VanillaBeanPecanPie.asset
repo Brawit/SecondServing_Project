@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_us_pecan_pie
   itemName: Vanilla Bean Pecan Pie
   nameTh: "\u0E1E\u0E35\u0E41\u0E04\u0E19\u0E1E\u0E32\u0E22\u0E27\u0E32\u0E19\u0E34\u0E25\u0E25\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d3abc75bab619544d8aaa6178be66f86, type: 3}
   description: Pecan pie with real vanilla bean. Grandma's recipe, dressed for a
     gala.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 4320
   restoreHealth: 51
   restoreStamina: 192

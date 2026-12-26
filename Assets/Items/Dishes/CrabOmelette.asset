@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: th_crab_omelette
   itemName: Crab Omelette
   nameTh: "\u0E44\u0E02\u0E48\u0E40\u0E08\u0E35\u0E22\u0E27\u0E1B\u0E39"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e00830d85d8c27d47ac72cef2f44b70a, type: 3}
   description: A golden, puffy omelette stuffed with crab. Worth the queue.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 580
   restoreHealth: 52
   restoreStamina: 121

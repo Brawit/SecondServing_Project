@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: jp_unadon
   itemName: Unadon
   nameTh: "\u0E02\u0E49\u0E32\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E1B\u0E25\u0E32\u0E44\u0E2B\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 02834bbdca7d90f4cb4d602c828ed5b3, type: 3}
   description: Glazed grilled eel over rice. Strength for hot summer days.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 370
   restoreHealth: 44
   restoreStamina: 112

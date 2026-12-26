@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: chili
   itemName: Chili
   nameTh: "\u0E1E\u0E23\u0E34\u0E01"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ed2532d7d6e35b147820570be2b6d53a, type: 3}
   description: Small but loud. Handle with care, and never rub your eyes afterward.
   itemType: 0
   category: 22
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 30
   restoreHealth: 0
   restoreStamina: 20

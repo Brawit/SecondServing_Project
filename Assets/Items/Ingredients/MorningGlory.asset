@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: morning_glory
   itemName: Morning Glory
   nameTh: "\u0E1C\u0E31\u0E01\u0E1A\u0E38\u0E49\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c0589cc1e638ae0499bf4ab44d46c811, type: 3}
   description: Grows by the water and cooks in seconds. Flash-fry it over big flames.
   itemType: 0
   category: 2
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 20
   restoreHealth: 4
   restoreStamina: 10

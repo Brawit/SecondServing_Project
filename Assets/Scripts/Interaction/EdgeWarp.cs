@@ -56,10 +56,25 @@ public class EdgeWarp : MonoBehaviour
             Debug.LogWarning($"EdgeWarp '{name}': Collider2D should have Is Trigger ticked.", this);
         }
 
+        // [เฟส 2 ข้อ 9] ทางปิด = มีตัวกันจริง (ขอบแผนที่ตรงปากทางไม่มีกำแพง ไม่กันจะเดินหลุดออกนอกแผนที่)
+        if (isLocked && trigger is BoxCollider2D box)
+        {
+            AddLockedBlocker(box);
+        }
+
         if (!isLocked && destination == null)
         {
             Debug.LogWarning($"EdgeWarp '{name}': Destination is not assigned.", this);
         }
+    }
+
+    // ตัวกันบางกว่าแถบวาร์ปครึ่งหนึ่ง ผู้เล่นแตะแถบก่อน (ขึ้นข้อความ) แล้วค่อยชนตัวกัน
+    private void AddLockedBlocker(BoxCollider2D box)
+    {
+        BoxCollider2D blocker = gameObject.AddComponent<BoxCollider2D>();
+        blocker.isTrigger = false;
+        blocker.offset = box.offset;
+        blocker.size = box.size.x < box.size.y ? new Vector2(box.size.x * 0.5f, box.size.y) : new Vector2(box.size.x, box.size.y * 0.5f);
     }
 
     private void OnDisable()

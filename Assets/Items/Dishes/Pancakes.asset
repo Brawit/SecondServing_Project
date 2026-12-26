@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_pancakes
   itemName: Pancakes
   nameTh: "\u0E41\u0E1E\u0E19\u0E40\u0E04\u0E49\u0E01"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 64488bca56b0f5d40bf17927355db301, type: 3}
   description: A fluffy stack with maple syrup. Weekend mornings, any day of the
     week.
   itemType: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 720
   restoreHealth: 28
   restoreStamina: 100

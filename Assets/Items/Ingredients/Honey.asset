@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: honey
   itemName: Honey
   nameTh: "\u0E19\u0E49\u0E33\u0E1C\u0E36\u0E49\u0E07"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 30e05c5d13086894d8fdd5fc0c643bee, type: 3}
   description: Liquid gold from very busy bees. Say thank you to them.
   itemType: 0
   category: 11
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 100
   restoreHealth: 10
   restoreStamina: 27

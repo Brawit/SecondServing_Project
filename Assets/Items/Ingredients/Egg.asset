@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: egg
   itemName: Egg
   nameTh: "\u0E44\u0E02\u0E48\u0E44\u0E01\u0E48"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 616934b6d7d2cbc47b1521fffa34eea9, type: 3}
   description: Fresh from the coop. Handle gently, it's had a big morning.
   itemType: 0
   category: 20
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 40
   restoreHealth: 5
   restoreStamina: 10

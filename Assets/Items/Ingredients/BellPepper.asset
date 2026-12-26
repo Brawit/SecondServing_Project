@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: bell_pepper
   itemName: Bell Pepper
   nameTh: "\u0E1E\u0E23\u0E34\u0E01\u0E2B\u0E27\u0E32\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cbc1d0d0485ae694d9c0bb8884b8cfe0, type: 3}
   description: All the color of a chili with none of the attitude.
   itemType: 0
   category: 2
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 60
   restoreHealth: 3
   restoreStamina: 12

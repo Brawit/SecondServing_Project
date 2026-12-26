@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: salmon
   itemName: Salmon
   nameTh: "\u0E1B\u0E25\u0E32\u0E41\u0E0B\u0E25\u0E21\u0E2D\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b3a7f7314c9e66f48bd2e5be4c9846f3, type: 3}
   description: Rich, pink and a strong swimmer. It swam upstream to be here.
   itemType: 0
   category: 18
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 100
   restoreHealth: 23
   restoreStamina: 43

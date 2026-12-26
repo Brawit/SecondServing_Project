@@ -227,7 +227,8 @@ public class ShopUI : MonoBehaviour
                 : string.Format(boughtSingleFormat, entry.DisplayName);
             // ได้น้อยกว่าที่ขอ = บอกเหตุผล (ไม่หักเงินส่วนที่ไม่ได้)
             if (bought < amount && !string.IsNullOrEmpty(limitNote)) text += string.Format(limitFormat, limitNote);
-            NotificationUI.Post(text);
+            // ซื้อของได้ครบ = กล่องได้ของแจ้งให้แล้ว
+            if (entry.kind != ShopEntryKind.Item || bought < amount) NotificationUI.Post(text);
 
             // อัปเกรดกระเป๋าแล้ว แถวขั้นถัดไปต้องเปลี่ยน
             if (entry.kind == ShopEntryKind.BagUpgrade) BuildRows();

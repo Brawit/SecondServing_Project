@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: morel
   itemName: Morel
   nameTh: "\u0E40\u0E2B\u0E47\u0E14\u0E21\u0E2D\u0E40\u0E23\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0036334dc3a973a449add823de87cdca, type: 3}
   description: A rare honeycomb mushroom. Finding one makes your whole week.
   itemType: 0
   category: 17
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 150
   restoreHealth: 10
   restoreStamina: 25

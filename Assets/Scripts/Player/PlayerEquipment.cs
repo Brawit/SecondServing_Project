@@ -214,7 +214,7 @@ public class PlayerEquipment : MonoBehaviour
 
         if (old != null)
         {
-            inventory.AddItem(old, 1);
+            inventory.AddItem(old, 1, DishQuality.Good, false); // ของที่ใส่อยู่เดิม ไม่ใช่ของได้ใหม่
         }
 
         slots[index] = item;
@@ -244,7 +244,7 @@ public class PlayerEquipment : MonoBehaviour
             return false;
         }
 
-        inventory.AddItem(item, 1);
+        inventory.AddItem(item, 1, DishQuality.Good, false);
         slots[index] = null;
         Debug.Log($"PlayerEquipment: Unequipped {item.itemName} from {slot}.");
 
@@ -305,7 +305,7 @@ public class PlayerEquipment : MonoBehaviour
                 Debug.LogWarning($"PlayerEquipment: {item.itemName} can no longer go in {(EquipSlot)i}. Returned to bag.");
                 if (inventory != null)
                 {
-                    inventory.AddItem(item, 1);
+                    inventory.AddItem(item, 1, DishQuality.Good, false);
                 }
                 item = null;
             }
@@ -366,7 +366,7 @@ public class PlayerEquipment : MonoBehaviour
             }
 
             int amount = item.equipType == EquipType.Ring ? 2 : 1;
-            if (inventory.AddItem(item, amount))
+            if (inventory.AddItem(item, amount, DishQuality.Good, false))
             {
                 given++;
             }

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_mx_duck_mole
   itemName: Duck Mole Negro
   nameTh: "\u0E40\u0E1B\u0E47\u0E14\u0E0B\u0E2D\u0E2A\u0E42\u0E21\u0E40\u0E25\u0E48\u0E40\u0E19\u0E42\u0E01\u0E23"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1a16c21179cd2f64fbd709b3e3d13377, type: 3}
   description: Duck in a dark mole of chili, chocolate and dates. Worth every hour.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 2595
   restoreHealth: 73
   restoreStamina: 212

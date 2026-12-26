@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: fd_cn_truffle_xlb
   itemName: Truffle Crab Xiao Long Bao
   nameTh: "\u0E40\u0E2A\u0E35\u0E48\u0E22\u0E27\u0E2B\u0E25\u0E07\u0E40\u0E1B\u0E32\u0E1B\u0E39\u0E17\u0E23\u0E31\u0E1F\u0E40\u0E1F\u0E34\u0E25"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e5f72ec167cdde949aebbeaf0071d0f9, type: 3}
   description: Soup dumplings with crab and truffle. Small enough to hide a fortune.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 4650
   restoreHealth: 100
   restoreStamina: 250

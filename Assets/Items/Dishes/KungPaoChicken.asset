@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: cn_kung_pao
   itemName: Kung Pao Chicken
   nameTh: "\u0E44\u0E01\u0E48\u0E1C\u0E31\u0E14\u0E01\u0E07\u0E40\u0E1B\u0E48\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 73402a32d4724ff44bd9effc13102179, type: 3}
   description: Spicy, nutty, a little sweet. Chili and peanuts in perfect agreement.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 430
   restoreHealth: 31
   restoreStamina: 117

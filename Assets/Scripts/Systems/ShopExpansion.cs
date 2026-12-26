@@ -11,7 +11,7 @@ using UnityEngine.Tilemaps;
 //   ของติดผนังบนเลื่อนขึ้นตามผนังของคอลัมน์ที่มันอยู่ (ค่าเลื่อนคิดไว้แล้วตอนกด Setup Shop Expansion)
 //   ประตูหน้าในร้านเลื่อนไปกลางผนังล่างของห้องใหม่ (Lv3–4) ประตูด้านนอกบ้านไม่เปลี่ยน
 // - ห้องนอน: ขั้น 1 9 x 8 / ขั้น 2 12 x 9 / ขั้น 3 15 x 10 โตไปทางซ้ายและด้านล่าง ประตูหลังเลื่อนตามผนังซ้าย
-// - บ้านด้านนอกไม่ขยายแล้ว (ผู้ใช้ 20 ธ.ค. ค่ำ: เปลี่ยนแค่หน้าตา = งาน 4) → Setup ตั้งความกว้างปีกใหม่เป็น 0 ทุกเลเวล (โค้ดปีกยังอยู่ รอแก้ในงาน 4)
+// - บ้านด้านนอกไม่ขยาย เปลี่ยนแค่ภาพตามเลเวลร้าน (เฟส 2 ข้อ 4 ผู้ใช้เลือกแบบ ค: ตามห้องข้างใน + โคมของ Lanternrest)
 // - ของรางวัล (เข้ากระเป๋าแท็บ Furniture ให้ผู้เล่นวางเอง): ร้าน Lv2 Dining Table Set / Lv3 Fine Wood Table / Lv4 Linen Table
 //   ห้องนอนขั้น 3 = Double Bed (เตียงเดิมยังอยู่ ผู้เล่นสลับเอง)
 // วิธีทำ: เก็บผังห้องทุกเลเวลไว้ใน RoomLayoutSet แล้วทา tile ทั้งกรอบตอนเล่น
@@ -67,29 +67,17 @@ public class ShopExpansion : MonoBehaviour
     [SerializeField] private int[] bedroomWallShiftX = { 0, -3, -6 };
 
     [Header("Outside")]
-    [Tooltip("ภาพปีกใหม่ข้างร้าน (ลูกของอาคารร้าน)")]
-    [SerializeField] private SpriteRenderer wingRenderer;
+    [Tooltip("ภาพตัวร้านด้านนอก (Building_Restaurant_1)")]
+    [SerializeField] private SpriteRenderer buildingRenderer;
 
-    [Tooltip("ตัวกันทางของปีกใหม่")]
-    [SerializeField] private BoxCollider2D wingCollider;
+    [Tooltip("ภาพปีกห้องนอนด้านนอก (Building_RestaurantAnnex) เปลี่ยนตามเลเวลร้าน ให้หลังคาเข้าชุดกัน")]
+    [SerializeField] private SpriteRenderer annexRenderer;
 
-    [Tooltip("ภาพปีกใหม่แต่ละเลเวล (index 0 = เลเวล 1 ไม่มีปีก)")]
-    [SerializeField] private Sprite[] wingSprites = new Sprite[4];
+    [Tooltip("ภาพตัวร้านแต่ละเลเวล (index 0 = เลเวล 1)")]
+    [SerializeField] private Sprite[] buildingSprites = new Sprite[0];
 
-    [Tooltip("ความกว้างปีกใหม่ (ช่อง) แต่ละเลเวล (index 0 = เลเวล 1)")]
-    [SerializeField] private int[] wingWidths = { 0, 0, 0, 0 };
-
-    [Tooltip("ขอบซ้ายของปีกใหม่ = ขอบขวาของตัวร้าน (ตำแหน่ง x ในโลก)")]
-    [SerializeField] private float wingLeftX = 154f;
-
-    [Tooltip("ความสูงตัวกันทางของปีก (ช่อง)")]
-    [Min(1f)] [SerializeField] private float wingColliderHeight = 3f;
-
-    [Tooltip("ของทางขวาของร้านที่เลื่อนตามปีกใหม่ (ปีกห้องนอน ประตูหลังด้านนอก จุดโผล่)")]
-    [SerializeField] private Transform[] outsideRightParts = new Transform[0];
-
-    [Tooltip("ตำแหน่งเดิมของของทางขวา (ตอนเลเวล 1) ลำดับเดียวกับด้านบน")]
-    [SerializeField] private Vector2[] outsideRightBase = new Vector2[0];
+    [Tooltip("ภาพปีกห้องนอนแต่ละเลเวลร้าน (index 0 = เลเวล 1)")]
+    [SerializeField] private Sprite[] annexSprites = new Sprite[0];
 
     [Header("Rewards")]
     [Tooltip("รหัสไอเทมเฟอร์นิเจอร์ที่ได้ตอนร้านขึ้นเลเวล (index 0 = เลเวล 1 ว่าง)")]
@@ -234,34 +222,21 @@ public class ShopExpansion : MonoBehaviour
         appliedShopLevel = level;
         AfterRoomChange();
 
-        if (verboseLog) Debug.Log($"ShopExpansion: Shop room set to level {level} (front door offset {doorOffset}, outside wing {GetEntry(wingWidths, level)} tile(s)).");
+        if (verboseLog) Debug.Log($"ShopExpansion: Shop room set to level {level} (front door offset {doorOffset}, outside look level {level}).");
     }
 
-    // บ้านด้านนอก: ปีกใหม่ข้างร้าน + เลื่อนปีกห้องนอนและประตูหลังไปทางขวา
+    // [เฟส 2 ข้อ 4] บ้านด้านนอก: เปลี่ยนแค่ภาพ ขนาด ตัวกันทาง และประตูอยู่ที่เดิมทุกเลเวล
     private void ApplyOutside(int level)
     {
-        int width = Mathf.Max(0, GetEntry(wingWidths, level));
-        Sprite sprite = level - 1 >= 0 && level - 1 < wingSprites.Length ? wingSprites[level - 1] : null;
+        SetOutsideSprite(buildingRenderer, buildingSprites, level);
+        SetOutsideSprite(annexRenderer, annexSprites, level);
+    }
 
-        if (wingRenderer != null)
-        {
-            wingRenderer.sprite = sprite;
-            wingRenderer.enabled = width > 0 && sprite != null;
-            Transform wing = wingRenderer.transform;
-            wing.position = new Vector3(wingLeftX + width * 0.5f, wing.position.y, wing.position.z);
-        }
-        if (wingCollider != null)
-        {
-            wingCollider.enabled = width > 0;
-            wingCollider.size = new Vector2(Mathf.Max(0.1f, width), wingColliderHeight);
-            wingCollider.offset = new Vector2(0f, wingColliderHeight * 0.5f);
-        }
-
-        for (int i = 0; i < outsideRightParts.Length; i++)
-        {
-            if (outsideRightParts[i] == null || i >= outsideRightBase.Length) continue;
-            SetXY(outsideRightParts[i], outsideRightBase[i] + new Vector2(width, 0f));
-        }
+    private static void SetOutsideSprite(SpriteRenderer target, Sprite[] sprites, int level)
+    {
+        if (target == null || sprites == null || sprites.Length == 0) return;
+        Sprite sprite = sprites[Mathf.Clamp(level - 1, 0, sprites.Length - 1)];
+        if (sprite != null) target.sprite = sprite;
     }
 
     // บรรทัดเพิ่มในหน้าต่างร้านขึ้นเลเวล (ConstructionManager เรียก)

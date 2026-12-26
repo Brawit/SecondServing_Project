@@ -57,11 +57,18 @@ public class CozyFontApplier : MonoBehaviour
         {
             if (CozyTheme.UsesOriginalFont(text))
             {
-                text.font = cozyFont;
+                ApplyFont(text);
                 changed++;
             }
         }
         Debug.Log($"CozyFontApplier: Switched {changed} texts to {cozyFont.name}.");
+    }
+
+    // [เฟส 2 ข้อ 10] Nunito ไม่มีตัว … → ตัดข้อความแทน ไม่งั้น Console เตือนทุกครั้ง
+    private void ApplyFont(TMP_Text text)
+    {
+        if (text.overflowMode == TextOverflowModes.Ellipsis) text.overflowMode = TextOverflowModes.Truncate;
+        text.font = cozyFont;
     }
 
     // ตัวหนังสือเปลี่ยน (รวมตัวที่เพิ่งสร้าง) = จดไว้ เปลี่ยนฟอนต์ใน LateUpdate (ไม่เปลี่ยนกลางการวาด)
@@ -87,7 +94,7 @@ public class CozyFontApplier : MonoBehaviour
         {
             if (text != null && CozyTheme.UsesOriginalFont(text))
             {
-                text.font = cozyFont;
+                ApplyFont(text);
             }
         }
     }

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: us_lemonade
   itemName: Lemonade
   nameTh: "\u0E40\u0E25\u0E21\u0E2D\u0E19\u0E40\u0E19\u0E14"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fbda33697b571a649ad9f8b647b44d7c, type: 3}
   description: Sour, sweet and ice-cold. The taste of a summer stand.
   itemType: 1
   category: 0
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 0
   earlyGame: 0
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 110
   restoreHealth: 5
   restoreStamina: 42

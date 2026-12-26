@@ -554,6 +554,7 @@ public class InventoryUI : MonoBehaviour
             playerController.SetCanMove(false);
         }
 
+        GameSfx.Play("bag", 0.7f);
         Debug.Log("Inventory opened.");
     }
 
@@ -577,6 +578,7 @@ public class InventoryUI : MonoBehaviour
             playerController.SetCanMove(true);
         }
 
+        GameSfx.Play("bag", 0.45f);
         Debug.Log("Inventory closed.");
     }
 
@@ -722,15 +724,7 @@ public class InventoryUI : MonoBehaviour
         UpdateBagLevelText();
         UpdateEquipmentPanel();
 
-        int shown;
-        if (CurrentTab == BagTab.Crafting)
-        {
-            shown = DrawCrafting();
-        }
-        else
-        {
-            shown = DrawItems();
-        }
+        DrawItems();
 
         if (emptyTabText != null)
         {
@@ -826,22 +820,6 @@ public class InventoryUI : MonoBehaviour
         }
 
         return itemBuffer.Count;
-    }
-
-    // [v2 ผู้ใช้] แท็บ Crafting: ยังไม่มีระบบ/สูตรคราฟต์ แสดงว่างไว้ก่อน (เพิ่มสูตรแล้วค่อยวาดที่นี่ + กล่องบอกสูตรตอนวางเมาส์)
-    private int DrawCrafting()
-    {
-        foreach (InventorySlotUI slot in slots)
-        {
-            slot.gameObject.SetActive(false);
-        }
-
-        if (progressText != null)
-        {
-            progressText.text = "";
-        }
-
-        return 0;
     }
 
     // รวบรวมไอเทมของแท็บ เรียงตามหมวด แล้วตามชื่อ
@@ -1039,6 +1017,8 @@ public class InventoryUI : MonoBehaviour
                 return item.itemType == ItemType.Dish;
             case BagTab.Equipment:
                 return item.itemType == ItemType.Tool || item.itemType == ItemType.Weapon || item.itemType == ItemType.Equipment;
+            case BagTab.Crafting: // [เฟส 2 ข้อ 6] วัสดุ (สูตรคราฟต์มาเฟส 3)
+                return item.itemType == ItemType.Material;
             case BagTab.Accessory:
                 return item.itemType == ItemType.Accessory;
             case BagTab.Furniture:
@@ -1299,7 +1279,7 @@ public class InventoryUI : MonoBehaviour
             sb.AppendLine(item.itemType.ToString());
         }
 
-        sb.AppendLine($"Owned: {count} / {inventory.StackCap}");
+        sb.AppendLine($"Owned: {count} / {inventory.GetStackCapFor(item)}");
 
         // [2.5] จานอาหาร: จำนวนแยกตามคุณภาพ
         if (Inventory.TracksQuality(item) && count > 0)

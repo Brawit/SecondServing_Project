@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: oyster
   itemName: Oyster
   nameTh: "\u0E2B\u0E2D\u0E22\u0E19\u0E32\u0E07\u0E23\u0E21"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8a02b448917ad004bb98fe6261a216e6, type: 3}
   description: Briny and silky. Some love them raw, some prefer them fried.
   itemType: 0
   category: 19
@@ -25,6 +25,10 @@ MonoBehaviour:
   inStore: 1
   earlyGame: 1
   equipType: 0
+  wearPart: 
+  wearColor: {r: 1, g: 1, b: 1, a: 1}
+  toolKind: 0
+  toolStamina: 2
   sellPrice: 70
   restoreHealth: 6
   restoreStamina: 12

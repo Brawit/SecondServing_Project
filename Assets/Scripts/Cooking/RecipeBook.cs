@@ -413,7 +413,7 @@ public class RecipeBook : MonoBehaviour
             }
 
             int amount = Mathf.Min(need, inventory.GetSpaceFor(pair.Key));
-            if (amount > 0 && inventory.AddItem(pair.Key, amount))
+            if (amount > 0 && inventory.AddItem(pair.Key, amount, DishQuality.Good, false))
             {
                 kinds++;
             }

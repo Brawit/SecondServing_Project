@@ -17,6 +17,9 @@ public class Inventory : MonoBehaviour
     [Tooltip("ระดับกระเป๋าตอนเริ่มเกม (1 = ระดับแรก)")]
     [SerializeField] private int startingBagLevel = 1;
 
+    [Tooltip("[เฟส 2 ข้อ 6] จำนวนสูงสุดของวัสดุ (ไม้ หิน ใยพืช) ทุกระดับกระเป๋า ไม่งั้นกระเป๋าเต็มก่อนเคลียร์ที่ดินเสร็จ")]
+    [Min(1)] [SerializeField] private int materialStackCap = 999;
+
     [Header("Messages")]
     [Tooltip("ข้อความตอนเก็บเพิ่มไม่ได้เพราะเต็ม ({0} = ชื่อไอเทม, {1} = เพดาน)")]
     [SerializeField] private string fullMessageFormat = "{0} is full ({1}). Upgrade your bag to carry more.";
@@ -84,6 +87,12 @@ public class Inventory : MonoBehaviour
         return stackCapsByLevel[index];
     }
 
+    // จำนวนสูงสุดของไอเทมชิ้นนี้ (วัสดุเก็บได้มากกว่าของอื่น)
+    public int GetStackCapFor(ItemData item)
+    {
+        return item != null && item.itemType == ItemType.Material ? Mathf.Max(materialStackCap, StackCap) : StackCap;
+    }
+
     // ---------- เพิ่ม / ลด ----------
 
     // เก็บเพิ่มได้อีกกี่ชิ้นก่อนชนเพดาน
@@ -94,7 +103,7 @@ public class Inventory : MonoBehaviour
             return 0;
         }
 
-        return Mathf.Max(0, StackCap - GetCount(item));
+        return Mathf.Max(0, GetStackCapFor(item) - GetCount(item));
     }
 
     // เพิ่มของเข้ากระเป๋า เพิ่มได้ทั้งหมดหรือไม่เพิ่มเลย คืนค่า true ถ้าสำเร็จ (จานอาหาร = คุณภาพ Good)
@@ -104,14 +113,16 @@ public class Inventory : MonoBehaviour
     }
 
     // [2.5] เพิ่มของพร้อมคุณภาพ (คุณภาพมีผลเฉพาะจานอาหาร)
-    public bool AddItem(ItemData item, int amount, DishQuality quality)
+    // [26 ธ.ค. ผู้ใช้] ได้ของทุกครั้ง = แจ้งเตือนซ้ายล่าง / notify = false ใช้กับของที่ไม่ได้ได้มาใหม่ (ถอดชุด ปุ่ม Debug)
+    // [26 ธ.ค. ผู้ใช้] ignoreCap = true ใส่เกินเพดานได้ (จดหมายแนบของมากกว่าเพดาน เช่น 35/30) แล้วเก็บเพิ่มทางอื่นไม่ได้จนกว่าจะต่ำกว่าเพดาน
+    public bool AddItem(ItemData item, int amount, DishQuality quality, bool notify = true, bool ignoreCap = false)
     {
         if (item == null || amount <= 0) return false;
 
-        if (GetSpaceFor(item) < amount)
+        if (!ignoreCap && GetSpaceFor(item) < amount)
         {
-            Debug.Log($"Inventory: {item.itemName} is full ({StackCap}).");
-            NotificationUI.Post(string.Format(fullMessageFormat, item.itemName, StackCap));
+            Debug.Log($"Inventory: {item.itemName} is full ({GetStackCapFor(item)}).");
+            NotificationUI.Post(string.Format(fullMessageFormat, item.itemName, GetStackCapFor(item)));
             return false;
         }
 
@@ -124,6 +135,7 @@ public class Inventory : MonoBehaviour
         }
 
         MarkDiscovered(item, true);
+        if (notify) NotificationUI.PostItem(item, amount, TracksQuality(item) ? DishQualityUtil.Label(quality) : "");
 
         OnChanged?.Invoke();
         return true;
@@ -455,7 +467,7 @@ public class Inventory : MonoBehaviour
 
             for (int q = 0; q < DishQualityUtil.Count; q++)
             {
-                if (AddItem(recipe.dishItem, 2, (DishQuality)q)) given += 2;
+                if (AddItem(recipe.dishItem, 2, (DishQuality)q, false)) given += 2;
             }
         }
 
